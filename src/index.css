@@ -499,6 +499,9 @@ button:disabled {
 .quarter-done {
   text-align: center;
 }
+.quarter-done .comic {
+  margin: 0 0 16px;
+}
 .quarter-done h2 {
   font-family: var(--display);
   color: var(--red);

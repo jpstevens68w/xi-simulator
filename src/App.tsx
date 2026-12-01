@@ -23,6 +23,7 @@ import { L, dateLabel, t } from './i18n';
 import { audio } from './audio/audio';
 import { AxesPanel, EventCard, MeterBar, OrgansPanel, PowerPanel, ReportModal, StatusStrip, Ticker, Toast, VoteModal, newsText } from './ui/components';
 import { EndScreen, PlanScreen, PrologueStory, TitleScreen } from './ui/screens';
+import { ComicPanel } from './ui/Comic';
 
 // localStorage can throw (private mode, blocked storage); every access goes through this wrapper.
 const storage: KeyValueStore = {
@@ -335,6 +336,11 @@ export default function App() {
               <EventCard key={current.id} ev={current} state={game} index={cardIndex} total={game.hand.length} result={result} onChoose={choose} onNext={nextCard} />
             ) : prologue ? (
               <div className="panel quarter-done">
+                <ComicPanel
+                  index={L().prologue.length - 1}
+                  label={`${L().prologue[L().prologue.length - 1].year}: ${L().prologue[L().prologue.length - 1].title}`}
+                  caption={L().prologue[L().prologue.length - 1].caption}
+                />
                 <h2>{L().prologue[L().prologue.length - 1].year}</h2>
                 <p>{L().prologue[L().prologue.length - 1].text}</p>
                 <button className="btn primary big" onClick={takeOffice} autoFocus>
