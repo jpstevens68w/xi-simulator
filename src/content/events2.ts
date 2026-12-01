@@ -149,9 +149,9 @@ export const EVENTS_V2: EventDef[] = [
   {
     id: 'pers_heir', character: 'chief_of_staff', from: 19, to: 19, priority: 'must', meeting: 'politburo',
     choices: [
-      { id: 'no_heir', effects: { power: 5 }, blocs: { elders: -8, tuanpai: -8 }, setFlags: ['no_heir'] },
-      { id: 'hu_chunhua', effects: { power: -6 }, strength: { tuanpai: 4, jiang: -4 }, blocs: { tuanpai: 12, elders: 6 }, setFlags: ['heir_tuanpai'] },
-      { id: 'chen_miner', effects: { power: 3 }, strength: { xi: 4, jiang: -4 }, blocs: { elders: -4, tuanpai: -6, jiang: -4 }, setFlags: ['heir_xi'] },
+      { id: 'no_heir', effects: { power: 5 }, blocs: { elders: -8, tuanpai: -8 }, setFlags: ['no_heir'], heir: 'open' },
+      { id: 'hu_chunhua', effects: { power: -6 }, strength: { tuanpai: 4, jiang: -4 }, blocs: { tuanpai: 12, elders: 6 }, setFlags: ['heir_tuanpai'], heir: 'tuanpai' },
+      { id: 'chen_miner', effects: { power: 3 }, strength: { xi: 4, jiang: -4 }, blocs: { elders: -4, tuanpai: -6, jiang: -4 }, setFlags: ['heir_xi'], heir: 'xi' },
     ],
   },
   {

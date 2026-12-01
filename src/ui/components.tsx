@@ -6,11 +6,9 @@ import {
   availableChoices,
   canAppoint,
   canCall,
-  canPurge,
   coupRisk,
   forecast,
   perceivedAttitude,
-  purgeChance,
   ORGAN_OWNER,
 } from '../engine/game';
 import { turnToDate } from '../engine/calendar';
@@ -18,6 +16,7 @@ import { defaultContent } from '../engine/content';
 import { CHARACTERS } from '../content/characters';
 import { BLOC_DEFS, CAPITAL, RUDD_MARKER } from '../content/politics';
 import { SAYINGS } from '../content/sayings';
+import { formulation } from '../content/speeches';
 import { L, dateLabel, eventText, fmt, t } from '../i18n';
 import { Portrait } from './Portrait';
 import { doctrineOf } from './doctrine';
@@ -131,6 +130,20 @@ export function StatusStrip({ state }: { state: GameState }) {
         <strong>
           {risk} <small>{coupLevel(risk)}</small>
         </strong>
+      </div>
+      <div className="chip censor" title={t('censorship')}>
+        <span className="chip-glyph" aria-hidden>
+          言
+        </span>
+        <span>{t('censorship')}</span>
+        <strong>{state.censorship}</strong>
+      </div>
+      <div className={`chip strait ${state.strait.tension >= 70 ? 'critical' : state.strait.tension >= 55 ? 'high' : ''}`} title={t('straitTitle')}>
+        <span className="chip-glyph" aria-hidden>
+          台
+        </span>
+        <span>{t('tension')}</span>
+        <strong>{Math.round(state.strait.tension)}</strong>
       </div>
     </div>
   );
@@ -381,11 +394,9 @@ export function VoteModal({
 export function PowerPanel({
   state,
   onCall,
-  onPurge,
 }: {
   state: GameState;
   onCall: (b: BlocKey, kind: 'deal' | 'warn') => void;
-  onPurge: (b: BlocKey) => void;
 }) {
   const active = state.phase === 'turn';
   return (
@@ -433,14 +444,6 @@ export function PowerPanel({
                   </button>
                   <button className="btn tiny" disabled={!canCall(state, 'warn')} onClick={() => onCall(b, 'warn')} title={t('callWarn')}>
                     ☎ {t('callWarn')}
-                  </button>
-                  <button
-                    className="btn tiny danger"
-                    disabled={!canPurge(state, b)}
-                    onClick={() => onPurge(b)}
-                    title={t('purgeNote', { cost: CAPITAL.purgeCost, chance: Math.round(purgeChance(state, b) * 100) })}
-                  >
-                    {t('purge')} {state.organs.ccdi ? `${Math.round(purgeChance(state, b) * 100)}%` : ''}
                   </button>
                 </div>
               )}
@@ -605,6 +608,10 @@ export function newsText(item: Report['news'][number]): string {
       return `${text?.title ?? item.key}: ${body ?? ''}`;
     }
     case 'action': {
+      if (item.key === 'speech') {
+        const f = formulation(String(item.data?.occasion), String(item.data?.choice));
+        return fmt(news.speech, { quote: f ? `“${f.en}” (${f.cn})` : '' });
+      }
       const bloc = item.data?.bloc ? blocName(item.data.bloc as BlocKey) : '';
       const organ = item.data?.organ ? loc.organs[item.data.organ as OrganKey].name : '';
       return fmt(news[item.key] ?? item.key, { bloc, organ });

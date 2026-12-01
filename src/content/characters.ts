@@ -55,6 +55,11 @@ export const CHARACTERS: Record<string, CharacterDef> = {
     real: false,
     portrait: { skin: '#d9a97f', hair: 'cap', hairColor: '#111', outfit: 'uniform', accent: '#3c5a2a', bg: '#7d1a12' },
   },
+  speechwriter: {
+    id: 'speechwriter',
+    real: false,
+    portrait: { skin: '#e9c29b', hair: 'short', hairColor: '#2a2422', glasses: true, outfit: 'mao', accent: '#8f1d14', bg: '#b8401c' },
+  },
   director_bai: {
     id: 'director_bai',
     real: false,

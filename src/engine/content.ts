@@ -3,6 +3,7 @@
 import type { Choice, EndingDef, Effects, EventDef, PlanDef, ShockDef } from './types';
 import { EVENTS_V1 } from '../content/events';
 import { EVENTS_V2 } from '../content/events2';
+import { EVENTS_V3 } from '../content/events3';
 import { OVERLAY } from '../content/overlay';
 import { BASE_DRIFT, CONGRESS_TURNS, PLANS, SHOCKS, SHOCK_CHANCE } from '../content/policies';
 import { ENDINGS, LEGACY, MILESTONES } from '../content/endings';
@@ -37,7 +38,7 @@ export function applyOverlay(ev: EventDef): EventDef {
 }
 
 export const defaultContent: ContentPack = {
-  events: [...EVENTS_V1.map(applyOverlay), ...EVENTS_V2],
+  events: [...EVENTS_V1.map(applyOverlay), ...EVENTS_V2, ...EVENTS_V3],
   baseDrift: BASE_DRIFT,
   plans: PLANS,
   congressTurns: CONGRESS_TURNS,

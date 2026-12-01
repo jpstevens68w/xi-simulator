@@ -3,8 +3,13 @@ import { Rng, seedFrom } from './rng';
 import { CONTENT_END_TURN, FINAL_TURN, turnToDate } from './calendar';
 import { AXES, BLOCS, METERS, ORGANS, REGIONS } from './types';
 import type {
-  Axes, AxisKey, BlocKey, Choice, Effects, EventDef, GameState, Meters, NewsItem, OrganKey, Outcome, PendingVote,
+  Axes, AxisKey, BlocKey, Choice, Effects, EventDef, GameState, Meters, NewsItem, OrganKey, Outcome, PendingVote, Posture,
 } from './types';
+import {
+  applyHeir, dossierQuarter, infoQuarter, statecraftDefaults, straitQuarter, strikeRisks, successionCoupTerm, successionQuarter,
+} from './statecraft';
+import { DOSSIER, INFO } from '../content/statecraft';
+import { formulation, speechForPlan } from '../content/speeches';
 import type { ContentPack } from './content';
 import { defaultContent } from './content';
 import { chineseDreamScore, pickWinEnding } from './scoring';
@@ -60,7 +65,13 @@ export function organsControlled(state: GameState): number {
 /** Coup risk 0–100: hostile bloc strength plus purge backlash, minus control of the security organs and your own power. */
 export function coupRisk(state: GameState): number {
   const hostile = BLOCS.reduce((s, b) => (b === 'xi' ? s : s + (state.blocs[b].strength * Math.max(0, -state.blocs[b].attitude)) / 100), 0);
-  const risk = 10 + hostile * COUP.hostile + state.backlash * COUP.backlash - organsControlled(state) * COUP.perOrgan - (state.meters.power - 50) * COUP.power;
+  const risk =
+    10 +
+    hostile * COUP.hostile +
+    state.backlash * COUP.backlash -
+    organsControlled(state) * COUP.perOrgan -
+    (state.meters.power - 50) * COUP.power +
+    successionCoupTerm(state);
   return Math.round(clamp(risk));
 }
 
@@ -135,6 +146,14 @@ function applyOutcome(s: GameState, o: Outcome) {
   if (o.capital) s.capital = Math.round(clamp(s.capital + o.capital, 0, CAPITAL.max));
   if (o.backlash) s.backlash = Math.max(0, s.backlash + o.backlash);
   if (o.organs) for (const k of ORGANS) if (o.organs[k] !== undefined) s.organs[k] = o.organs[k] as boolean;
+  if (o.strait) {
+    if (o.strait.tension) s.strait.tension = round1(clamp(s.strait.tension + o.strait.tension));
+    if (o.strait.deterrence) s.strait.deterrence = round1(clamp(s.strait.deterrence + o.strait.deterrence));
+  }
+  if (o.posture) s.strait.posture = o.posture;
+  if (o.heir) applyHeir(s, o.heir);
+  if (o.censorship) s.censorship = Math.round(clamp(s.censorship + o.censorship));
+  if (o.hidden) s.hidden = round1(clamp(s.hidden + o.hidden));
   s.flags = s.flags.filter((f) => !(o.clearFlags ?? []).includes(f));
   for (const f of o.setFlags ?? []) if (!s.flags.includes(f)) s.flags.push(f);
 }
@@ -173,6 +192,7 @@ export function newGame(seedInput: string | number = Date.now(), content: Conten
     purges: PURGES_PER_TURN,
     purgeCount: 0,
     ending: null,
+    ...statecraftDefaults(),
   };
   return dealHand(base, content);
 }
@@ -235,6 +255,7 @@ export function dealHand(state: GameState, content: ContentPack = defaultContent
   s.calls = CALLS_PER_TURN;
   s.appointments = APPOINTMENTS_PER_TURN;
   s.purges = PURGES_PER_TURN;
+  s.censorshipSet = false;
   for (const e of hand) s.seen[e.id] = s.turn;
   return s;
 }
@@ -303,6 +324,7 @@ function enact(state: GameState, eventId: string, choice: Choice, passage: 'cons
     applyOutcome(s, win ? choice.gamble.success : choice.gamble.failure);
   }
   s.resolved[eventId] = choice.id;
+  if (eventId.startsWith('speech_')) s.speeches[eventId] = choice.id;
   s.passage[eventId] = passage;
   s.choicesMade += 1;
   s.pending.push({
@@ -385,15 +407,25 @@ export function purgeChance(state: GameState, bloc: BlocKey): number {
 }
 
 export function canPurge(state: GameState, bloc: BlocKey): boolean {
-  return state.phase === 'turn' && bloc !== 'xi' && state.purges > 0 && state.organs.ccdi && state.capital >= CAPITAL.purgeCost;
+  return (state.phase === 'turn' || state.phase === 'plan') && bloc !== 'xi' && state.purges > 0 && state.organs.ccdi && state.capital >= CAPITAL.purgeCost;
 }
 
 /** Open a discipline investigation into a senior figure in a bloc. Success depends on the dirt you hold. */
 export function purge(state: GameState, bloc: BlocKey, content: ContentPack = defaultContent): GameState {
   if (!canPurge(state, bloc)) return state;
   const s = clone(state);
+  const risks = strikeRisks(state, bloc);
   s.purges -= 1;
   s.capital -= CAPITAL.purgeCost;
+  s.strikeTurns = [...s.strikeTurns.filter((t) => s.turn - t < DOSSIER.window), s.turn];
+  // A strike on thin evidence looks like a vendetta; strikes in quick succession make everyone feel next.
+  if (risks.premature || risks.tooSoon) {
+    const loss = DOSSIER.closeRanks * (Number(risks.premature) + Number(risks.tooSoon));
+    for (const other of BLOCS) if (other !== 'xi' && other !== bloc) s.blocs[other].attitude = Math.round(clamp(s.blocs[other].attitude - loss, -100, 100));
+    s.backlash += 3 * (Number(risks.premature) + Number(risks.tooSoon));
+    if (risks.premature) s.chronicle.prematureStrikes += 1;
+    s.pending.push({ kind: 'action', key: risks.premature ? 'strike_premature' : 'strike_too_soon', turn: s.turn, data: { bloc } });
+  }
   const rng = new Rng(s.rng);
   const success = rng.chance(purgeChance(s, bloc));
   s.rng = rng.state;
@@ -454,7 +486,8 @@ export function forecast(state: GameState, content: ContentPack = defaultContent
   return out;
 }
 
-function simulateQuarter(s: GameState, rng: Rng, content: ContentPack) {
+function simulateQuarter(s: GameState, rng: Rng, content: ContentPack): NewsItem[] {
+  const moodBefore = s.meters.mood;
   const push = axisPush(s, content);
   const eq = equilibrium(s, content);
   for (const k of METERS) {
@@ -473,6 +506,15 @@ function simulateQuarter(s: GameState, rng: Rng, content: ContentPack) {
   const income = CAPITAL.base + BLOCS.reduce((sum, b) => sum + (s.blocs[b].strength * Math.max(0, s.blocs[b].attitude)) / 100, 0) * CAPITAL.perLoyalStrength;
   s.capital = Math.round(clamp(s.capital + income, 0, CAPITAL.max));
   s.backlash = round1(s.backlash * (1 - COUP.backlashDecay));
+
+  dossierQuarter(s);
+  const news: NewsItem[] = [];
+  const heir = successionQuarter(s);
+  if (heir) news.push(heir);
+  news.push(...straitQuarter(s, rng));
+  const burst = infoQuarter(s, moodBefore, rng);
+  if (burst) news.push(burst);
+  return news;
 }
 
 function beidaihe(s: GameState): NewsItem {
@@ -491,10 +533,10 @@ export function endTurn(state: GameState, content: ContentPack = defaultContent)
   const rng = new Rng(s.rng);
   const startOfTurn = s.history[s.history.length - 1].meters;
   const beforeDrift = s.meters;
-  simulateQuarter(s, rng, content);
+  const quarterNews = simulateQuarter(s, rng, content);
   s.rng = rng.state;
 
-  const news: NewsItem[] = [...s.pending, { kind: 'axes', key: 'axes_summary', turn: s.turn, deltas: diffMeters(beforeDrift, s.meters) }];
+  const news: NewsItem[] = [...s.pending, { kind: 'axes', key: 'axes_summary', turn: s.turn, deltas: diffMeters(beforeDrift, s.meters) }, ...quarterNews];
   if (turnToDate(s.turn).quarter === BEIDAIHE_QUARTER) news.push(beidaihe(s));
   const fromTurn = s.turn;
   s.turn += 1;
@@ -508,6 +550,8 @@ export function endTurn(state: GameState, content: ContentPack = defaultContent)
 
   if (s.turn > CONTENT_END_TURN) {
     s.phase = 'plan';
+    s.purges = PURGES_PER_TURN;
+    s.censorshipSet = false;
     s.planIndex = Math.max(0, content.plans.findIndex((p) => s.turn >= p.from && s.turn <= p.to));
     s.report.news.push({ kind: 'milestone', key: 'content_end', turn: s.turn });
     return s;
@@ -526,8 +570,20 @@ export function planAxisRange(state: GameState, axis: AxisKey): [number, number]
   return [Math.max(-100, anchor - PLAN_AXIS_STEP), Math.min(100, anchor + PLAN_AXIS_STEP)];
 }
 
+/** Choices made on the plan screen besides the axes. */
+export interface PlanOptions {
+  censorship?: number;
+  posture?: Posture;
+  /** Formulation id for this plan's speech. */
+  speech?: string;
+}
+
+export function planCensorshipRange(state: GameState): [number, number] {
+  return [Math.max(0, state.censorship - INFO.step * 2), Math.min(100, state.censorship + INFO.step * 2)];
+}
+
 /** Run the current Five-Year Plan with the given axes, quarter by quarter, with random shocks. */
-export function runPlan(state: GameState, axes: Axes = state.axes, content: ContentPack = defaultContent): GameState {
+export function runPlan(state: GameState, axes: Axes = state.axes, content: ContentPack = defaultContent, options: PlanOptions = {}): GameState {
   if (state.phase !== 'plan') throw new Error('Not in plan phase');
   const plan = content.plans[state.planIndex];
   let s = clone(state);
@@ -535,13 +591,26 @@ export function runPlan(state: GameState, axes: Axes = state.axes, content: Cont
     const [lo, hi] = planAxisRange(state, a);
     s.axes[a] = Math.round(clamp(axes[a], lo, hi));
   }
-  const rng = new Rng(s.rng);
   const before = { ...s.meters };
-  const news: NewsItem[] = [];
+  const news: NewsItem[] = [...s.pending];
+  s.pending = [];
+  if (options.censorship !== undefined) {
+    const [lo, hi] = planCensorshipRange(state);
+    s.censorship = Math.round(clamp(options.censorship, lo, hi));
+  }
+  if (options.posture) s.strait.posture = options.posture;
+  const occasion = speechForPlan(plan.id);
+  if (occasion) {
+    const f = formulation(occasion.id, options.speech ?? occasion.options[0].id) ?? occasion.options[0];
+    applyOutcome(s, f);
+    s.speeches[occasion.id] = f.id;
+    news.push({ kind: 'action', key: 'speech', turn: s.turn, data: { occasion: occasion.id, choice: f.id } });
+  }
+  const rng = new Rng(s.rng);
   const fromTurn = s.turn;
 
   while (s.turn <= plan.to) {
-    simulateQuarter(s, rng, content);
+    news.push(...simulateQuarter(s, rng, content));
     if (rng.chance(content.shockChance)) {
       const options = content.shocks.filter((sh) => (sh.from ?? 0) <= s.turn);
       const shock = rng.weighted(options, (sh) => sh.weight ?? 1);
@@ -570,6 +639,8 @@ export function runPlan(state: GameState, axes: Axes = state.axes, content: Cont
   if (s.phase === 'ended') return s;
   if (s.turn > FINAL_TURN || s.planIndex >= content.plans.length - 1) return finishGame(s, content);
   s.planIndex += 1;
+  s.purges = PURGES_PER_TURN;
+  s.censorshipSet = false;
   return s;
 }
 

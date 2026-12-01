@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import { coupRisk } from '../src/engine/game';
-import { alwaysForce, ambitiousPicker, axisPicker, balancedPlanner, carefulPicker, keepAxes, play, pushPlanner, randomPicker, shrewdActor } from './strategies';
+import { alwaysForce, ambitiousPicker, recklessActor, axisPicker, balancedPlanner, carefulPicker, keepAxes, play, pushPlanner, randomPicker, shrewdActor } from './strategies';
 
 test('balance report', { timeout: 300000 }, () => {
   const rows: Record<string, Record<string, number>> = {};
@@ -18,6 +18,7 @@ test('balance report', { timeout: 300000 }, () => {
     add('random/balanced', play(i, randomPicker(i), balancedPlanner));
     add('careful/balanced', play(i, carefulPicker, balancedPlanner));
     add('ambitious/balanced/shrewd', play(i, ambitiousPicker, balancedPlanner, undefined, shrewdActor));
+    add('ambitious/reckless', play(i, ambitiousPicker, balancedPlanner, undefined, recklessActor));
     add('random/force', play(i, randomPicker(i), keepAxes, alwaysForce));
     add('leninist/force', play(i, axisPicker('politics'), pushPlanner({ politics: 30 }), alwaysForce));
     add('nationalist', play(i, axisPicker('foreign'), pushPlanner({ foreign: 30 })));

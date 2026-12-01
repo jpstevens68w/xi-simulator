@@ -1,11 +1,15 @@
 import { useState } from 'react';
 import { AXES } from '../engine/types';
-import type { Axes, AxisKey, GameState } from '../engine/types';
+import type { Axes, AxisKey, BlocKey, GameState, Posture } from '../engine/types';
 import { turnToDate, FINAL_TURN } from '../engine/calendar';
 import { defaultContent } from '../engine/content';
 import { scoreBreakdown } from '../engine/scoring';
 import { ACHIEVEMENTS } from '../engine/achievements';
-import { planAxisRange } from '../engine/game';
+import { planAxisRange, planCensorshipRange } from '../engine/game';
+import type { PlanOptions } from '../engine/game';
+import { verdict } from '../engine/verdict';
+import { speechForPlan } from '../content/speeches';
+import { DossierPanel, InfoControl, SpeechPicker, StraitControl, SuccessionControl } from './statecraft';
 import { L, dateLabel, t } from '../i18n';
 import { AxesPanel, AxisRow, DoctrineTag, MeterChart, SayingBlock } from './components';
 import { ComicPanel } from './Comic';
@@ -109,11 +113,29 @@ export function PrologueStory({ onDone }: { onDone: () => void }) {
   );
 }
 
-export function PlanScreen({ state, onExecute }: { state: GameState; onExecute: (axes: Axes) => void }) {
+export function PlanScreen({
+  state,
+  onExecute,
+  onFocus,
+  onStrike,
+  onNameHeir,
+  onRemoveHeir,
+}: {
+  state: GameState;
+  onExecute: (axes: Axes, options: PlanOptions) => void;
+  onFocus: (b: BlocKey | null) => void;
+  onStrike: (b: BlocKey) => void;
+  onNameHeir: (b: BlocKey) => void;
+  onRemoveHeir: () => void;
+}) {
   const plan = defaultContent.plans[state.planIndex];
   const text = L().plans[plan.id as keyof Loc['plans']];
   const yearsLeft = turnToDate(FINAL_TURN).year - turnToDate(state.turn).year + 1;
   const [axes, setAxes] = useState<Axes>({ ...state.axes });
+  const occasion = speechForPlan(plan.id);
+  const [speech, setSpeech] = useState(occasion?.options[0].id ?? '');
+  const [posture, setPosture] = useState<Posture>(state.strait.posture);
+  const [censorship, setCensorship] = useState(state.censorship);
   const ranges = Object.fromEntries(AXES.map((a) => [a, planAxisRange(state, a)])) as Record<AxisKey, [number, number]>;
   return (
     <section className="plan">
@@ -125,11 +147,18 @@ export function PlanScreen({ state, onExecute }: { state: GameState; onExecute: 
         <p>{text.blurb}</p>
         <p className="small">{t('planIntro')}</p>
         <p className="small">{t('yearsLeft', { n: yearsLeft })}</p>
-        <button className="btn primary big" onClick={() => onExecute(axes)}>
+        {occasion && <SpeechPicker occasion={occasion} value={speech} onChange={setSpeech} />}
+        <button className="btn primary big" onClick={() => onExecute(axes, { speech, posture, censorship })}>
           {t('executePlan')}
         </button>
       </div>
       <AxesPanel state={state} axes={axes} ranges={ranges} onChange={(a, v) => setAxes((x) => ({ ...x, [a]: v }))} />
+      <section className="panel statecraft">
+        <InfoControl state={state} value={censorship} range={planCensorshipRange(state)} step={40} onChange={setCensorship} />
+        <StraitControl state={state} posture={posture} onPosture={setPosture} />
+        <SuccessionControl state={state} onName={onNameHeir} onRemove={onRemoveHeir} />
+      </section>
+      <DossierPanel state={state} onFocus={onFocus} onStrike={onStrike} />
     </section>
   );
 }
@@ -170,6 +199,7 @@ export function EndScreen({ state, newly, unlocked, onRestart }: { state: GameSt
           <MeterChart state={state} />
         </section>
       )}
+      <Verdict state={state} />
       <section className="panel">
         <h3>{t('finalLine')}</h3>
         <DoctrineTag axes={state.axes} />
@@ -203,5 +233,27 @@ export function EndScreen({ state, newly, unlocked, onRestart }: { state: GameSt
         {t('playAgain')}
       </button>
     </main>
+  );
+}
+
+function Verdict({ state }: { state: GameState }) {
+  const v = verdict(state);
+  const text = L().verdict;
+  return (
+    <section className="panel verdict">
+      <h3>{t('verdictTitle')}</h3>
+      <div className="verdict-cols">
+        <article className="verdict-daily">
+          <h4>
+            <span lang="zh">人民日报</span> {t('verdictDaily')}
+          </h4>
+          <p>{v.daily.map((k) => text.daily[k as keyof typeof text.daily]).join(' ')}</p>
+        </article>
+        <article className="verdict-scholar">
+          <h4>{t('verdictScholar')}</h4>
+          <p>{v.scholar.map((k) => text.scholar[k as keyof typeof text.scholar]).join(' ')}</p>
+        </article>
+      </div>
+    </section>
   );
 }

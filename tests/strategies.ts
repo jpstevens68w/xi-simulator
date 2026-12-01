@@ -1,3 +1,4 @@
+import { canNameHeir, nameHeir, setDossierFocus, strikeRisks } from '../src/engine/statecraft';
 import { AXES, BLOCS, METERS } from '../src/engine/types';
 import type { Axes, GameState } from '../src/engine/types';
 import {
@@ -76,6 +77,22 @@ export const shrewdActor: Actor = (s0) => {
   if (s.blocs[hostile].attitude < 0) s = phoneCall(s, hostile, s.blocs[hostile].dirt >= 50 ? 'warn' : 'deal');
   const organ = ORGANS.find((o) => canAppoint(s, o));
   if (organ && s.capital > 30) s = appoint(s, organ);
+  // A shrewd player builds a file first and strikes at most once a year.
+  const richest = BLOCS.filter((b) => b !== 'xi').sort((a, b) => s.blocs[b].dirt - s.blocs[a].dirt)[0];
+  if (s.dossierFocus === null && s.organs.ccdi) s = setDossierFocus(s, richest);
+  if (coupRisk(s) > 40) {
+    const target = BLOCS.filter((b) => b !== 'xi' && canPurge(s, b) && !strikeRisks(s, b).premature && !strikeRisks(s, b).tooSoon).sort(
+      (a, b) => s.blocs[b].dirt - s.blocs[a].dirt,
+    )[0];
+    if (target) s = purge(s, target);
+  }
+  if (s.succession.anxiety > 35 && canNameHeir(s)) s = nameHeir(s, 'xi');
+  return s;
+};
+
+/** Strikes whenever coup risk is high, without regard to evidence or timing. */
+export const recklessActor: Actor = (s0) => {
+  let s = s0;
   if (coupRisk(s) > 40) {
     const target = BLOCS.filter((b) => b !== 'xi' && canPurge(s, b)).sort((a, b) => s.blocs[b].dirt - s.blocs[a].dirt)[0];
     if (target) s = purge(s, target);

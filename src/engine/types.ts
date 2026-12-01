@@ -54,6 +54,13 @@ export interface Outcome {
   organs?: Partial<Record<OrganKey, boolean>>;
   setFlags?: string[];
   clearFlags?: string[];
+  /** Cross-strait tension and deterrence credibility. */
+  strait?: { tension?: number; deterrence?: number };
+  /** Name an heir from a bloc, or declare the question open. */
+  heir?: BlocKey | 'open';
+  censorship?: number;
+  hidden?: number;
+  posture?: Posture;
 }
 
 /** Text for an event. Authored events read it from the locale file; generated events may carry it inline. */
@@ -176,6 +183,39 @@ export interface PendingVote {
   consensusCost: number;
 }
 
+/** Standing line on Taiwan and the United States. */
+export const POSTURES = ['patience', 'deterrence', 'escalation'] as const;
+export type Posture = (typeof POSTURES)[number];
+
+export interface StraitState {
+  /** 0..100. High tension costs trade and standing and raises the chance of a crisis. */
+  tension: number;
+  /** 0..100. How credible your threats are. Decides who blinks in a crisis. */
+  deterrence: number;
+  posture: Posture;
+}
+
+export interface Succession {
+  /** open: nobody named. named: an heir is in place. removed: you removed the heir you named. */
+  status: 'open' | 'named' | 'removed';
+  heirBloc: BlocKey | null;
+  /** 0..100. A named heir builds a following of their own. */
+  heirPower: number;
+  /** 0..100. How nervous the Party is about what happens after you. */
+  anxiety: number;
+}
+
+/** Running totals used for the historian's verdict. */
+export interface Chronicle {
+  quarters: number;
+  censorshipSum: number;
+  bursts: number;
+  standoffsWon: number;
+  standoffsLost: number;
+  heirsRemoved: number;
+  prematureStrikes: number;
+}
+
 export interface GameState {
   version: 2;
   seed: number;
@@ -211,4 +251,19 @@ export interface GameState {
   /** Purges made, for achievements and history. */
   purgeCount: number;
   ending: { id: string; score: number; turn: number } | null;
+  /** 0..100: how hard the censors work. Hides bad news now; problems grow out of sight. */
+  censorship: number;
+  /** 0..100: problems the censors kept out of view. They surface all at once. */
+  hidden: number;
+  /** Whether the censorship level was already changed this quarter. */
+  censorshipSet: boolean;
+  strait: StraitState;
+  succession: Succession;
+  /** The bloc the discipline inspectors are building a dossier on. */
+  dossierFocus: BlocKey | null;
+  /** Turns on which you struck (opened an investigation). Striking too often unites the factions. */
+  strikeTurns: number[];
+  /** Speech occasions already delivered: occasion id to formulation id. */
+  speeches: Record<string, string>;
+  chronicle: Chronicle;
 }

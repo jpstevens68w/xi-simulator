@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { Axes, BlocKey, Effects, GameState, OrganKey } from './engine/types';
+import type { Axes, BlocKey, Effects, GameState, OrganKey, Posture } from './engine/types';
 import {
   acknowledgeReport,
   appoint,
@@ -15,6 +15,9 @@ import {
   resolveVote,
   runPlan,
 } from './engine/game';
+import type { PlanOptions } from './engine/game';
+import { nameHeir, removeHeir, setCensorship, setDossierFocus, setPosture } from './engine/statecraft';
+import { DossierPanel, StatecraftPanel } from './ui/statecraft';
 import { turnToDate, FINAL_TURN, START_YEAR } from './engine/calendar';
 import { earnedAchievements } from './engine/achievements';
 import { AUTOSAVE_KEY, SAVE_KEY, clearSave, loadAchievements, loadGame, saveGame, storeAchievements } from './engine/save';
@@ -174,6 +177,11 @@ export default function App() {
   const call = (b: BlocKey, kind: 'deal' | 'warn') => game && act(phoneCall(game, b, kind));
   const install = (o: OrganKey) => game && act(appoint(game, o));
   const investigate = (b: BlocKey) => game && act(purge(game, b));
+  const censor = (v: number) => game && setGame(setCensorship(game, v));
+  const posture = (p: Posture) => game && setGame(setPosture(game, p));
+  const focus = (b: BlocKey | null) => game && setGame(setDossierFocus(game, b));
+  const appointHeir = (b: BlocKey) => game && act(nameHeir(game, b));
+  const dropHeir = () => game && act(removeHeir(game));
 
   const nextCard = () => {
     if (!current) return;
@@ -192,10 +200,10 @@ export default function App() {
     if (next.phase === 'ended') audio.play('end');
   };
 
-  const executePlan = (axes: Axes) => {
+  const executePlan = (axes: Axes, options: PlanOptions) => {
     if (!game) return;
     audio.play('turn');
-    const next = runPlan(game, axes);
+    const next = runPlan(game, axes, undefined, options);
     setFlash(next.report ? diff(next.report.before, next.report.after) : undefined);
     if (next.report) setTicker(next.report.news.map(newsText));
     setGame(next);
@@ -319,7 +327,15 @@ export default function App() {
           }}
         />
       ) : game.phase === 'plan' ? (
-        <PlanScreen key={game.planIndex} state={game} onExecute={executePlan} />
+        <PlanScreen
+          key={game.planIndex}
+          state={game}
+          onExecute={executePlan}
+          onFocus={focus}
+          onStrike={investigate}
+          onNameHeir={appointHeir}
+          onRemoveHeir={dropHeir}
+        />
       ) : (
         <main className={`board ${prologue ? 'prologue' : ''}`}>
           <div className="stage">
@@ -362,7 +378,9 @@ export default function App() {
               <button className="btn primary wide" onClick={finishQuarter} disabled={!handComplete(game) || !!current}>
                 {handComplete(game) && !current ? t('endQuarter') : t('resolveFirst')}
               </button>
-              <PowerPanel state={game} onCall={call} onPurge={investigate} />
+              <PowerPanel state={game} onCall={call} />
+              <StatecraftPanel state={game} onCensorship={censor} onPosture={posture} onName={appointHeir} onRemove={dropHeir} />
+              <DossierPanel state={game} onFocus={focus} onStrike={investigate} />
               <OrgansPanel state={game} onAppoint={install} />
               <AxesPanel state={game} />
             </aside>
