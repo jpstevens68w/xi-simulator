@@ -134,6 +134,9 @@ export function PlanScreen({ state, onExecute }: { state: GameState; onExecute: 
   );
 }
 
+/** Ending images that already carry their title in the artwork. */
+const TITLED_ART = ['revolt', 'isolation', 'sidelined'];
+
 export function EndScreen({ state, newly, unlocked, onRestart }: { state: GameState; newly: string[]; unlocked: string[]; onRestart: () => void }) {
   const ending = state.ending!;
   const def = defaultContent.endings.find((e) => e.id === ending.id);
@@ -150,7 +153,7 @@ export function EndScreen({ state, newly, unlocked, onRestart }: { state: GameSt
           </figure>
         )}
         <span className="eyebrow">{def?.kind === 'win' ? t('victory') : t('gameOver')}</span>
-        <h1>{text.title}</h1>
+        <h1 className={!artFailed && TITLED_ART.includes(ending.id) ? 'sr-only' : undefined}>{text.title}</h1>
         <p className="ending-text">{text.text}</p>
         <div className="score">
           <span>{t('score')}</span>
