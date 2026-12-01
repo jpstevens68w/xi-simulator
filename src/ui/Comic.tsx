@@ -4,7 +4,6 @@
 
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { t } from '../i18n';
 import { CHARACTERS } from '../content/characters';
 import type { PortraitTraits } from '../content/characters';
 
@@ -427,12 +426,6 @@ export function ComicPanel({ index, label, caption }: { index: number; label: st
       <figure className="comic comic-art">
         <img src={src} alt={label} onError={() => setFailed(true)} />
         {caption && <figcaption className="comic-caption">{caption}</figcaption>}
-        {index === 3 && (
-          <div className="comic-screen" aria-hidden>
-            <strong>{t('newsScreen')}</strong>
-            <span>{t('newsScreenText')}</span>
-          </div>
-        )}
       </figure>
     );
   }

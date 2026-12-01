@@ -1692,44 +1692,8 @@ button:disabled {
   font-size: clamp(11px, 1.8vw, 15px);
   padding: 3px 10px;
 }
-.comic-screen {
-  position: absolute;
-  left: 71.75%;
-  top: 33.6%;
-  width: 28.25%;
-  height: 22.3%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  padding: 0 4%;
-  background: rgba(14, 18, 38, 0.82);
-  color: #f6ecd6;
-  border-left: 3px solid #c8281e;
-  font-size: clamp(9px, 1.4vw, 13px);
-  line-height: 1.25;
-}
-.comic-screen strong {
-  font-family: var(--display);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--gold);
-}
 .story-panel .saying {
   text-align: left;
-}
-@media (max-width: 600px) {
-  .comic-screen {
-    font-size: 8px;
-    gap: 2px;
-    letter-spacing: 0;
-  }
-  .comic-screen strong {
-    letter-spacing: 0.02em;
-  }
-  .comic-screen span {
-    display: none;
-  }
 }
 .story-dots {
   display: flex;

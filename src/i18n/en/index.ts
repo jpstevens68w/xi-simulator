@@ -42,8 +42,6 @@ export const en = {
     silent: 'Silent',
     aroundTable: 'Around the table',
     offRecord: 'Not for the minutes',
-    newsScreen: 'Bloomberg · June 2012',
-    newsScreenText: 'A report on your extended family\'s business holdings',
     planAxesHint: 'Drag each dot within the gold band.',
     contested: 'This item is contested',
     contestedBy: 'Opposed by {blocs}.',
