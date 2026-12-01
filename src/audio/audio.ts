@@ -7,40 +7,14 @@
 
 export type Scene = 'title' | 'meeting' | 'congress';
 
-/** [semitones from the tonic, beats]. null pitch = rest. */
-type Note = [number | null, number];
+import { Band, EAST_IS_RED, INTERNATIONALE } from './music';
+import type { Song } from './music';
 
-// 东方红, in numbered notation 5 56 2 | 1 16 2 | 5 5 61 65 | 1 16 2 | ...
-const EAST_IS_RED: Note[] = [
-  [7, 1], [7, 0.5], [9, 0.5], [2, 2],
-  [0, 1], [0, 0.5], [-3, 0.5], [2, 2],
-  [7, 1], [7, 0.5], [9, 0.5], [12, 0.5], [9, 0.5], [7, 1],
-  [0, 1], [0, 0.5], [-3, 0.5], [2, 2],
-  [7, 1], [2, 1], [0, 1], [-1, 0.5], [-3, 0.5],
-  [-5, 1], [7, 1], [2, 1], [4, 0.5], [2, 0.5],
-  [0, 1], [0, 0.5], [-3, 0.5], [2, 0.5], [4, 0.5], [2, 0.5], [0, 0.5],
-  [0, 0.5], [-3, 0.5], [-5, 3],
-  [null, 4],
-];
-
-// The Internationale, first two phrases.
-const INTERNATIONALE: Note[] = [
-  [-5, 1],
-  [0, 1.5], [-1, 0.5], [2, 0.5], [0, 0.5], [-5, 0.5], [-8, 0.5],
-  [-3, 2], [-7, 1], [-3, 1],
-  [2, 1.5], [0, 0.5], [-1, 0.5], [-3, 0.5], [-5, 0.5], [-7, 0.5],
-  [-8, 3], [-5, 1],
-  [0, 1.5], [-1, 0.5], [2, 0.5], [0, 0.5], [-5, 0.5], [-8, 0.5],
-  [-3, 2], [-7, 1], [-3, 1],
-  [2, 1], [0, 1], [-1, 1], [-1, 0.5], [2, 0.5],
-  [0, 3], [null, 5],
-];
-
-const SONGS: Record<Exclude<Scene, 'meeting'>, { notes: Note[]; tonic: number; bpm: number; bass: number[] }> = {
-  // Tonic D4; a slow, stately tempo.
-  title: { notes: EAST_IS_RED, tonic: 293.66, bpm: 66, bass: [0, -5, 0, -5] },
-  // Tonic C4; a march.
-  congress: { notes: INTERNATIONALE, tonic: 261.63, bpm: 84, bass: [0, -7, -5, 0] },
+const SONGS: Record<Exclude<Scene, 'meeting'>, Song> = {
+  // Tonic D4: stately, with gong and woodblock.
+  title: { notes: EAST_IS_RED, tonic: 293.66, bpm: 70, pickup: 0, style: 'anthem' },
+  // Tonic C4: a march with snare.
+  congress: { notes: INTERNATIONALE, tonic: 261.63, bpm: 88, pickup: 1, style: 'march' },
 };
 
 type Sfx = 'click' | 'choose' | 'turn' | 'good' | 'bad' | 'end';
@@ -56,7 +30,7 @@ class AudioEngine {
   private timer: number | null = null;
   private step = 0;
   private scene: Scene = 'title';
-  private nextTime = 0;
+  private band: Band | null = null;
   muted = false;
 
   private ensure(): AudioContext | null {
@@ -89,16 +63,17 @@ class AudioEngine {
     const ctx = this.ensure();
     if (!ctx) return;
     if (ctx.state === 'suspended') void ctx.resume();
-    if (!this.timer) this.startMusic();
+    if (!this.timer && !this.playing) this.startMusic();
   }
 
   /** Switch the background music. Safe to call before unlock: it only records the scene. */
   setScene(scene: Scene) {
     if (scene === this.scene) return;
     this.scene = scene;
-    if (this.timer) {
-      window.clearInterval(this.timer);
+    if (this.timer || this.band) {
+      if (this.timer) window.clearInterval(this.timer);
       this.timer = null;
+      this.band?.stop();
       this.startMusic();
     }
   }
@@ -129,10 +104,12 @@ class AudioEngine {
     return BASE_HZ * Math.pow(2, semis / 12);
   }
 
+  private playing = false;
+
   private startMusic() {
     if (!this.ctx) return;
     this.step = 0;
-    this.nextTime = this.ctx.currentTime + 0.3;
+    this.playing = this.scene === 'meeting';
     if (this.scene === 'meeting') {
       const tick = () => {
         const ctx = this.ctx;
@@ -149,42 +126,14 @@ class AudioEngine {
       this.timer = window.setInterval(tick, 1100);
       return;
     }
-    const song = SONGS[this.scene];
-    const beat = 60 / song.bpm;
-    const total = song.notes.reduce((s, n) => s + n[1], 0);
-    let beatPos = 0;
-    // Lookahead scheduler: every 150 ms, schedule whatever falls in the next 600 ms.
-    const tick = () => {
-      const ctx = this.ctx;
-      if (!ctx || !this.musicBus) return;
-      while (this.nextTime < ctx.currentTime + 0.6) {
-        const [pitch, beats] = song.notes[this.step % song.notes.length];
-        const dur = beats * beat;
-        if (pitch !== null) {
-          const f = song.tonic * Math.pow(2, pitch / 12);
-          if (this.scene === 'title') {
-            // Bright, bell-like lead over a soft pad.
-            this.tone(f, this.nextTime, Math.max(0.6, dur * 1.6), { type: 'triangle', gain: 0.13, bus: this.musicBus, attack: 0.01 });
-            this.tone(f * 2, this.nextTime, Math.max(0.4, dur), { type: 'sine', gain: 0.03, bus: this.musicBus, attack: 0.01 });
-          } else {
-            // Brass-like lead: two detuned saws through the bus, soft attack.
-            this.tone(f, this.nextTime, dur * 0.95, { type: 'sawtooth', gain: 0.045, bus: this.musicBus, attack: 0.06 });
-            this.tone(f * 1.004, this.nextTime, dur * 0.95, { type: 'square', gain: 0.025, bus: this.musicBus, attack: 0.06 });
-          }
-        }
-        // Bass on each bar (4 beats).
-        if (Math.abs(beatPos % 4) < 1e-6) {
-          const bar = Math.floor(beatPos / 4);
-          const b = song.bass[bar % song.bass.length];
-          this.tone(song.tonic * Math.pow(2, (b - 24) / 12), this.nextTime, beat * 3.6, { type: 'sine', gain: 0.1, bus: this.musicBus, attack: 0.2 });
-        }
-        beatPos = (beatPos + beats) % total;
-        this.nextTime += dur;
-        this.step++;
-      }
-    };
-    tick();
-    this.timer = window.setInterval(tick, 150);
+    if (!this.band && this.master) {
+      const bus = this.ctx.createGain();
+      bus.gain.value = 0.32;
+      bus.connect(this.master);
+      this.band = new Band(this.ctx, bus);
+    }
+    this.band?.start(SONGS[this.scene]);
+    this.playing = true;
   }
 
   private pluck(freq: number, start: number, dur: number, gain: number) {

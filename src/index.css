@@ -1555,22 +1555,56 @@ button:disabled {
   transition: left 0.4s;
   z-index: 2;
 }
-.axis-rudd,
-.rudd-key {
-  width: 0;
-  height: 0;
-  border-left: 6px solid transparent;
-  border-right: 6px solid transparent;
-  border-top: 10px solid var(--ink);
-}
 .axis-rudd {
-  top: -4px;
+  top: -11px;
   transform: translateX(-50%);
   z-index: 1;
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  background: #b3121a;
+  color: #fff3d6;
+  font-family: var(--cn);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 0 0 1px #f6ecd6, 0 1px 2px rgba(0, 0, 0, 0.4);
+  pointer-events: auto;
+  cursor: help;
 }
-.rudd-key {
+.axis-rudd.static {
+  position: static;
   display: inline-block;
+  transform: none;
   vertical-align: middle;
+}
+.axis {
+  padding-top: 4px;
+}
+.doctrine {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 2px 8px;
+  border: 2px solid #b3121a;
+  border-radius: 6px;
+  padding: 6px 10px;
+  margin: 4px 0 10px;
+  background: rgba(179, 18, 26, 0.06);
+}
+.doctrine strong {
+  font-family: var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #b3121a;
+}
+.doctrine span[lang='zh'] {
+  color: #b3121a;
+  font-weight: 700;
+}
+.doctrine p {
+  grid-column: 1 / -1;
+  margin: 0;
 }
 .axis-track input[type='range'] {
   position: absolute;
@@ -1622,6 +1656,15 @@ button:disabled {
 }
 .story-panel > p {
   font-size: 18px;
+}
+.comic {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 0 14px;
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  animation: deal 0.4s ease-out;
 }
 .story-panel .saying {
   text-align: left;

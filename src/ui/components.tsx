@@ -20,6 +20,8 @@ import { BLOC_DEFS, CAPITAL, RUDD_MARKER } from '../content/politics';
 import { SAYINGS } from '../content/sayings';
 import { L, dateLabel, eventText, fmt, t } from '../i18n';
 import { Portrait } from './Portrait';
+import { doctrineOf } from './doctrine';
+export { doctrineOf };
 
 type Loc = ReturnType<typeof L>;
 
@@ -505,7 +507,9 @@ export function AxisRow({
       </div>
       <div className="axis-track">
         {range && <div className="axis-range" style={{ left: pct(range[0]), width: `${(range[1] - range[0]) / 2}%` }} />}
-        <div className="axis-rudd" style={{ left: pct(RUDD_MARKER[axis]) }} title={t('ruddMarker')} />
+        <div className="axis-rudd" style={{ left: pct(RUDD_MARKER[axis]) }} title={t('ruddMarker')} lang="zh">
+          陆
+        </div>
         <div className="axis-dot" style={{ left: pct(value) }} />
         {onChange && range && (
           <input
@@ -535,12 +539,16 @@ export function AxesPanel({ state, axes, onChange, ranges }: { state: GameState;
       <h3>
         {t('axesTitle')} <span lang="zh">路线</span>
       </h3>
+      <DoctrineTag axes={values} />
       {onChange && <p className="small">{t('planAxesHint')}</p>}
       {AXES.map((a) => (
         <AxisRow key={a} axis={a} value={values[a]} range={ranges?.[a]} onChange={onChange ? (v) => onChange(a, v) : undefined} />
       ))}
-      <p className="small muted">
-        <span className="rudd-key" aria-hidden /> {t('ruddNote')}
+      <p className="small muted rudd-legend" title={t('ruddMarker')}>
+        <span className="axis-rudd static" lang="zh" aria-hidden>
+          陆
+        </span>{' '}
+        {t('ruddKey')}
       </p>
       <div className="forecast">
         <span className="small">{t('forecast')}</span>
@@ -568,6 +576,18 @@ export function AxesPanel({ state, axes, onChange, ranges }: { state: GameState;
         ))}
       </ul>
     </section>
+  );
+}
+
+export function DoctrineTag({ axes }: { axes: Axes }) {
+  const d = L().doctrines[doctrineOf(axes)];
+  return (
+    <div className="doctrine" title={d.desc}>
+      <span className="small">{t('doctrine')}</span>
+      <strong>{d.name}</strong>
+      <span lang="zh">{d.cn}</span>
+      <p className="small muted">{d.desc}</p>
+    </div>
   );
 }
 

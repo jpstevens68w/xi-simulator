@@ -465,3 +465,13 @@ describe('extensibility', () => {
     expect(next.resolved.gen_1).toBe('a');
   });
 });
+
+describe('doctrine labels', async () => {
+  const { doctrineOf } = await import('../src/ui/doctrine');
+  it('names the line from the axes', () => {
+    expect(doctrineOf({ politics: 0, economics: -10, foreign: -25 })).toBe('consensus');
+    expect(doctrineOf({ politics: 75, economics: 55, foreign: 70 })).toBe('mln');
+    expect(doctrineOf({ politics: -60, economics: -60, foreign: -40 })).toBe('reform');
+    expect(doctrineOf({ politics: 60, economics: -50, foreign: -10 })).toBe('singapore');
+  });
+});

@@ -7,7 +7,8 @@ import { scoreBreakdown } from '../engine/scoring';
 import { ACHIEVEMENTS } from '../engine/achievements';
 import { planAxisRange } from '../engine/game';
 import { L, dateLabel, t } from '../i18n';
-import { AxesPanel, AxisRow, MeterChart, SayingBlock } from './components';
+import { AxesPanel, AxisRow, DoctrineTag, MeterChart, SayingBlock } from './components';
+import { ComicPanel } from './Comic';
 
 type Loc = ReturnType<typeof L>;
 
@@ -85,6 +86,7 @@ export function PrologueStory({ onDone }: { onDone: () => void }) {
   return (
     <main className="story">
       <section className="panel story-panel" key={i}>
+        <ComicPanel index={i} label={`${p.year}: ${p.title}`} />
         <div className="story-year">{p.year}</div>
         <h2>{p.title}</h2>
         <p>{p.text}</p>
@@ -161,10 +163,10 @@ export function EndScreen({ state, newly, unlocked, onRestart }: { state: GameSt
       )}
       <section className="panel">
         <h3>{t('finalLine')}</h3>
+        <DoctrineTag axes={state.axes} />
         {AXES.map((a) => (
           <AxisRow key={a} axis={a} value={state.axes[a]} />
         ))}
-        <p className="small muted">{t('ruddNote')}</p>
       </section>
       <section className="panel">
         <h3>
