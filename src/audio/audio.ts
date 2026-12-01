@@ -1,8 +1,7 @@
 // Music and sound effects.
-// Title and end screens: "Rise of the Eastern Dawn"; Five-Year Plans: "Dawn of the People's Rise".
-// Both are custom tracks supplied for this game (public/music). If a track cannot load, the game falls back
-// to synthesized arrangements of two public-domain melodies (see ./music.ts): "The East Is Red" (东方红) and
-// "The Internationale" (De Geyter, 1888). In meetings, a slow pentatonic guzheng-like ambient loop.
+// Soundtrack: five custom tracks supplied for this game (public/music), played in order on a loop across every
+// screen. If the tracks cannot load, the game falls back to synthesized arrangements of two public-domain melodies (see ./music.ts): "The East Is Red" (东方红) and
+// "The Internationale" (De Geyter, 1888), and a slow pentatonic guzheng-like loop in meetings.
 // The national anthem is deliberately not used. Nothing plays until the first user gesture (autoplay rules).
 
 export type Scene = 'title' | 'meeting' | 'congress';
@@ -17,11 +16,14 @@ const SONGS: Record<Exclude<Scene, 'meeting'>, Song> = {
   congress: { notes: INTERNATIONALE, tonic: 261.63, bpm: 88, pickup: 1, style: 'march' },
 };
 
-/** Custom tracks per scene, relative to the page so the build works on any static host. */
-const TRACKS: Partial<Record<Scene, string>> = {
-  title: './music/rise-of-the-eastern-dawn.mp3',
-  congress: './music/dawn-of-the-peoples-rise.mp3',
-};
+/** The game's soundtrack: custom tracks played in order, on a loop, across every screen. Paths are relative to the page. */
+export const PLAYLIST: { src: string; title: string }[] = [
+  { src: './music/rise-of-the-eastern-dawn.mp3', title: 'Rise of the Eastern Dawn' },
+  { src: './music/dawn-of-the-peoples-rise.mp3', title: "Dawn of the People's Rise" },
+  { src: './music/red-and-expert-united.mp3', title: 'Red and Expert United' },
+  { src: './music/inevitable-dawn-of-victory.mp3', title: 'Inevitable Dawn of Victory' },
+  { src: './music/from-fields-to-glory.mp3', title: 'From Fields to Glory' },
+];
 const TRACK_VOLUME = 0.45;
 
 type Sfx = 'click' | 'choose' | 'turn' | 'good' | 'bad' | 'end';
@@ -73,15 +75,15 @@ class AudioEngine {
     if (!this.timer && !this.playing) this.startMusic();
   }
 
-  /** Switch the background music. Safe to call before unlock: it only records the scene. */
+  /** Record the scene. The playlist runs through every scene; the scene only picks the synthesized fallback. */
   setScene(scene: Scene) {
     if (scene === this.scene) return;
     this.scene = scene;
+    if (this.player && !this.playlistFailed) return;
     if (this.playing || this.timer) {
       if (this.timer) window.clearInterval(this.timer);
       this.timer = null;
       this.band?.stop();
-      this.stopTracks();
       this.startMusic();
     }
   }
@@ -89,39 +91,52 @@ class AudioEngine {
   setMuted(m: boolean) {
     this.muted = m;
     if (this.master && this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 0.5, this.ctx.currentTime, 0.05);
-    for (const el of Object.values(this.tracks)) el.muted = m;
+    if (this.player) this.player.muted = m;
   }
 
-  private tracks: Partial<Record<Scene, HTMLAudioElement>> = {};
-  private failed = new Set<Scene>();
+  private player: HTMLAudioElement | null = null;
+  private trackIndex = 0;
+  private trackErrors = 0;
+  private playlistFailed = false;
 
-  private stopTracks() {
-    for (const el of Object.values(this.tracks)) el.pause();
-  }
-
-  /** Play the scene's custom track. Returns false when there is none or it already failed, so the caller can synthesize. */
-  private playTrack(scene: Scene): boolean {
-    const src = TRACKS[scene];
-    if (!src || this.failed.has(scene) || typeof Audio === 'undefined') return false;
-    let el = this.tracks[scene];
-    if (!el) {
-      el = new Audio(src);
-      el.loop = true;
+  /** Start (or resume) the playlist. Returns false if it cannot play, so the caller can synthesize instead. */
+  private startPlaylist(): boolean {
+    if (this.playlistFailed || typeof Audio === 'undefined' || PLAYLIST.length === 0) return false;
+    if (!this.player) {
+      const el = new Audio();
       el.preload = 'auto';
       el.volume = TRACK_VOLUME;
-      el.addEventListener('error', () => this.fallback(scene));
-      this.tracks[scene] = el;
+      el.addEventListener('ended', () => this.nextTrack());
+      el.addEventListener('playing', () => (this.trackErrors = 0));
+      el.addEventListener('error', () => {
+        this.trackErrors += 1;
+        if (this.trackErrors >= PLAYLIST.length) this.failPlaylist();
+        else this.nextTrack();
+      });
+      el.src = PLAYLIST[this.trackIndex].src;
+      this.player = el;
     }
-    el.muted = this.muted;
-    el.play().catch(() => this.fallback(scene));
+    this.player.muted = this.muted;
+    this.player.play().catch((e: unknown) => {
+      // Blocked autoplay is retried on the next gesture; anything else means the file will not play.
+      if (!(e instanceof DOMException && e.name === 'NotAllowedError')) this.failPlaylist();
+      else this.playing = false;
+    });
     return true;
   }
 
-  private fallback(scene: Scene) {
-    if (this.failed.has(scene)) return;
-    this.failed.add(scene);
-    this.tracks[scene]?.pause();
-    if (this.scene === scene) this.startMusic();
+  private nextTrack() {
+    if (!this.player) return;
+    this.trackIndex = (this.trackIndex + 1) % PLAYLIST.length;
+    this.player.src = PLAYLIST[this.trackIndex].src;
+    this.player.play().catch(() => undefined);
+  }
+
+  private failPlaylist() {
+    if (this.playlistFailed) return;
+    this.playlistFailed = true;
+    this.player?.pause();
+    this.startMusic();
   }
 
   private tone(freq: number, start: number, dur: number, opts: { type?: OscillatorType; gain?: number; bus?: AudioNode; attack?: number } = {}) {
@@ -149,6 +164,10 @@ class AudioEngine {
 
   private startMusic() {
     if (!this.ctx) return;
+    if (this.startPlaylist()) {
+      this.playing = true;
+      return;
+    }
     this.step = 0;
     this.playing = this.scene === 'meeting';
     if (this.scene === 'meeting') {
@@ -165,10 +184,6 @@ class AudioEngine {
       };
       tick();
       this.timer = window.setInterval(tick, 1100);
-      return;
-    }
-    if (this.playTrack(this.scene)) {
-      this.playing = true;
       return;
     }
     if (!this.band && this.master) {
