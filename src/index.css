@@ -806,6 +806,9 @@ button:disabled {
   margin: 4px 0 8px;
   line-height: 1.05;
 }
+.ending-art {
+  margin: 0 0 16px;
+}
 .ending.loss {
   border-color: var(--red);
 }

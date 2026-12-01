@@ -140,9 +140,15 @@ export function EndScreen({ state, newly, unlocked, onRestart }: { state: GameSt
   const text = L().endings[ending.id as keyof Loc['endings']];
   const sb = scoreBreakdown(state, defaultContent);
   const last = turnToDate(Math.min(Math.max(state.turn, 0), FINAL_TURN));
+  const [artFailed, setArtFailed] = useState(false);
   return (
     <main className="end-screen">
       <section className={`panel ending ${def?.kind}`}>
+        {!artFailed && (
+          <figure className="comic comic-art ending-art">
+            <img src={`./endings/${ending.id}.webp`} alt={text.title} onError={() => setArtFailed(true)} />
+          </figure>
+        )}
         <span className="eyebrow">{def?.kind === 'win' ? t('victory') : t('gameOver')}</span>
         <h1>{text.title}</h1>
         <p className="ending-text">{text.text}</p>
