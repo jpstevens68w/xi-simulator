@@ -1,7 +1,10 @@
 // Illustrated comic panels for the prologue, drawn as SVG in the game's poster style.
-// Real people appear only as anonymous silhouettes in public settings; captions come from the locale file.
+// Real people appear in public settings only: silhouettes, or the Standing Committee's public walk-out drawn
+// in the same style as the game's advisor portraits.
 
 import type { ReactNode } from 'react';
+import { CHARACTERS } from '../content/characters';
+import type { PortraitTraits } from '../content/characters';
 
 const INK = '#1a0d0a';
 const RED = '#c8281e';
@@ -315,36 +318,95 @@ function Turbulence() {
 
 // ------------------------------------------------------------------ 15 November 2012
 
+/** A Standing Committee member: dark suit, white shirt, tie, a face drawn from the game's portrait traits. */
+function Member({ x, y, s, traits, you }: { x: number; y: number; s: number; traits: PortraitTraits; you?: boolean }) {
+  const hair = traits.hairColor;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      {/* legs and suit */}
+      <rect x={-12} y={-24} width={10} height={24} fill={INK} />
+      <rect x={2} y={-24} width={10} height={24} fill={INK} />
+      <path d="M-17 -58 Q0 -64 17 -58 L19 -22 L-19 -22 Z" fill="#1d1a22" />
+      <path d="M-6 -60 L0 -42 L6 -60 Z" fill="#fff" />
+      <path d="M-2 -57 L2 -57 L3 -40 L0 -36 L-3 -40 Z" fill={traits.accent} />
+      <rect x={-23} y={-56} width={7} height={30} rx={3} fill="#1d1a22" />
+      <rect x={16} y={-56} width={7} height={30} rx={3} fill="#1d1a22" />
+      {/* head */}
+      <rect x={-4} y={-66} width={8} height={7} fill={traits.skin} />
+      <ellipse cx={0} cy={-78} rx={11} ry={13} fill={traits.skin} stroke={INK} strokeWidth="1" />
+      {traits.hair === 'side' ? (
+        <path d="M-11 -80 Q-12 -93 0 -93 Q12 -93 11 -80 L8 -86 Q-2 -88 -6 -84 L-9 -79 Z" fill={hair} />
+      ) : (
+        <path d="M-11 -80 Q-12 -95 0 -94 Q12 -95 11 -80 Q6 -88 0 -88 Q-6 -88 -11 -80 Z" fill={hair} />
+      )}
+      {traits.glasses ? (
+        <g fill="none" stroke={INK} strokeWidth="1.2">
+          <circle cx={-4.5} cy={-78} r={3.2} />
+          <circle cx={4.5} cy={-78} r={3.2} />
+          <line x1={-1.3} y1={-78} x2={1.3} y2={-78} />
+        </g>
+      ) : (
+        <g fill={INK}>
+          <circle cx={-4} cy={-78} r={1.2} />
+          <circle cx={4} cy={-78} r={1.2} />
+        </g>
+      )}
+      <path d="M-3.5 -71 Q0 -69 3.5 -71" stroke={INK} strokeWidth="1.1" fill="none" />
+      {you && <circle cx={0} cy={-78} r={20} fill="none" stroke={GOLD} strokeWidth="2" strokeDasharray="3 3" />}
+    </g>
+  );
+}
+
+/** The 18th Politburo Standing Committee, in order of rank, as it walked out on 15 November 2012. */
+const PSC: { id: string; name: string }[] = [
+  { id: 'you', name: 'YOU' },
+  { id: 'li_keqiang', name: 'LI KEQIANG' },
+  { id: 'zhang_dejiang', name: 'ZHANG DEJIANG' },
+  { id: 'yu_zhengsheng', name: 'YU ZHENGSHENG' },
+  { id: 'liu_yunshan', name: 'LIU YUNSHAN' },
+  { id: 'wang_qishan', name: 'WANG QISHAN' },
+  { id: 'zhang_gaoli', name: 'ZHANG GAOLI' },
+];
+const YOU: PortraitTraits = { skin: '#e3b891', hair: 'swept', hairColor: '#141110', outfit: 'suit', accent: '#b3121a', bg: '#c8281e' };
+
 function GreatHall() {
   return (
     <>
       <Frame x={4} y={4} w={632} h={352} id="gr" bg={DEEP}>
-        {/* the landscape painting behind the stage */}
-        <rect x={110} y={30} width={420} height={150} fill="#3e6b5a" stroke={GOLD} strokeWidth="6" />
-        <path d="M110 180 L190 90 L250 140 L330 60 L420 150 L470 110 L530 180 Z" fill="#2c4d40" />
-        <circle cx={460} cy={70} r={18} fill={RED} />
-        <path d="M110 180 Q260 150 530 172" stroke="#e8efe6" strokeWidth="6" fill="none" opacity="0.6" />
-        {/* stage and curtains */}
-        <path d="M4 4 L80 4 Q60 180 90 356 L4 356 Z" fill={RED} />
-        <path d="M636 4 L560 4 Q580 180 550 356 L636 356 Z" fill={RED} />
-        <rect x={4} y={300} width={632} height={56} fill="#b3121a" />
-        <rect x={4} y={296} width={632} height={6} fill={GOLD} />
+        {/* the great landscape painting behind the stage */}
+        <rect x={70} y={26} width={500} height={150} fill="#3e6b5a" stroke={GOLD} strokeWidth="6" />
+        <path d="M70 176 L160 86 L230 136 L320 56 L420 146 L480 106 L570 176 Z" fill="#2c4d40" />
+        <circle cx={470} cy={66} r={18} fill={RED} />
+        <path d="M70 176 Q260 146 570 168" stroke="#e8efe6" strokeWidth="6" fill="none" opacity="0.6" />
+        {/* curtains, stage, carpet */}
+        <path d="M4 4 L46 4 Q34 180 52 356 L4 356 Z" fill={RED} />
+        <path d="M636 4 L594 4 Q606 180 588 356 L636 356 Z" fill={RED} />
+        <rect x={4} y={276} width={632} height={80} fill="#b3121a" />
+        <rect x={4} y={272} width={632} height={6} fill={GOLD} />
         <rect x={4} y={4} width={632} height={352} fill={`url(#spot-gr)`} />
-        {/* seven men walk out in order of rank */}
-        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-          <Figure key={i} x={150 + i * 56} y={296} s={i === 0 ? 1.05 : 0.95} suit walk={i % 2 === 0} fill={i === 0 ? '#120806' : '#2a1a14'} />
+        <ellipse cx={92} cy={276} rx={34} ry={7} fill="#fff6c8" opacity="0.55" />
+        {PSC.map((m, i) => (
+          <Member key={m.id} x={92 + i * 76} y={274} s={1.55} traits={m.id === 'you' ? YOU : CHARACTERS[m.id].portrait} you={m.id === 'you'} />
         ))}
-        <ellipse cx={150} cy={298} rx={34} ry={7} fill="#fff6c8" opacity="0.5" />
+        {/* name plates */}
+        {PSC.map((m, i) => (
+          <g key={m.id}>
+            <rect x={92 + i * 76 - 36} y={286} width={72} height={18} fill={m.id === 'you' ? GOLD : PAPER} stroke={INK} strokeWidth="1.5" />
+            <text x={92 + i * 76} y={299} textAnchor="middle" fontFamily="Oswald, 'Arial Narrow', sans-serif" fontSize={m.name.length > 11 ? 9.5 : 11} fill={INK}>
+              {m.name}
+            </text>
+          </g>
+        ))}
         {/* press flashes */}
-        {[60, 210, 330, 470, 590].map((x, i) => (
+        {[40, 190, 330, 470, 610].map((x, i) => (
           <path key={x} d={`M${x} ${336 - (i % 2) * 6} l6 -14 l6 14 l14 6 l-14 6 l-6 14 l-6 -14 l-14 -6 Z`} fill="#fffbe6" opacity="0.9" />
         ))}
       </Frame>
       <Caption x={16} y={16} w={318}>
         GREAT HALL OF THE PEOPLE · 15 NOV 2012
       </Caption>
-      <Caption x={396} y={316} w={228} dark>
-        HE WALKS OUT FIRST.
+      <Caption x={396} y={322} w={228} dark>
+        YOU WALK OUT FIRST.
       </Caption>
     </>
   );
