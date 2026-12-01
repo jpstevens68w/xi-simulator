@@ -1,0 +1,102 @@
+import type { PortraitTraits } from '../content/characters';
+
+// Stylized propaganda-poster portrait drawn in SVG: sunburst background, flat shapes, gold frame.
+export function Portrait({ traits, size = 120, label }: { traits: PortraitTraits; size?: number; label: string }) {
+  const { skin, hair, hairColor, glasses, outfit, accent, bg } = traits;
+  const rays = Array.from({ length: 16 }, (_, i) => {
+    const a = (i / 16) * Math.PI * 2;
+    const a2 = a + Math.PI / 16;
+    return `M60 70 L${60 + Math.cos(a) * 110} ${70 + Math.sin(a) * 110} L${60 + Math.cos(a2) * 110} ${70 + Math.sin(a2) * 110} Z`;
+  });
+  const shade = 'rgba(0,0,0,0.12)';
+  return (
+    <svg viewBox="0 0 120 140" width={size} height={(size * 140) / 120} role="img" aria-label={label} className="portrait">
+      <rect width="120" height="140" fill={bg} />
+      <g fill="#f2c14e" opacity="0.22">
+        {rays.map((d, i) => (
+          <path key={i} d={d} />
+        ))}
+      </g>
+      {/* body */}
+      {outfit === 'uniform' && (
+        <>
+          <path d="M14 140 Q18 104 60 98 Q102 104 106 140 Z" fill="#3e5a2e" />
+          <path d="M48 100 L60 118 L72 100 Z" fill="#2c4220" />
+          <rect x="26" y="112" width="14" height="5" fill="#c8281e" />
+          <rect x="26" y="118" width="14" height="5" fill="#f2c14e" />
+          <circle cx="92" cy="114" r="4" fill="#f2c14e" />
+        </>
+      )}
+      {outfit === 'suit' && (
+        <>
+          <path d="M14 140 Q18 104 60 98 Q102 104 106 140 Z" fill="#1c1c22" />
+          <path d="M50 100 L60 140 L70 100 Z" fill="#f4efe6" />
+          <path d="M57 104 L60 102 L63 104 L61 130 L60 133 L59 130 Z" fill={accent} />
+          <circle cx="40" cy="116" r="2.5" fill="#c8281e" />
+        </>
+      )}
+      {outfit === 'mao' && (
+        <>
+          <path d="M14 140 Q18 104 60 98 Q102 104 106 140 Z" fill="#4a4f5a" />
+          <path d="M50 100 L60 108 L70 100 L70 104 L60 112 L50 104 Z" fill="#3b3f48" />
+          {[116, 124, 132].map((y) => (
+            <circle key={y} cx="60" cy={y} r="1.6" fill="#22252b" />
+          ))}
+          <circle cx="40" cy="116" r="3" fill={accent} />
+        </>
+      )}
+      {outfit === 'cardigan' && (
+        <>
+          <path d="M14 140 Q18 104 60 98 Q102 104 106 140 Z" fill={accent} />
+          <path d="M52 100 L60 140 L68 100 Z" fill="#efe4cf" />
+        </>
+      )}
+      {outfit === 'casual' && (
+        <>
+          <path d="M14 140 Q18 104 60 98 Q102 104 106 140 Z" fill={accent} />
+          <path d="M50 100 Q60 110 70 100" stroke="#555" strokeWidth="2" fill="none" />
+        </>
+      )}
+      {/* neck */}
+      <rect x="52" y="84" width="16" height="18" fill={skin} />
+      <rect x="52" y="92" width="16" height="6" fill={shade} />
+      {/* head */}
+      <ellipse cx="60" cy="62" rx="22" ry="27" fill={skin} />
+      <ellipse cx="38" cy="64" rx="4" ry="6" fill={skin} />
+      <ellipse cx="82" cy="64" rx="4" ry="6" fill={skin} />
+      {/* hair */}
+      {hair === 'side' && <path d="M37 58 Q36 30 60 32 Q86 32 83 58 Q80 44 66 42 Q50 46 40 46 Z" fill={hairColor} />}
+      {hair === 'swept' && <path d="M37 58 Q34 32 62 31 Q88 34 83 58 Q82 42 70 40 Q52 38 42 46 Z" fill={hairColor} />}
+      {hair === 'short' && <path d="M37 60 Q34 30 60 31 Q86 30 83 60 Q84 44 74 42 Q60 36 46 42 Q38 46 37 60 Z" fill={hairColor} />}
+      {hair === 'bald' && <path d="M38 62 Q37 52 40 50 L42 62 Z M82 62 Q83 52 80 50 L78 62 Z" fill={hairColor} />}
+      {hair === 'bob' && <path d="M35 76 Q30 30 60 30 Q90 30 85 76 L80 76 Q82 48 64 42 Q48 46 40 52 L40 76 Z" fill={hairColor} />}
+      {hair === 'bun' && (
+        <>
+          <circle cx="60" cy="28" r="9" fill={hairColor} />
+          <path d="M37 60 Q34 32 60 33 Q86 32 83 60 Q80 42 60 40 Q42 42 37 60 Z" fill={hairColor} />
+        </>
+      )}
+      {hair === 'cap' && (
+        <>
+          <path d="M34 46 Q36 26 60 26 Q86 26 88 46 Z" fill="#3e5a2e" />
+          <rect x="32" y="44" width="58" height="6" rx="2" fill="#2c4220" />
+          <path d="M60 30 l2.4 5 5.4.6-4 3.7 1.1 5.3-4.9-2.7-4.9 2.7 1.1-5.3-4-3.7 5.4-.6z" fill="#c8281e" />
+        </>
+      )}
+      {/* face */}
+      <path d="M48 58 h8 M64 58 h8" stroke="#2a1f1a" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="52" cy="64" r="2" fill="#2a1f1a" />
+      <circle cx="68" cy="64" r="2" fill="#2a1f1a" />
+      {glasses && (
+        <g stroke="#2a1f1a" strokeWidth="1.6" fill="none">
+          <rect x="45" y="59" width="13" height="10" rx="3" />
+          <rect x="62" y="59" width="13" height="10" rx="3" />
+          <path d="M58 63 h4" />
+        </g>
+      )}
+      <path d="M58 68 Q60 74 62 70" stroke={shade} strokeWidth="2" fill="none" />
+      <path d="M53 78 Q60 82 67 78" stroke="#8a4a3a" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <rect x="1.5" y="1.5" width="117" height="137" fill="none" stroke="#f2c14e" strokeWidth="3" />
+    </svg>
+  );
+}

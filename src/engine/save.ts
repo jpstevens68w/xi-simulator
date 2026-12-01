@@ -1,0 +1,81 @@
+import type { GameState } from './types';
+
+// Save/load is pure apart from the storage passed in, so tests can use an in-memory store.
+export interface KeyValueStore {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+export const SAVE_KEY = 'xi-sim/save';
+export const AUTOSAVE_KEY = 'xi-sim/autosave';
+export const ACHIEVEMENTS_KEY = 'xi-sim/achievements';
+
+export function serialize(state: GameState): string {
+  return JSON.stringify(state);
+}
+
+export function deserialize(raw: string): GameState | null {
+  try {
+    const data = JSON.parse(raw);
+    if (!data || data.version !== 1 || !data.meters || !Array.isArray(data.history)) return null;
+    return data as GameState;
+  } catch {
+    return null;
+  }
+}
+
+export function saveGame(store: KeyValueStore, state: GameState, key = SAVE_KEY): boolean {
+  try {
+    store.setItem(key, serialize(state));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function loadGame(store: KeyValueStore, key = SAVE_KEY): GameState | null {
+  try {
+    const raw = store.getItem(key);
+    return raw ? deserialize(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearSave(store: KeyValueStore, key = SAVE_KEY) {
+  try {
+    store.removeItem(key);
+  } catch {
+    /* ignore */
+  }
+}
+
+export function loadAchievements(store: KeyValueStore): string[] {
+  try {
+    const raw = store.getItem(ACHIEVEMENTS_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+export function storeAchievements(store: KeyValueStore, ids: string[]): string[] {
+  const merged = Array.from(new Set([...loadAchievements(store), ...ids]));
+  try {
+    store.setItem(ACHIEVEMENTS_KEY, JSON.stringify(merged));
+  } catch {
+    /* ignore */
+  }
+  return merged;
+}
+
+export function memoryStore(): KeyValueStore {
+  const m = new Map<string, string>();
+  return {
+    getItem: (k) => m.get(k) ?? null,
+    setItem: (k, v) => void m.set(k, v),
+    removeItem: (k) => void m.delete(k),
+  };
+}
