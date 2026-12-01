@@ -1,26 +1,32 @@
 import { test } from 'vitest';
-import { ambitiousPicker, play, randomPicker, carefulPicker, recklessPicker, balancedPlanner, keepPolicies, extremePlanner } from './strategies';
+import { coupRisk } from '../src/engine/game';
+import { alwaysForce, ambitiousPicker, axisPicker, balancedPlanner, carefulPicker, keepAxes, play, pushPlanner, randomPicker, shrewdActor } from './strategies';
 
-test('balance report', { timeout: 120000 }, () => {
+test('balance report', { timeout: 300000 }, () => {
   const rows: Record<string, Record<string, number>> = {};
   const scores: Record<string, number[]> = {};
+  const coup: Record<string, number[]> = {};
   const add = (name: string, s: ReturnType<typeof play>) => {
     rows[name] ??= {};
-    const k = s.ending!.id;
-    rows[name][k] = (rows[name][k] ?? 0) + 1;
+    rows[name][s.ending!.id] = (rows[name][s.ending!.id] ?? 0) + 1;
     (scores[name] ??= []).push(s.ending!.score);
+    (coup[name] ??= []).push(Math.max(...s.history.map((h) => h.coup)));
   };
-  for (let i = 0; i < 200; i++) {
-    add('random/keep', play(i, randomPicker(i), keepPolicies));
+  const N = 150;
+  for (let i = 0; i < N; i++) {
+    add('random/keep', play(i, randomPicker(i), keepAxes));
     add('random/balanced', play(i, randomPicker(i), balancedPlanner));
     add('careful/balanced', play(i, carefulPicker, balancedPlanner));
-    add('careful/keep', play(i, carefulPicker, keepPolicies));
-    add('ambitious/balanced', play(i, ambitiousPicker, balancedPlanner));
-    add('reckless-power', play(i, recklessPicker('power')));
-    add('careful/hawk', play(i, carefulPicker, extremePlanner({ military: 2, diplomacy: 2, internet: 2, propaganda: 2 })));
+    add('ambitious/balanced/shrewd', play(i, ambitiousPicker, balancedPlanner, undefined, shrewdActor));
+    add('random/force', play(i, randomPicker(i), keepAxes, alwaysForce));
+    add('leninist/force', play(i, axisPicker('politics'), pushPlanner({ politics: 30 }), alwaysForce));
+    add('nationalist', play(i, axisPicker('foreign'), pushPlanner({ foreign: 30 })));
+    add('reformer', play(i, axisPicker('politics', -1), pushPlanner({ politics: -30 })));
   }
   for (const k of Object.keys(rows)) {
     const sc = scores[k].sort((a, b) => a - b);
-    console.log(k.padEnd(20), JSON.stringify(rows[k]), 'score p10/50/90', sc[20], sc[100], sc[180]);
+    const cp = coup[k].sort((a, b) => a - b);
+    console.log(k.padEnd(26), JSON.stringify(rows[k]), 'score p10/50/90', sc[Math.floor(N * 0.1)], sc[N / 2], sc[Math.floor(N * 0.9)], 'maxcoup p50/90', cp[N / 2], cp[Math.floor(N * 0.9)]);
   }
+  void coupRisk;
 });

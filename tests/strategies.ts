@@ -1,96 +1,108 @@
-import { METERS } from '../src/engine/types';
-import type { GameState } from '../src/engine/types';
-import { availableChoices, chooseOption, endTurn, findEvent, newGame, runPlan, acknowledgeReport, applyEffects, setPolicy, policyPush } from '../src/engine/game';
+import { AXES, BLOCS, METERS } from '../src/engine/types';
+import type { Axes, GameState } from '../src/engine/types';
+import {
+  acknowledgeReport, applyEffects, appoint, availableChoices, canAppoint, canPurge, chooseOption, endTurn, findEvent, finishPrologue,
+  newGame, phoneCall, purge, resolveVote, runPlan, forecast, coupRisk,
+} from '../src/engine/game';
 import { defaultContent } from '../src/engine/content';
+import { ORGANS } from '../src/engine/types';
 
 export type Picker = (s: GameState, eventId: string) => string;
-export type Planner = (s: GameState) => GameState;
+export type Planner = (s: GameState) => Axes;
+export type VotePolicy = (s: GameState) => 'consensus' | 'force';
+export type Actor = (s: GameState) => GameState;
 
+let lcg = 1;
 export const randomPicker = (seed: number): Picker => {
-  let x = seed;
+  lcg = seed + 1;
   return (s, id) => {
-    const ev = findEvent(id)!;
-    const cs = availableChoices(ev, s);
-    x = (x * 1103515245 + 12345) >>> 0;
-    return cs[x % cs.length].id;
+    const cs = availableChoices(findEvent(id)!, s);
+    lcg = (lcg * 1103515245 + 12345) >>> 0;
+    return cs[lcg % cs.length].id;
   };
 };
 
-const minAfter = (s: GameState, eff: Record<string, number>) => {
-  const m = applyEffects(s.meters, eff);
+const minAfter = (s: GameState, c: { effects?: Record<string, number> }) => {
+  const m = applyEffects(s.meters, c.effects ?? {});
   return Math.min(...METERS.map((k) => m[k]));
 };
 export const carefulPicker: Picker = (s, id) => {
-  const ev = findEvent(id)!;
-  const cs = availableChoices(ev, s);
-  let best = cs[0], bestV = -1;
+  const cs = availableChoices(findEvent(id)!, s);
+  let best = cs[0], bestV = -1e9;
   for (const c of cs) {
-    const eff = { ...c.effects } as Record<string, number>;
-    const v = minAfter(s, eff) + Object.values(eff).reduce((a, b) => a + b, 0) * 0.05;
+    const v = minAfter(s, c as never) + Object.values(c.effects ?? {}).reduce((a, b) => a + (b ?? 0), 0) * 0.05;
     if (v > bestV) { bestV = v; best = c; }
   }
   return best.id;
 };
-/** Pick the option that hurts the target meter most. */
-export const recklessPicker = (meter: (typeof METERS)[number]): Picker => (s, id) => {
-  const ev = findEvent(id)!;
-  const cs = availableChoices(ev, s);
-  return cs.slice().sort((a, b) => (a.effects[meter] ?? 0) - (b.effects[meter] ?? 0))[0].id;
+/** Prefer choices that earn milestone/legacy flags, then protect the weakest meter. */
+export const ambitiousPicker: Picker = (s, id) => {
+  const cs = availableChoices(findEvent(id)!, s);
+  let best = cs[0], bestV = -1e9;
+  for (const c of cs) {
+    const flagValue = (c.setFlags ?? []).reduce((a, f) => a + (defaultContent.milestones[f] ?? 0) + Object.values(defaultContent.legacy[f] ?? {}).reduce((x, y) => x + (y ?? 0), 0), 0);
+    const v = flagValue * 3 + minAfter(s, c as never);
+    if (v > bestV) { bestV = v; best = c; }
+  }
+  return best.id;
+};
+/** Pick the option that most raises the given axis (e.g. always Leninist). */
+export const axisPicker = (axis: (typeof AXES)[number], dir = 1): Picker => (s, id) => {
+  const cs = availableChoices(findEvent(id)!, s);
+  return cs.slice().sort((a, b) => dir * ((b.axes?.[axis] ?? 0) - (a.axes?.[axis] ?? 0)))[0].id;
 };
 
-export const keepPolicies: Planner = (s) => s;
-/** Greedy: tune each policy to maximise the lowest equilibrium. */
-export const balancedPlanner: Planner = (s0) => {
+export const preferConsensus: VotePolicy = (s) => (s.vote && s.capital >= s.vote.consensusCost ? 'consensus' : 'force');
+export const alwaysForce: VotePolicy = () => 'force';
+
+export const keepAxes: Planner = (s) => s.axes;
+/** Try a few axis settings and keep the one with the best worst forecast meter. */
+export const balancedPlanner: Planner = (s) => {
+  let best = s.axes, bestV = -1e9;
+  for (const p of [-30, 0, 30]) for (const e of [-30, 0, 30]) for (const f of [-30, 0, 30]) {
+    const axes = { politics: s.axes.politics + p, economics: s.axes.economics + e, foreign: s.axes.foreign + f };
+    const fc = forecast({ ...s, axes });
+    const v = Math.min(...METERS.map((k) => fc[k])) * 2 + METERS.reduce((a, k) => a + fc[k], 0) / 5;
+    if (v > bestV) { bestV = v; best = axes; }
+  }
+  return best;
+};
+export const pushPlanner = (d: Partial<Axes>): Planner => (s) => ({ politics: s.axes.politics + (d.politics ?? 0), economics: s.axes.economics + (d.economics ?? 0), foreign: s.axes.foreign + (d.foreign ?? 0) });
+
+/** Uses the red phone on the most hostile bloc, appoints loyalists, and purges when coup risk climbs. */
+export const shrewdActor: Actor = (s0) => {
   let s = s0;
-  for (let pass = 0; pass < 2; pass++) {
-    for (const p of defaultContent.policies) {
-      let best = s.policies[p.id], bestV = -1e9;
-      for (let l = 0; l < p.levels.length; l++) {
-        const t = { ...s, policies: { ...s.policies, [p.id]: l } };
-        const push = policyPush(t);
-        const eq = METERS.map((k) => 0.5 * s.meters[k] + 0.5 * (50 + (push[k] ?? 0) / 0.06));
-        const v = Math.min(...eq) * 2 + eq.reduce((a, b) => a + b, 0) / 6;
-        if (v > bestV) { bestV = v; best = l; }
-      }
-      s = setPolicy(s, p.id, best);
-    }
+  const hostile = BLOCS.filter((b) => b !== 'xi').sort((a, b) => s.blocs[a].attitude - s.blocs[b].attitude)[0];
+  if (s.blocs[hostile].attitude < 0) s = phoneCall(s, hostile, s.blocs[hostile].dirt >= 50 ? 'warn' : 'deal');
+  const organ = ORGANS.find((o) => canAppoint(s, o));
+  if (organ && s.capital > 30) s = appoint(s, organ);
+  if (coupRisk(s) > 40) {
+    const target = BLOCS.filter((b) => b !== 'xi' && canPurge(s, b)).sort((a, b) => s.blocs[b].dirt - s.blocs[a].dirt)[0];
+    if (target) s = purge(s, target);
   }
   return s;
 };
-export const extremePlanner = (levels: Record<string, number>): Planner => (s0) => {
-  let s = s0;
-  for (const [k, v] of Object.entries(levels)) s = setPolicy(s, k, v);
-  return s;
-};
+export const passiveActor: Actor = (s) => s;
 
-export function play(seed: number | string, pick: Picker, plan: Planner = keepPolicies, turnPolicy?: Planner): GameState {
+export function play(seed: number | string, pick: Picker, plan: Planner = keepAxes, vote: VotePolicy = preferConsensus, act: Actor = passiveActor): GameState {
   let s = newGame(seed);
+  for (const id of s.hand) s = chooseOption(s, id, pick(s, id));
+  s = finishPrologue(s);
   let guard = 0;
   while (s.phase !== 'ended' && guard++ < 500) {
     s = acknowledgeReport(s);
     if (s.phase === 'turn') {
-      if (turnPolicy) s = turnPolicy(s);
+      s = act(s);
+      if (s.phase !== 'turn') break;
       for (const id of s.hand) {
         if (s.phase !== 'turn') break;
         s = chooseOption(s, id, pick(s, id));
+        if (s.vote) s = resolveVote(s, vote(s));
       }
       if (s.phase === 'turn') s = endTurn(s);
     } else if (s.phase === 'plan') {
-      s = runPlan(plan(s));
+      s = runPlan(s, plan(s));
     }
   }
   return s;
 }
-
-/** Prefer choices that earn milestone/legacy flags, then protect the weakest meter. */
-export const ambitiousPicker: Picker = (s, id) => {
-  const ev = findEvent(id)!;
-  const cs = availableChoices(ev, s);
-  let best = cs[0], bestV = -1e9;
-  for (const c of cs) {
-    const flagValue = (c.setFlags ?? []).reduce((a, f) => a + (defaultContent.milestones[f] ?? 0) + Object.values(defaultContent.legacy[f] ?? {}).reduce((x, y) => x + y, 0), 0);
-    const v = flagValue * 3 + minAfter(s, c.effects as Record<string, number>);
-    if (v > bestV) { bestV = v; best = c; }
-  }
-  return best.id;
-};

@@ -1,18 +1,18 @@
 import type { EndingDef, Effects } from '../engine/types';
 
-// Losses fire the moment a meter hits 0. Wins are picked by Chinese Dream score at the end of 2035.
+// Losses fire the moment a meter hits 0, or coup risk reaches 100. Wins are picked by Chinese Dream score at the end of 2035.
 // To add an ending: add a def here and its text under `endings` in the locale file.
 // Win endings are checked in order of minScore (highest first); requiresFlags lets special endings jump the queue.
 export const ENDINGS: EndingDef[] = [
-  { id: 'coup', kind: 'loss', meter: 'loyalty' },
-  { id: 'unrest', kind: 'loss', meter: 'mood' },
-  { id: 'collapse', kind: 'loss', meter: 'economy' },
-  { id: 'revolt', kind: 'loss', meter: 'military' },
-  { id: 'isolation', kind: 'loss', meter: 'international' },
-  { id: 'sidelined', kind: 'loss', meter: 'power' },
+  { id: 'coup', kind: 'loss', cause: 'coup' },
+  { id: 'unrest', kind: 'loss', cause: 'mood' },
+  { id: 'collapse', kind: 'loss', cause: 'economy' },
+  { id: 'revolt', kind: 'loss', cause: 'military' },
+  { id: 'isolation', kind: 'loss', cause: 'international' },
+  { id: 'sidelined', kind: 'loss', cause: 'power' },
 
-  { id: 'rejuvenation', kind: 'win', minScore: 60 },
-  { id: 'moderately_prosperous', kind: 'win', minScore: 40 },
+  { id: 'rejuvenation', kind: 'win', minScore: 74 },
+  { id: 'moderately_prosperous', kind: 'win', minScore: 45 },
   { id: 'middle_income_trap', kind: 'win', minScore: 0 },
 ];
 
@@ -45,9 +45,9 @@ export const MILESTONES: Record<string, number> = {
  * Each shifts the resting point that a meter drifts toward. This is what makes 2012–2017 matter in 2035.
  */
 export const LEGACY: Record<string, Effects> = {
-  anticorruption: { mood: 4, power: 4, loyalty: -3 },
+  anticorruption: { mood: 4, power: 4 },
   anticorruption_lite: { mood: 1 },
-  big_tiger: { power: 5, loyalty: -3 },
+  big_tiger: { power: 5 },
   frugality: { mood: 2 },
   chinese_dream: { mood: 2, power: 1 },
   war_on_pollution: { mood: 5, economy: -1, international: 2 },
@@ -57,7 +57,7 @@ export const LEGACY: Record<string, Effects> = {
   bri: { international: 4, economy: 2 },
   aiib: { international: 4 },
   brf: { international: 2, economy: -1 },
-  market_reform: { economy: 6, loyalty: -2 },
+  market_reform: { economy: 6 },
   leading_groups: { power: 4 },
   one_child_relaxed: { economy: 1 },
   two_child: { economy: 3, mood: 2 },
@@ -76,14 +76,14 @@ export const LEGACY: Record<string, Effects> = {
   reserves_spent: { economy: -2 },
   pla_reform: { military: 7, power: 3 },
   capacity_cut: { economy: 4, mood: -1 },
-  core: { power: 5, loyalty: -1 },
+  core: { power: 5 },
   manila_deal: { international: 3 },
   pooh_banned: { international: -1 },
   trade_prep: { economy: 2 },
   bike_bubble: { economy: -1 },
   xiongan: { power: 1, economy: -1 },
   debt_trap_headlines: { international: -4, military: 2 },
-  xi_thought: { power: 6, loyalty: -2, international: -2 },
-  successor: { loyalty: 6, power: -8, international: 2 },
-  term_limits_gone: { power: 7, international: -4, loyalty: -3 },
+  xi_thought: { power: 6, international: -2 },
+  successor: { power: -8, international: 2 },
+  term_limits_gone: { power: 7, international: -4 },
 };

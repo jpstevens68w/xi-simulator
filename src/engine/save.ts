@@ -7,8 +7,8 @@ export interface KeyValueStore {
   removeItem(key: string): void;
 }
 
-export const SAVE_KEY = 'xi-sim/save';
-export const AUTOSAVE_KEY = 'xi-sim/autosave';
+export const SAVE_KEY = 'xi-sim/v2/save';
+export const AUTOSAVE_KEY = 'xi-sim/v2/autosave';
 export const ACHIEVEMENTS_KEY = 'xi-sim/achievements';
 
 export function serialize(state: GameState): string {
@@ -18,7 +18,7 @@ export function serialize(state: GameState): string {
 export function deserialize(raw: string): GameState | null {
   try {
     const data = JSON.parse(raw);
-    if (!data || data.version !== 1 || !data.meters || !Array.isArray(data.history)) return null;
+    if (!data || data.version !== 2 || !data.meters || !Array.isArray(data.history)) return null;
     return data as GameState;
   } catch {
     return null;

@@ -1,9 +1,60 @@
 // Core game types. Everything in src/engine is pure: no DOM, no React, no globals.
 
-export const METERS = ['loyalty', 'mood', 'economy', 'military', 'international', 'power'] as const;
+/** National meters (0–100). If any reaches 0 the game ends. */
+export const METERS = ['mood', 'economy', 'military', 'international', 'power'] as const;
 export type MeterKey = (typeof METERS)[number];
 export type Meters = Record<MeterKey, number>;
 export type Effects = Partial<Record<MeterKey, number>>;
+
+/**
+ * Ideology axes (-100..100), after Kevin Rudd's reading of Xi's "Marxist-Leninist nationalism":
+ *  politics:  -100 reform/consultative  ...  +100 Leninist (the Party leads everything)
+ *  economics: -100 market               ...  +100 Marxist (state-led, common prosperity)
+ *  foreign:   -100 accommodating        ...  +100 nationalist (assertive)
+ */
+export const AXES = ['politics', 'economics', 'foreign'] as const;
+export type AxisKey = (typeof AXES)[number];
+export type Axes = Record<AxisKey, number>;
+export type AxisEffects = Partial<Record<AxisKey, number>>;
+
+/** Elite blocs (informal networks, as analysts describe them). */
+export const BLOCS = ['xi', 'tuanpai', 'jiang', 'princelings', 'security', 'pla', 'elders'] as const;
+export type BlocKey = (typeof BLOCS)[number];
+export interface BlocState {
+  /** Share of seats and influence. Strengths sum to about 100. */
+  strength: number;
+  /** -100 hostile .. +100 loyal. */
+  attitude: number;
+  /** 0..100: compromising material the discipline commission could use. */
+  dirt: number;
+}
+export type Blocs = Record<BlocKey, BlocState>;
+/** Attitude change per bloc. `others` applies to every bloc except your own network. */
+export type BlocEffects = Partial<Record<BlocKey | 'others' | 'all', number>>;
+
+/** Organs of power ("the gun and the knife"). Controlling them lowers coup risk. */
+export const ORGANS = ['cmc', 'pap', 'polileg', 'mss', 'guard', 'garrison', 'ccdi', 'propaganda'] as const;
+export type OrganKey = (typeof ORGANS)[number];
+
+export const REGIONS = ['seasia', 'centralasia', 'africa', 'europe', 'americas'] as const;
+export type RegionKey = (typeof REGIONS)[number];
+export type RegionEffects = Partial<Record<RegionKey | 'all', number>>;
+
+/** Everything a choice, gamble branch or action can change. */
+export interface Outcome {
+  effects?: Effects;
+  axes?: AxisEffects;
+  blocs?: BlocEffects;
+  /** Strength moved between blocs, e.g. { xi: 4, jiang: -4 }. */
+  strength?: Partial<Record<BlocKey, number>>;
+  dirt?: Partial<Record<BlocKey, number>>;
+  regions?: RegionEffects;
+  capital?: number;
+  backlash?: number;
+  organs?: Partial<Record<OrganKey, boolean>>;
+  setFlags?: string[];
+  clearFlags?: string[];
+}
 
 /** Text for an event. Authored events read it from the locale file; generated events may carry it inline. */
 export interface EventText {
@@ -15,30 +66,39 @@ export interface EventText {
 export interface Gamble {
   /** Probability (0..1) that the success branch happens. Rolled with the seeded RNG. */
   chance: number;
-  success: Effects;
-  failure: Effects;
-  successFlags?: string[];
-  failureFlags?: string[];
+  success: Outcome;
+  failure: Outcome;
 }
 
-export interface Choice {
+export interface Choice extends Outcome {
   /** Key into the event's locale `choices` map. */
   id: string;
-  effects: Effects;
-  setFlags?: string[];
-  clearFlags?: string[];
   /** Only offer this choice when all these flags are set. */
   requires?: string[];
   gamble?: Gamble;
 }
 
+export type MeetingKind =
+  | 'politburo'
+  | 'psc'
+  | 'plenum'
+  | 'congress'
+  | 'two_sessions'
+  | 'cewc'
+  | 'cmc'
+  | 'work_conference'
+  | 'red_phone'
+  | 'prologue';
+
 export interface EventDef {
   id: string;
   /** Character presenting the card (key into content/characters). */
   character: string;
-  /** Turn window, inclusive. Turn 0 = Q4 2012. */
+  /** Turn window, inclusive. Turn 0 = Q4 2012; turn -1 is the 2012 prologue. */
   from: number;
   to: number;
+  /** Which meeting the item is tabled at. Defaults to the quarter's main meeting. */
+  meeting?: MeetingKind;
   /** 'must' events are guaranteed to appear inside their window. */
   priority?: 'must' | 'normal';
   weight?: number;
@@ -47,23 +107,20 @@ export interface EventDef {
   /** Repeatable events can re-fire after `cooldown` turns. Others fire once. */
   repeatable?: { cooldown: number };
   choices: Choice[];
+  /** Locale key, when several events share one text (e.g. yearly meetings). */
+  textKey?: string;
+  /** Key into content/sayings: a real quotation shown on the card. */
+  saying?: string;
   /** Where this event came from. Leaves room for AI-generated events later. */
   source?: 'authored' | 'generated';
   /** Inline text, used instead of the locale file (e.g. for generated events). */
   inlineText?: EventText;
 }
 
-export interface PolicyDef {
-  id: string;
-  /** Per-quarter meter effect for each level. */
-  levels: Effects[];
-  defaultLevel: number;
-}
-
 export interface ShockDef {
   id: string;
   effects: Effects;
-  /** Earliest turn this shock can happen. */
+  blocs?: BlocEffects;
   from?: number;
   weight?: number;
 }
@@ -79,21 +136,18 @@ export type EndingKind = 'loss' | 'win';
 export interface EndingDef {
   id: string;
   kind: EndingKind;
-  /** For losses: the meter that hit zero. */
-  meter?: MeterKey;
-  /** For wins: minimum Chinese Dream score (endings are checked from highest minScore down). */
+  /** For losses: the meter that hit zero, or 'coup'. */
+  cause?: MeterKey | 'coup';
+  /** For wins: minimum Chinese Dream score (checked from highest down). */
   minScore?: number;
-  /** Optional extra condition for special endings. */
   requiresFlags?: string[];
 }
 
 export interface NewsItem {
-  kind: 'event' | 'policy' | 'shock' | 'milestone' | 'plan';
-  /** Locale key or literal text, depending on kind (see ui/news.ts). */
+  kind: 'event' | 'axes' | 'shock' | 'milestone' | 'action' | 'beidaihe';
   key: string;
   turn: number;
   deltas?: Effects;
-  /** Extra data for formatting (e.g. choice id, gamble outcome). */
   data?: Record<string, string | number | boolean>;
 }
 
@@ -105,38 +159,56 @@ export interface Report {
   news: NewsItem[];
 }
 
-export type Phase = 'turn' | 'plan' | 'ended';
+export type Phase = 'prologue' | 'turn' | 'plan' | 'ended';
 
 export interface HistoryPoint {
   turn: number;
   meters: Meters;
+  coup: number;
+}
+
+/** A contested choice waiting for the player to pick consensus or force. */
+export interface PendingVote {
+  eventId: string;
+  choiceId: string;
+  supporters: BlocKey[];
+  opponents: BlocKey[];
+  consensusCost: number;
 }
 
 export interface GameState {
-  version: 1;
+  version: 2;
   seed: number;
-  /** Current RNG state. Advancing it is part of every pure transition. */
   rng: number;
   turn: number;
   phase: Phase;
   meters: Meters;
-  policies: Record<string, number>;
-  policyChanges: number;
+  axes: Axes;
+  blocs: Blocs;
+  organs: Record<OrganKey, boolean>;
+  regions: Record<RegionKey, number>;
+  /** Political capital: the currency for consensus, phone calls and purges. */
+  capital: number;
+  /** Fear and resentment from purges; decays each quarter and feeds coup risk. */
+  backlash: number;
   flags: string[];
-  /** Event ids dealt this turn, in order. */
   hand: string[];
-  /** eventId -> chosen choice id, for this turn. */
   resolved: Record<string, string>;
-  /** eventId -> outcome of gamble ('success' | 'failure') for this turn. */
   outcomes: Record<string, 'success' | 'failure'>;
-  /** eventId -> turn last seen. */
+  /** How each item was passed: consensus, forced, or unopposed. */
+  passage: Record<string, 'consensus' | 'forced' | 'unopposed'>;
+  vote: PendingVote | null;
   seen: Record<string, number>;
-  /** News produced this turn so far (choices). */
   pending: NewsItem[];
-  /** Report from the last resolved turn or plan; UI shows it then calls acknowledgeReport. */
   report: Report | null;
   history: HistoryPoint[];
   planIndex: number;
   choicesMade: number;
+  /** Red phone calls and appointments left this quarter. */
+  calls: number;
+  appointments: number;
+  purges: number;
+  /** Purges made, for achievements and history. */
+  purgeCount: number;
   ending: { id: string; score: number; turn: number } | null;
 }

@@ -1,11 +1,15 @@
 import { useState } from 'react';
-import type { GameState } from '../engine/types';
+import { AXES } from '../engine/types';
+import type { Axes, AxisKey, GameState } from '../engine/types';
 import { turnToDate, FINAL_TURN } from '../engine/calendar';
 import { defaultContent } from '../engine/content';
 import { scoreBreakdown } from '../engine/scoring';
 import { ACHIEVEMENTS } from '../engine/achievements';
+import { planAxisRange } from '../engine/game';
 import { L, dateLabel, t } from '../i18n';
-import { MeterChart, PolicyPanel } from './components';
+import { AxesPanel, AxisRow, MeterChart, SayingBlock } from './components';
+
+type Loc = ReturnType<typeof L>;
 
 export function TitleScreen({
   canContinue,
@@ -27,7 +31,12 @@ export function TitleScreen({
     <main className="title-screen">
       <div className="poster">
         <div className="sunburst" aria-hidden />
-        <div className="star" aria-hidden>★</div>
+        <div className="star" aria-hidden>
+          ★
+        </div>
+        <p className="poster-cn" lang="zh">
+          {t('gameTitleCn')}
+        </p>
         <h1>{t('gameTitle')}</h1>
         <p className="tagline">{t('tagline')}</p>
         <div className="title-actions">
@@ -49,6 +58,9 @@ export function TitleScreen({
             <input value={seed} onChange={(e) => setSeed(e.target.value)} placeholder={t('seedPlaceholder')} maxLength={40} />
           </label>
         </div>
+        <div className="poster-slogan" lang="zh" aria-hidden>
+          不忘初心 · 牢记使命
+        </div>
       </div>
       <section className="panel how">
         <h3>{t('howToPlay')}</h3>
@@ -64,24 +76,58 @@ export function TitleScreen({
   );
 }
 
-export function PlanScreen({ state, onPolicy, onExecute }: { state: GameState; onPolicy: (id: string, level: number) => void; onExecute: () => void }) {
+/** The road to 2012, told in poster panels before the prologue cards. */
+export function PrologueStory({ onDone }: { onDone: () => void }) {
+  const panels = L().prologue as Loc['prologue'];
+  const [i, setI] = useState(0);
+  const p = panels[i];
+  const last = i === panels.length - 1;
+  return (
+    <main className="story">
+      <section className="panel story-panel" key={i}>
+        <div className="story-year">{p.year}</div>
+        <h2>{p.title}</h2>
+        <p>{p.text}</p>
+        <SayingBlock id={p.saying} />
+        <div className="story-dots" aria-hidden>
+          {panels.map((_, j) => (
+            <i key={j} className={j === i ? 'on' : ''} />
+          ))}
+        </div>
+        <div className="row">
+          <button className="btn ghost-dark" onClick={onDone}>
+            {t('skip')}
+          </button>
+          <button className="btn primary big" onClick={() => (last ? onDone() : setI(i + 1))} autoFocus>
+            {last ? t('beginPrologue') : t('nextPanel')}
+          </button>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+export function PlanScreen({ state, onExecute }: { state: GameState; onExecute: (axes: Axes) => void }) {
   const plan = defaultContent.plans[state.planIndex];
-  const text = L().plans[plan.id as keyof ReturnType<typeof L>['plans']];
+  const text = L().plans[plan.id as keyof Loc['plans']];
   const yearsLeft = turnToDate(FINAL_TURN).year - turnToDate(state.turn).year + 1;
+  const [axes, setAxes] = useState<Axes>({ ...state.axes });
+  const ranges = Object.fromEntries(AXES.map((a) => [a, planAxisRange(state, a)])) as Record<AxisKey, [number, number]>;
   return (
     <section className="plan">
       <div className="panel plan-intro">
-        <span className="eyebrow">{t('planTitle')}</span>
+        <span className="eyebrow">
+          {t('planTitle')} · <span lang="zh">五年规划</span>
+        </span>
         <h2>{text.name}</h2>
         <p>{text.blurb}</p>
         <p className="small">{t('planIntro')}</p>
-        <p className="small">{t('legacyNote')}</p>
         <p className="small">{t('yearsLeft', { n: yearsLeft })}</p>
-        <button className="btn primary big" onClick={onExecute}>
+        <button className="btn primary big" onClick={() => onExecute(axes)}>
           {t('executePlan')}
         </button>
       </div>
-      <PolicyPanel state={state} onChange={onPolicy} unlimited />
+      <AxesPanel state={state} axes={axes} ranges={ranges} onChange={(a, v) => setAxes((x) => ({ ...x, [a]: v }))} />
     </section>
   );
 }
@@ -89,9 +135,9 @@ export function PlanScreen({ state, onPolicy, onExecute }: { state: GameState; o
 export function EndScreen({ state, newly, unlocked, onRestart }: { state: GameState; newly: string[]; unlocked: string[]; onRestart: () => void }) {
   const ending = state.ending!;
   const def = defaultContent.endings.find((e) => e.id === ending.id);
-  const text = L().endings[ending.id as keyof ReturnType<typeof L>['endings']];
+  const text = L().endings[ending.id as keyof Loc['endings']];
   const sb = scoreBreakdown(state, defaultContent);
-  const last = turnToDate(Math.min(state.turn, FINAL_TURN));
+  const last = turnToDate(Math.min(Math.max(state.turn, 0), FINAL_TURN));
   return (
     <main className="end-screen">
       <section className={`panel ending ${def?.kind}`}>
@@ -104,11 +150,21 @@ export function EndScreen({ state, newly, unlocked, onRestart }: { state: GameSt
         </div>
         <p className="small">{t('scoreParts', { p: sb.prosperity, b: sb.balance, m: sb.milestones, l: sb.longevity })}</p>
         <p className="small muted">
-          {t('endedIn', { date: dateLabel(last.year, last.quarter) })} · {t('choicesMade', { n: state.choicesMade })} · {t('seed', { seed: state.seed })}
+          {t('endedIn', { date: dateLabel(last.year, last.quarter) })} · {t('choicesMade', { n: state.choicesMade })} · {t('purgesMade', { n: state.purgeCount })} ·{' '}
+          {t('seed', { seed: state.seed })}
         </p>
       </section>
+      {state.history.length > 1 && (
+        <section className="panel">
+          <MeterChart state={state} />
+        </section>
+      )}
       <section className="panel">
-        <MeterChart state={state} />
+        <h3>{t('finalLine')}</h3>
+        {AXES.map((a) => (
+          <AxisRow key={a} axis={a} value={state.axes[a]} />
+        ))}
+        <p className="small muted">{t('ruddNote')}</p>
       </section>
       <section className="panel">
         <h3>
@@ -116,11 +172,13 @@ export function EndScreen({ state, newly, unlocked, onRestart }: { state: GameSt
         </h3>
         <ul className="achievements">
           {ACHIEVEMENTS.map((a) => {
-            const txt = L().achievements[a.id as keyof ReturnType<typeof L>['achievements']];
+            const txt = L().achievements[a.id as keyof Loc['achievements']];
             const have = unlocked.includes(a.id);
             return (
               <li key={a.id} className={have ? 'have' : ''}>
-                <span className="medal" aria-hidden>{have ? '★' : '☆'}</span>
+                <span className="medal" aria-hidden>
+                  {have ? '★' : '☆'}
+                </span>
                 <span>
                   <strong>{txt.name}</strong> {newly.includes(a.id) && <em className="new">{t('newAchievement')}</em>}
                   <small>{txt.desc}</small>

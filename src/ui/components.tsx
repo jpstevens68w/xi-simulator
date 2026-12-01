@@ -1,15 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
-import { METERS } from '../engine/types';
-import type { Effects, EventDef, GameState, MeterKey, Meters, Report } from '../engine/types';
-import { availableChoices, forecast } from '../engine/game';
+import { AXES, BLOCS, METERS, ORGANS, REGIONS } from '../engine/types';
+import type { Axes, AxisKey, BlocKey, Choice, Effects, EventDef, GameState, MeetingKind, MeterKey, Meters, OrganKey, PendingVote, Report } from '../engine/types';
+import {
+  analyzeChoice,
+  availableChoices,
+  canAppoint,
+  canCall,
+  canPurge,
+  coupRisk,
+  forecast,
+  perceivedAttitude,
+  purgeChance,
+  ORGAN_OWNER,
+} from '../engine/game';
 import { turnToDate } from '../engine/calendar';
 import { defaultContent } from '../engine/content';
 import { CHARACTERS } from '../content/characters';
+import { BLOC_DEFS, CAPITAL, RUDD_MARKER } from '../content/politics';
+import { SAYINGS } from '../content/sayings';
 import { L, dateLabel, eventText, fmt, t } from '../i18n';
 import { Portrait } from './Portrait';
 
+type Loc = ReturnType<typeof L>;
+
 export const METER_GLYPH: Record<MeterKey, string> = {
-  loyalty: '党',
   mood: '民',
   economy: '经',
   military: '军',
@@ -18,7 +32,6 @@ export const METER_GLYPH: Record<MeterKey, string> = {
 };
 
 export const METER_COLOR: Record<MeterKey, string> = {
-  loyalty: '#c1121f',
   mood: '#e76f51',
   economy: '#2a9d8f',
   military: '#5c6b3a',
@@ -26,8 +39,37 @@ export const METER_COLOR: Record<MeterKey, string> = {
   power: '#d4a017',
 };
 
+export const BLOC_COLOR: Record<BlocKey, string> = {
+  xi: '#c8281e',
+  tuanpai: '#2f7d4f',
+  jiang: '#2b4a7a',
+  princelings: '#b8860b',
+  security: '#4b4b4b',
+  pla: '#5c6b3a',
+  elders: '#7a5a8a',
+};
+
 const sign = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 const r = (n: number) => Math.round(n);
+
+export const blocName = (b: BlocKey) => L().blocs[b].name;
+
+export function meetingOf(ev: EventDef): MeetingKind {
+  return ev.meeting ?? 'politburo';
+}
+
+function docNumber(ev: EventDef, turn: number): string {
+  let h = 0;
+  for (const c of ev.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const year = turn < 0 ? 2012 : turnToDate(turn).year;
+  return t('docNumber', { year, n: (h % 38) + 1 });
+}
+
+export function coupLevel(risk: number): string {
+  return risk < 25 ? t('coupLow') : risk < 50 ? t('coupElevated') : risk < 75 ? t('coupHigh') : t('coupCritical');
+}
+
+// ------------------------------------------------------------------ meters
 
 export function MeterBar({ meters, flash }: { meters: Meters; flash?: Effects }) {
   return (
@@ -64,6 +106,34 @@ export function MeterBar({ meters, flash }: { meters: Meters; flash?: Effects })
   );
 }
 
+/** Capital and coup risk, shown next to the meters. */
+export function StatusStrip({ state }: { state: GameState }) {
+  const risk = coupRisk(state);
+  return (
+    <div className="status-strip">
+      <div className="chip capital" title={t('capital')}>
+        <span className="chip-glyph" aria-hidden>
+          资
+        </span>
+        <span>{t('capital')}</span>
+        <strong>{state.capital}</strong>
+      </div>
+      <div className={`chip coup ${risk >= 75 ? 'critical' : risk >= 50 ? 'high' : ''}`} title={t('coupRisk')}>
+        <span className="chip-glyph" aria-hidden>
+          变
+        </span>
+        <span>{t('coupRisk')}</span>
+        <div className="gauge" aria-label={`${t('coupRisk')}: ${risk}`}>
+          <div style={{ width: `${risk}%` }} />
+        </div>
+        <strong>
+          {risk} <small>{coupLevel(risk)}</small>
+        </strong>
+      </div>
+    </div>
+  );
+}
+
 export function Deltas({ deltas }: { deltas?: Effects }) {
   if (!deltas) return null;
   const items = METERS.filter((k) => deltas[k] !== undefined && Math.abs(deltas[k] as number) >= 0.5);
@@ -82,7 +152,7 @@ export function Deltas({ deltas }: { deltas?: Effects }) {
 
 export function CharacterBadge({ id, size = 120 }: { id: string; size?: number }) {
   const c = CHARACTERS[id] ?? CHARACTERS.chief_of_staff;
-  const text = L().characters[id as keyof ReturnType<typeof L>['characters']] ?? { name: id, role: '' };
+  const text = L().characters[id as keyof Loc['characters']] ?? { name: id, role: '' };
   return (
     <div className="character">
       <Portrait traits={c.portrait} size={size} label={text.name} />
@@ -93,6 +163,61 @@ export function CharacterBadge({ id, size = 120 }: { id: string; size?: number }
     </div>
   );
 }
+
+export function SayingBlock({ id }: { id?: string }) {
+  if (!id || !SAYINGS[id]) return null;
+  const s = SAYINGS[id];
+  return (
+    <blockquote className="saying">
+      <p className="saying-cn" lang="zh">
+        {s.cn}
+      </p>
+      <p className="saying-en">“{s.en}”</p>
+      <footer>
+        {t('saying')}, {s.occasion}, {s.year}
+      </footer>
+    </blockquote>
+  );
+}
+
+// ------------------------------------------------------------------ the meeting table
+
+function choiceMeters(c: Choice): MeterKey[] {
+  return METERS.filter((k) => c.effects?.[k] !== undefined || c.gamble?.success.effects?.[k] !== undefined || c.gamble?.failure.effects?.[k] !== undefined);
+}
+
+/** Seats around the table: one per bloc in the room, colored by its stance on the option under the cursor. */
+export function MeetingTable({ state, stance }: { state: GameState; stance: PendingVote | null }) {
+  const seats = BLOCS.filter((b) => b !== 'elders');
+  return (
+    <div className="table-strip" aria-label={t('aroundTable')}>
+      <span className="table-label">{t('aroundTable')}</span>
+      <div className="seats">
+        {seats.map((b) => {
+          const s = !stance ? 'idle' : stance.supporters.includes(b) ? 'support' : stance.opponents.includes(b) ? 'oppose' : 'silent';
+          const member = BLOC_DEFS[b].members[0];
+          const word = s === 'support' ? t('support') : s === 'oppose' ? t('oppose') : s === 'silent' ? t('silent') : '';
+          return (
+            <div key={b} className={`seat ${s}`} title={`${blocName(b)}${word ? `: ${word}` : ''}`}>
+              {member && CHARACTERS[member] ? (
+                <Portrait traits={CHARACTERS[member].portrait} size={40} label={blocName(b)} />
+              ) : (
+                <span className="seat-glyph" style={{ background: BLOC_COLOR[b] }} aria-hidden>
+                  {L().blocs[b].cn.slice(0, 1)}
+                </span>
+              )}
+              <small>{blocName(b)}</small>
+              <i className="seat-stance">{s === 'support' ? '✓' : s === 'oppose' ? '✗' : s === 'silent' ? '·' : ''}</i>
+              <span className="seat-strength">{r(state.blocs[b].strength)}%</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ event card (a red-header document)
 
 export function EventCard({
   ev,
@@ -107,7 +232,7 @@ export function EventCard({
   state: GameState;
   index: number;
   total: number;
-  result: { choiceId: string; deltas?: Effects; outcome?: string } | null;
+  result: { choiceId: string; deltas?: Effects; outcome?: string; passage?: string } | null;
   onChoose: (choiceId: string) => void;
   onNext: () => void;
 }) {
@@ -115,45 +240,84 @@ export function EventCard({
   const choices = availableChoices(ev, state);
   const [hover, setHover] = useState<string | null>(null);
   const chosen = result ? text.choices[result.choiceId] : null;
+  const meeting = meetingOf(ev);
+  const mtext = L().meetings[meeting];
+  const hovered = hover ? choices.find((c) => c.id === hover) : undefined;
+  const stance = state.phase === 'turn' && hovered ? analyzeChoice(state, ev.id, hovered) : null;
+  const phone = meeting === 'red_phone';
   return (
-    <article className="card" aria-live="polite">
+    <article className={`card doc ${phone ? 'phone' : ''}`} aria-live="polite">
+      <header className="doc-head">
+        {phone ? (
+          <div className="phone-head">
+            <span className="phone-icon" aria-hidden>
+              ☎
+            </span>
+            <span className="doc-title" lang="zh">
+              {t('redPhoneCn')}
+            </span>
+          </div>
+        ) : (
+          <span className="doc-title" lang="zh">
+            中共中央文件
+          </span>
+        )}
+        <div className="doc-meta">
+          <span>{phone ? t('offRecord') : docNumber(ev, state.turn)}</span>
+          <span className="card-count">{t('cardOf', { n: index + 1, total })}</span>
+        </div>
+        <div className="doc-rule" aria-hidden>
+          <span>★</span>
+        </div>
+        <div className="doc-meeting">
+          <strong>{mtext.name}</strong> <span lang="zh">{mtext.cn}</span> · <span>{mtext.place}</span>
+        </div>
+      </header>
       <div className="card-top">
         <CharacterBadge id={ev.character} />
         <div className="card-head">
-          <span className="card-count">{t('cardOf', { n: index + 1, total })}</span>
           <h2>{text.title}</h2>
           <p className="flavor">{text.text}</p>
         </div>
       </div>
+      <SayingBlock id={ev.saying} />
       {!result ? (
-        <div className="choices">
-          {choices.map((c) => {
-            const touched = METERS.filter((k) => c.effects[k] !== undefined || c.gamble?.success[k] !== undefined || c.gamble?.failure[k] !== undefined);
-            return (
-              <button
-                key={c.id}
-                className="choice"
-                onClick={() => onChoose(c.id)}
-                onMouseEnter={() => setHover(c.id)}
-                onMouseLeave={() => setHover(null)}
-                onFocus={() => setHover(c.id)}
-                onBlur={() => setHover(null)}
-              >
-                <span>{text.choices[c.id]?.label ?? c.id}</span>
-                <span className={`hint ${hover === c.id ? 'show' : ''}`} aria-label={t('affects')}>
-                  {c.gamble && <i className="gamble">?</i>}
-                  {touched.map((k) => (
-                    <b key={k} style={{ background: METER_COLOR[k] }} title={L().meters[k].name}>
-                      {METER_GLYPH[k]}
-                    </b>
-                  ))}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <>
+          <div className="choices">
+            {choices.map((c) => {
+              const touched = choiceMeters(c);
+              return (
+                <button
+                  key={c.id}
+                  className="choice"
+                  onClick={() => onChoose(c.id)}
+                  onMouseEnter={() => setHover(c.id)}
+                  onMouseLeave={() => setHover(null)}
+                  onFocus={() => setHover(c.id)}
+                  onBlur={() => setHover(null)}
+                >
+                  <span>{text.choices[c.id]?.label ?? c.id}</span>
+                  <span className={`hint ${hover === c.id ? 'show' : ''}`} aria-label={t('affects')}>
+                    {c.gamble && <i className="gamble">?</i>}
+                    {touched.map((k) => (
+                      <b key={k} style={{ background: METER_COLOR[k] }} title={L().meters[k].name}>
+                        {METER_GLYPH[k]}
+                      </b>
+                    ))}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {state.phase === 'turn' && <MeetingTable state={state} stance={stance} />}
+        </>
       ) : (
         <div className="result">
+          {result.passage && (
+            <span className={`stamp ${result.passage}`}>
+              {result.passage === 'forced' ? t('passedForced') : result.passage === 'consensus' ? t('passedConsensus') : t('passedUnopposed')}
+            </span>
+          )}
           <p className="result-choice">“{chosen?.label}”</p>
           <p>{result.outcome === 'failure' ? chosen?.failResult ?? chosen?.result : chosen?.result}</p>
           <Deltas deltas={result.deltas} />
@@ -166,48 +330,218 @@ export function EventCard({
   );
 }
 
-export function PolicyPanel({
+// ------------------------------------------------------------------ vote modal
+
+export function VoteModal({
   state,
-  onChange,
-  unlimited,
+  onConsensus,
+  onForce,
+  onCancel,
 }: {
   state: GameState;
-  onChange: (id: string, level: number) => void;
-  unlimited?: boolean;
+  onConsensus: () => void;
+  onForce: () => void;
+  onCancel: () => void;
 }) {
-  const left = defaultContent.policyChangesPerTurn - state.policyChanges;
-  const locked = !unlimited && left <= 0;
-  const fc = forecast(state);
+  const vote = state.vote!;
+  const ev = defaultContent.events.find((e) => e.id === vote.eventId);
+  const label = ev ? eventText(ev).choices[vote.choiceId]?.label : vote.choiceId;
+  const afford = state.capital >= vote.consensusCost;
   return (
-    <section className="panel policies">
-      <h3>{t('policies')}</h3>
-      {!unlimited && <p className={`small ${locked ? 'warn' : ''}`}>{locked ? t('policyLocked') : t('policyChangesLeft', { n: left })}</p>}
-      {defaultContent.policies.map((p) => {
-        const text = L().policies[p.id as keyof ReturnType<typeof L>['policies']];
-        const level = state.policies[p.id];
-        return (
-          <div key={p.id} className="policy">
-            <span className="policy-name">{text.name}</span>
-            <div className="seg" role="radiogroup" aria-label={text.name}>
-              {p.levels.map((eff, i) => (
-                <button
-                  key={i}
-                  role="radio"
-                  aria-checked={level === i}
-                  className={level === i ? 'on' : ''}
-                  disabled={locked && level !== i}
-                  onClick={() => onChange(p.id, i)}
-                  title={METERS.filter((k) => eff[k])
-                    .map((k) => `${L().meters[k].short} ${sign(eff[k] as number)}`)
-                    .join(', ')}
-                >
-                  {text.levels[i]}
+    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={t('contested')}>
+      <div className="modal vote">
+        <header>
+          <span className="eyebrow">{t('contested')}</span>
+          <h2>“{label}”</h2>
+        </header>
+        <MeetingTable state={state} stance={vote} />
+        <p>{t('contestedBy', { blocs: vote.opponents.map(blocName).join(', ') })}</p>
+        <div className="vote-options">
+          <button className="btn primary" onClick={onConsensus} disabled={!afford}>
+            {t('consensus')}
+            <small>{afford ? t('consensusCost', { n: vote.consensusCost }) : `${t('notEnoughCapital')} (${vote.consensusCost})`}</small>
+          </button>
+          <button className="btn danger" onClick={onForce}>
+            {t('force')}
+            <small>{t('forceNote')}</small>
+          </button>
+          <button className="btn ghost-dark" onClick={onCancel}>
+            {t('reconsider')}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ power panel: blocs, red phone, purges
+
+export function PowerPanel({
+  state,
+  onCall,
+  onPurge,
+}: {
+  state: GameState;
+  onCall: (b: BlocKey, kind: 'deal' | 'warn') => void;
+  onPurge: (b: BlocKey) => void;
+}) {
+  const active = state.phase === 'turn';
+  return (
+    <section className="panel power">
+      <h3>
+        {t('blocsTitle')} <span lang="zh">派系</span>
+      </h3>
+      <p className="small muted">{t('blocsNote')}</p>
+      <div className="phone-line">
+        <span className="phone-icon" aria-hidden>
+          ☎
+        </span>
+        <strong>{t('redPhone')}</strong>
+        <span className="small">{t('callsLeft', { n: state.calls })}</span>
+      </div>
+      <ul className="blocs">
+        {BLOCS.map((b) => {
+          const att = b === 'xi' ? { low: state.blocs.xi.attitude, high: state.blocs.xi.attitude } : perceivedAttitude(state, b);
+          const mid = (att.low + att.high) / 2;
+          return (
+            <li key={b} className="bloc">
+              <div className="bloc-head">
+                <i style={{ background: BLOC_COLOR[b] }} aria-hidden />
+                <strong title={L().blocs[b].desc}>{blocName(b)}</strong>
+                <span lang="zh" className="small muted">
+                  {L().blocs[b].cn}
+                </span>
+                <span className="small bloc-str" title={t('strength')}>
+                  {r(state.blocs[b].strength)}%
+                </span>
+              </div>
+              <div className="att" title={`${t('attitude')}: ${att.low === att.high ? att.low : `${att.low}…${att.high}`}`}>
+                <div className="att-track">
+                  <div className="att-zero" />
+                  <div
+                    className={`att-range ${mid < -20 ? 'hostile' : mid > 20 ? 'loyal' : ''}`}
+                    style={{ left: `${(att.low + 100) / 2}%`, width: `${Math.max(2, (att.high - att.low) / 2)}%` }}
+                  />
+                </div>
+              </div>
+              {b !== 'xi' && active && (
+                <div className="bloc-actions">
+                  <button className="btn tiny" disabled={!canCall(state, 'deal')} onClick={() => onCall(b, 'deal')} title={`${t('callDeal')} (−${CAPITAL.callCost})`}>
+                    ☎ {t('callDeal')}
+                  </button>
+                  <button className="btn tiny" disabled={!canCall(state, 'warn')} onClick={() => onCall(b, 'warn')} title={t('callWarn')}>
+                    ☎ {t('callWarn')}
+                  </button>
+                  <button
+                    className="btn tiny danger"
+                    disabled={!canPurge(state, b)}
+                    onClick={() => onPurge(b)}
+                    title={t('purgeNote', { cost: CAPITAL.purgeCost, chance: Math.round(purgeChance(state, b) * 100) })}
+                  >
+                    {t('purge')} {state.organs.ccdi ? `${Math.round(purgeChance(state, b) * 100)}%` : ''}
+                  </button>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+export function OrgansPanel({ state, onAppoint }: { state: GameState; onAppoint: (o: OrganKey) => void }) {
+  return (
+    <section className="panel organs">
+      <h3>
+        {t('organsTitle')} <span lang="zh">刀把子</span>
+      </h3>
+      <p className="small muted">{t('organsNote', { cost: CAPITAL.appointCost })}</p>
+      <ul>
+        {ORGANS.map((o) => (
+          <li key={o} className={state.organs[o] ? 'mine' : ''}>
+            <span className="organ-seal" aria-hidden>
+              {state.organs[o] ? '★' : '☆'}
+            </span>
+            <span className="organ-name">
+              {L().organs[o].name} <small lang="zh">{L().organs[o].cn}</small>
+            </span>
+            {state.organs[o] ? (
+              <span className="small">{t('controlled')}</span>
+            ) : (
+              state.phase === 'turn' && (
+                <button className="btn tiny" disabled={!canAppoint(state, o)} onClick={() => onAppoint(o)} title={`${t('install')}: ${blocName(ORGAN_OWNER[o])} −8`}>
+                  {t('install')}
                 </button>
-              ))}
-            </div>
-          </div>
-        );
-      })}
+              )
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+// ------------------------------------------------------------------ the line (Rudd's three axes) and the world
+
+export function AxisRow({
+  axis,
+  value,
+  range,
+  onChange,
+}: {
+  axis: AxisKey;
+  value: number;
+  range?: [number, number];
+  onChange?: (v: number) => void;
+}) {
+  const a = L().axes[axis];
+  const pct = (v: number) => `${(v + 100) / 2}%`;
+  return (
+    <div className="axis">
+      <div className="axis-label">
+        <strong>{a.name}</strong> <span lang="zh">{a.cn}</span>
+        <span className="axis-value">{value > 0 ? `+${value}` : value}</span>
+      </div>
+      <div className="axis-track">
+        {range && <div className="axis-range" style={{ left: pct(range[0]), width: `${(range[1] - range[0]) / 2}%` }} />}
+        <div className="axis-rudd" style={{ left: pct(RUDD_MARKER[axis]) }} title={t('ruddMarker')} />
+        <div className="axis-dot" style={{ left: pct(value) }} />
+        {onChange && range && (
+          <input
+            type="range"
+            min={range[0]}
+            max={range[1]}
+            step={5}
+            value={value}
+            aria-label={a.name}
+            onChange={(e) => onChange(Number(e.target.value))}
+          />
+        )}
+      </div>
+      <div className="axis-ends small">
+        <span>{a.left}</span>
+        <span>{a.right}</span>
+      </div>
+    </div>
+  );
+}
+
+export function AxesPanel({ state, axes, onChange, ranges }: { state: GameState; axes?: Axes; onChange?: (a: AxisKey, v: number) => void; ranges?: Record<AxisKey, [number, number]> }) {
+  const values = axes ?? state.axes;
+  const fc = forecast({ ...state, axes: values });
+  return (
+    <section className="panel axes-panel">
+      <h3>
+        {t('axesTitle')} <span lang="zh">路线</span>
+      </h3>
+      {onChange && <p className="small">{t('planAxesHint')}</p>}
+      {AXES.map((a) => (
+        <AxisRow key={a} axis={a} value={values[a]} range={ranges?.[a]} onChange={onChange ? (v) => onChange(a, v) : undefined} />
+      ))}
+      <p className="small muted">
+        <span className="rudd-key" aria-hidden /> {t('ruddNote')}
+      </p>
       <div className="forecast">
         <span className="small">{t('forecast')}</span>
         <div className="forecast-row">
@@ -219,26 +553,50 @@ export function PolicyPanel({
           ))}
         </div>
       </div>
+      <h4>
+        {t('regionsTitle')} <span lang="zh">天下</span>
+      </h4>
+      <ul className="regions">
+        {REGIONS.map((g) => (
+          <li key={g}>
+            <span>{L().regions[g]}</span>
+            <div className="meter-track">
+              <div className="meter-fill" style={{ width: `${state.regions[g]}%`, background: METER_COLOR.international }} />
+            </div>
+            <span className="small">{state.regions[g]}</span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
 
+// ------------------------------------------------------------------ news and communiqués
+
 export function newsText(item: Report['news'][number]): string {
   const loc = L();
+  const news = loc.news as Record<string, string>;
   switch (item.kind) {
     case 'event': {
       const ev = defaultContent.events.find((e) => e.id === item.key);
-      const text = ev ? eventText(ev) : loc.events[item.key];
+      const text = ev ? eventText(ev) : loc.events[item.key as keyof Loc['events']];
       const c = text?.choices[String(item.data?.choice)];
       const body = item.data?.outcome === 'failure' ? c?.failResult ?? c?.result : c?.result;
       return `${text?.title ?? item.key}: ${body ?? ''}`;
     }
-    case 'policy':
-      return t('policyNews');
+    case 'action': {
+      const bloc = item.data?.bloc ? blocName(item.data.bloc as BlocKey) : '';
+      const organ = item.data?.organ ? loc.organs[item.data.organ as OrganKey].name : '';
+      return fmt(news[item.key] ?? item.key, { bloc, organ });
+    }
+    case 'beidaihe':
+      return news[item.key] ?? item.key;
+    case 'axes':
+      return t('axesNews');
     case 'shock':
       return loc.shocks[item.key as keyof typeof loc.shocks] ?? item.key;
     case 'milestone':
-      return item.key === 'content_end' ? t('contentEnd') : item.key;
+      return item.key === 'content_end' ? t('contentEnd') : item.key === 'congress' ? t('congressNews') : item.key;
     default:
       return item.key;
   }
@@ -252,18 +610,21 @@ export function ReportModal({ report, title, onClose }: { report: Report; title:
   const range = report.toTurn - report.fromTurn > 1 ? `${from.year}–${to.year}` : dateLabel(from.year, from.quarter);
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="modal report">
+      <div className="modal report communique">
         <header>
-          <span className="eyebrow">{t('ticker')}</span>
+          <span className="eyebrow">
+            {t('xinhua')} · <span lang="zh">新华社</span>
+          </span>
           <h2>
             {title} · {range}
           </h2>
+          <p className="small">{t('meetingHeld')}</p>
         </header>
         <ul className="news">
           {report.news.length === 0 && <li>{t('noShocks')}</li>}
           {report.news.map((n, i) => (
             <li key={i} className={`news-${n.kind}`}>
-              {n.kind === 'shock' && <span className="news-date">{turnToDate(n.turn).year}</span>}
+              {(n.kind === 'shock' || n.kind === 'milestone') && report.toTurn - report.fromTurn > 1 && <span className="news-date">{turnToDate(n.turn).year}</span>}
               <span>{newsText(n)}</span>
               <Deltas deltas={n.deltas} />
             </li>
@@ -285,26 +646,34 @@ export function Ticker({ items }: { items: string[] }) {
   const line = items.join('   ★   ');
   return (
     <div className="ticker" aria-hidden>
-      <span className="ticker-label">{t('ticker')}</span>
+      <span className="ticker-label">{t('xinhua')}</span>
       <div className="ticker-track">
-        <span>{line}   ★   {line}</span>
+        <span>
+          {line}   ★   {line}
+        </span>
       </div>
     </div>
   );
 }
+
+// ------------------------------------------------------------------ charts
 
 export function MeterChart({ state }: { state: GameState }) {
   const W = 640;
   const H = 260;
   const pad = { l: 34, r: 12, t: 12, b: 26 };
   const h = state.history;
-  const maxTurn = Math.max(h[h.length - 1].turn, 1);
+  const maxTurn = Math.max(h[h.length - 1]?.turn ?? 1, 1);
   const x = (turn: number) => pad.l + (turn / maxTurn) * (W - pad.l - pad.r);
   const y = (v: number) => pad.t + (1 - v / 100) * (H - pad.t - pad.b);
   const years: number[] = [];
   for (let turn = 1; turn <= maxTurn; turn += 4) years.push(turn);
   const step = years.length > 12 ? 3 : 1;
-  const [focus, setFocus] = useState<MeterKey | null>(null);
+  const [focus, setFocus] = useState<MeterKey | 'coup' | null>(null);
+  const lines: { key: MeterKey | 'coup'; color: string; label: string; values: number[] }[] = [
+    ...METERS.map((k) => ({ key: k, color: METER_COLOR[k], label: L().meters[k].short, values: h.map((p) => p.meters[k]) })),
+    { key: 'coup' as const, color: '#111', label: t('coupRisk'), values: h.map((p) => p.coup) },
+  ];
   return (
     <figure className="chart">
       <figcaption>{t('meterHistory')}</figcaption>
@@ -324,23 +693,25 @@ export function MeterChart({ state }: { state: GameState }) {
               {turnToDate(turn).year}
             </text>
           ))}
-        {METERS.map((k) => (
+        {lines.map((l) => (
           <polyline
-            key={k}
+            key={l.key}
             fill="none"
-            stroke={METER_COLOR[k]}
-            strokeWidth={focus === k ? 3 : 2}
-            opacity={focus && focus !== k ? 0.2 : 1}
+            className={l.key === 'coup' ? 'coup-line' : ''}
+            stroke={l.color}
+            strokeWidth={focus === l.key ? 3 : 2}
+            strokeDasharray={l.key === 'coup' ? '5 4' : undefined}
+            opacity={focus && focus !== l.key ? 0.2 : 1}
             strokeLinejoin="round"
-            points={h.map((p) => `${x(p.turn).toFixed(1)},${y(p.meters[k]).toFixed(1)}`).join(' ')}
+            points={h.map((p, i) => `${x(p.turn).toFixed(1)},${y(l.values[i]).toFixed(1)}`).join(' ')}
           />
         ))}
       </svg>
       <div className="legend">
-        {METERS.map((k) => (
-          <button key={k} onMouseEnter={() => setFocus(k)} onMouseLeave={() => setFocus(null)} onFocus={() => setFocus(k)} onBlur={() => setFocus(null)}>
-            <i style={{ background: METER_COLOR[k] }} />
-            {L().meters[k].short}
+        {lines.map((l) => (
+          <button key={l.key} onMouseEnter={() => setFocus(l.key)} onMouseLeave={() => setFocus(null)} onFocus={() => setFocus(l.key)} onBlur={() => setFocus(null)}>
+            <i className={l.key === 'coup' ? 'coup-key' : ''} style={{ background: l.color }} />
+            {l.label}
           </button>
         ))}
       </div>
@@ -353,7 +724,7 @@ export function Toast({ message, onDone }: { message: string | null; onDone: () 
   done.current = onDone;
   useEffect(() => {
     if (!message) return;
-    const id = window.setTimeout(() => done.current(), 1800);
+    const id = window.setTimeout(() => done.current(), 2200);
     return () => window.clearTimeout(id);
   }, [message]);
   if (!message) return null;

@@ -30,7 +30,8 @@ export function t(key: keyof Locale['ui'], vars?: Record<string, string | number
 
 /** Text for an event: inline text (e.g. generated events) wins over the locale file. */
 export function eventText(ev: EventDef): EventText {
-  return ev.inlineText ?? current.events[ev.id] ?? en.events[ev.id] ?? { title: ev.id, text: '', choices: {} };
+  const key = ev.textKey ?? ev.id;
+  return ev.inlineText ?? current.events[key] ?? en.events[key] ?? { title: ev.id, text: '', choices: {} };
 }
 
 export function dateLabel(year: number, quarter: number): string {

@@ -85,4 +85,49 @@ export const CHARACTERS: Record<string, CharacterDef> = {
     real: false,
     portrait: { skin: '#f2d2bd', hair: 'swept', hairColor: '#b08a52', outfit: 'suit', accent: '#1e3a8a', bg: '#8a2416' },
   },
+  madam_su: {
+    id: 'madam_su',
+    real: false,
+    portrait: { skin: '#f0cba8', hair: 'bun', hairColor: '#2a1a14', outfit: 'suit', accent: '#b8860b', bg: '#7a1f3a' },
+  },
+  li_zhanshu: {
+    id: 'li_zhanshu',
+    real: true,
+    portrait: { skin: '#e1b690', hair: 'swept', hairColor: '#1b1817', outfit: 'suit', accent: '#7a0c10', bg: '#a4261a' },
+  },
+  zhao_leji: {
+    id: 'zhao_leji',
+    real: true,
+    portrait: { skin: '#e5bd97', hair: 'side', hairColor: '#191514', glasses: true, outfit: 'suit', accent: '#3a3a3a', bg: '#962a1d' },
+  },
+  wang_yang: {
+    id: 'wang_yang',
+    real: true,
+    portrait: { skin: '#e3ba93', hair: 'side', hairColor: '#1c1918', outfit: 'suit', accent: '#1f5a3a', bg: '#b03322' },
+  },
+  zhang_dejiang: {
+    id: 'zhang_dejiang',
+    real: true,
+    portrait: { skin: '#ddb08a', hair: 'swept', hairColor: '#171414', outfit: 'suit', accent: '#5a1a1a', bg: '#8c2318' },
+  },
+  liu_yunshan: {
+    id: 'liu_yunshan',
+    real: true,
+    portrait: { skin: '#e6bf9a', hair: 'side', hairColor: '#1e1a19', glasses: true, outfit: 'suit', accent: '#7a0c10', bg: '#a8301e' },
+  },
+  zhang_gaoli: {
+    id: 'zhang_gaoli',
+    real: true,
+    portrait: { skin: '#e0b48d', hair: 'side', hairColor: '#161312', outfit: 'suit', accent: '#2b4a7a', bg: '#9a2b1c' },
+  },
+  han_zheng: {
+    id: 'han_zheng',
+    real: true,
+    portrait: { skin: '#e8c19c', hair: 'swept', hairColor: '#1a1716', glasses: true, outfit: 'suit', accent: '#4b4b4b', bg: '#b23a24' },
+  },
+  yu_zhengsheng: {
+    id: 'yu_zhengsheng',
+    real: true,
+    portrait: { skin: '#e2b792', hair: 'swept', hairColor: '#bdb7b0', outfit: 'suit', accent: '#5a1a1a', bg: '#8f1d14' },
+  },
 };

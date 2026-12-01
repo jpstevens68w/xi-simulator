@@ -2,26 +2,36 @@
 
 A browser-based, turn-based political strategy game with dry satirical humor. You play Xi Jinping from November 2012, when he becomes General Secretary, and try to survive until 2035.
 
-It mixes *Reigns*-style decision cards with a *Democracy*-style policy dashboard, in a red-and-gold propaganda-poster style.
+It mixes *Reigns*-style decision cards with a *Democracy*-style dashboard and a game of elite politics, in a red-and-gold propaganda-poster style. Every card is a red-header Party document tabled at a real kind of meeting.
 
-> A satirical game. Historical events are simplified, and some events are clearly labelled fictional what-ifs. Real figures appear only as illustrated advisors in their public roles. There are no invented personal scandals.
+> A satirical game. Historical events are simplified, and some events are clearly labelled fictional what-ifs. Real figures appear only as illustrated advisors in their public roles, and only officially announced outcomes are shown for them. There are no invented personal scandals. Factional labels follow how analysts and journalists describe informal networks.
 
 **Play it:** https://jpstevens68w.github.io/xi-simulator/
 
 ## How the game works
 
-- **Turns.** Each turn is one quarter. You are dealt 2–4 event cards, each with 2–3 choices. You can also change up to two standing policies per quarter. Then the quarter resolves and a news ticker summarizes what happened.
-- **Meters (0–100).** Party loyalty, public mood, economy, military, international standing and personal power. If any meter reaches 0, the game ends with a matching loss: a palace coup, mass unrest, economic collapse, a military revolt, isolation or being sidelined.
-- **Dynamics.** Every quarter, each meter drifts toward a resting point, is pushed by your standing policies, and gets a little seeded noise. Some decisions leave a *legacy* (a flag) that permanently moves a meter's resting point, so choices in 2013 still matter in 2035. The policy panel shows a long-run forecast.
-- **v1 content.** 58 hand-written events cover Q4 2012 to Q4 2017 (the 19th Party Congress), including chains such as the anti-corruption campaign, the Belt and Road, the South China Sea, and the 2015 stock bubble and crash.
-- **2018–2035.** After 2017 you govern by Five-Year Plans: set policies, execute the plan, and see what shocks hit along the way. Losses are still possible.
+- **Prologue.** The road to 2012 in five poster panels (Liangjiahe, the provinces, Shanghai, the fall of Bo Xilai, the 18th Congress), then four consultation cards before you take office.
+- **Turns.** Each turn is one quarter. You chair the quarter's meetings (Politburo, Standing Committee, plenums, the Two Sessions, the Central Economic Work Conference, the Military Commission) and every agenda item is a card. Some cards carry a real quotation from Xi, with its year and occasion.
+- **Meters (0–100).** Public mood, economy, military, international standing and personal power. A meter at 0 ends the game with a matching loss.
+- **Blocs.** Seven networks sit at the table: your own, the Youth League, the Jiang network, the princelings, the security and oil network, the old PLA brass and the Party elders. Each has strength, an attitude toward you and a file of compromising material ("dirt"). When an option is opposed you can **build consensus** with political capital or **force it through** and make enemies.
+- **Rudd's three axes.** Your line moves along politics (reform to Leninist), economics (market to Marxist) and foreign policy (accommodating to nationalist), after Kevin Rudd's reading of Xi. Each bloc wants something different, and the axes push the meters every quarter. A marker shows where Rudd places Xi.
+- **The gun and the knife.** Eight organs of power (Military Commission, Armed Police, Political-Legal Commission, State Security, Central Guard Bureau, Beijing Garrison, Discipline Commission, Propaganda). Install loyalists to lower coup risk.
+- **Red phone, investigations, coups.** Use the red phone for private deals or warnings (a warning only works if you hold something on them). Open discipline investigations once you control the commission; the odds depend on the dirt. Hostile blocs and purge backlash raise **coup risk**; at 100 you are removed. As your power grows, your reports about the blocs grow vaguer and more flattering. Every summer the elders judge you at Beidaihe.
+- **The world.** Five regions track China's standing abroad, moved by the Belt and Road, the AIIB and other choices.
+- **Dynamics.** Every quarter, each meter drifts toward a resting point, is pushed by your line, and gets a little seeded noise. Some decisions leave a *legacy* (a flag) that permanently moves a resting point.
+- **2018–2035.** After the 19th Congress you govern by Five-Year Plans: drag each axis within its allowed band, execute the plan, and see what shocks hit. Losses and coups are still possible.
 - **Winning.** Survive to the end of 2035. Your **Chinese Dream score** decides your ending:
   - prosperity: average of all meters over the whole game (weight 0.5)
   - balance: average of the lowest meter each quarter (weight 0.3)
-  - milestones: points for key flags (Belt and Road, PLA reform and so on), capped at +20
+  - milestones: points for key flags, capped at +20
   - the weighted sum is stretched to 0–100 as `(raw - 30) x 2`
-  - 60 or more: *The Great Rejuvenation*. 40 or more: *A Moderately Prosperous Ending*. Below 40: *The Middle-Income Trap*.
-- **Also:** seeded runs (type a seed on the title screen to replay the same game), autosave plus a manual save slot (localStorage), a stats screen with meter graphs, 10 achievements that persist across games, procedural ambient music and UI sounds with a mute toggle, and a layout that works on phones.
+  - 74 or more: *The Great Rejuvenation*. 45 or more: *A Moderately Prosperous Ending*. Below 45: *The Middle-Income Trap*.
+- **Music.** Original, simplified chiptune arrangements of two public-domain melodies, *The East Is Red* (a Shaanxi folk tune) on the title screen and *The Internationale* (De Geyter, 1888) during the Five-Year Plans, plus a guzheng-like ambient loop in meetings. All synthesized with Web Audio; no audio files. The national anthem is deliberately not used.
+- **Also:** seeded runs, autosave plus a manual save slot (localStorage), a stats screen with meter and coup-risk history, 12 achievements that persist across games, and a layout that works on phones.
+
+### Sources for the politics
+
+Bloc membership and the prologue follow widely reported accounts: Cheng Li's work on Chinese elite politics (Brookings), Kevin Rudd's *On Xi Jinping* (2024), Richard McGregor's *Xi Jinping: The Backlash*, Bloomberg's 2012 report on the Xi family's wealth (which traced no assets to Xi, his wife or his daughter, and alleged no wrongdoing), and Desmond Shum's *Red Roulette* (used only for how the system works; its fixer is a fictional character). Quotations in `src/content/sayings.ts` are from official sources such as *The Governance of China* and Xinhua.
 
 ## Setup
 
@@ -55,14 +65,14 @@ src/
     achievements.ts  Achievement checks
     save.ts          Save/load with a pluggable key-value store
     content.ts       ContentPack: bundles all game data, plus the EventSource hook
-  content/           Game data: events, policies, shocks, plans, endings, legacies, characters
-  i18n/              All player-facing strings. en/index.ts (UI) and en/events.ts (event text)
-  ui/                React components (cards, meters, policies, report, chart, screens)
+  content/           Game data: events (v1 events.ts + overlay.ts, v2 events2.ts), politics, sayings, shocks, plans, endings, characters
+  i18n/              All player-facing strings. en/index.ts (UI), en/events.ts and en/events2.ts (event text)
+  ui/                React components (documents, meeting table, power panel, axes, communiqué, chart, screens)
   audio/             Web Audio music and sound effects (no audio files)
 tests/               Vitest unit tests, simulated strategies and the balance report
 ```
 
-Every engine function takes a state and returns a new one, so the UI is a thin layer: it calls `chooseOption(state, eventId, choiceId)`, `endTurn(state)` and so on, and renders the result.
+Every engine function takes a state and returns a new one, so the UI is a thin layer: it calls `chooseOption(state, eventId, choiceId)`, `resolveVote(state, 'consensus' | 'force')`, `phoneCall`, `appoint`, `purge`, `endTurn(state)` and so on, and renders the result.
 
 ## Adding events
 
@@ -80,20 +90,29 @@ An event has two parts with the same `id`: mechanics in `src/content/events.ts` 
   excludes: ['trade_prep'],      // optional: never if any of these are set
   weight: 2,                     // optional: draw weight for non-must events (default 1)
   repeatable: { cooldown: 6 },   // optional: may recur after 6 turns
+  meeting: 'politburo',          // optional: which meeting tables it (see MeetingKind)
+  saying: 'new_normal',          // optional: a key in src/content/sayings.ts
   choices: [
-    { id: 'restrict', effects: { economy: 3, international: -6 }, setFlags: ['rare_earth_curbs'] },
+    {
+      id: 'restrict',
+      effects: { economy: 3, international: -6 },
+      axes: { foreign: 8 },                  // optional: moves your line
+      blocs: { pla: 5, tuanpai: -4 },         // optional: attitude changes ('others' = every bloc but yours)
+      regions: { africa: -3 },                // optional
+      setFlags: ['rare_earth_curbs'],
+    },
     { id: 'export', effects: { economy: 5, military: -2 } },
     {
       id: 'gamble',
       effects: {},
       // optional: a seeded coin flip
-      gamble: { chance: 0.5, success: { international: 4 }, failure: { economy: -4 } },
+      gamble: { chance: 0.5, success: { effects: { international: 4 } }, failure: { effects: { economy: -4 } } },
     },
   ],
 },
 ```
 
-Meter keys are `loyalty`, `mood`, `economy`, `military`, `international` and `power`. Typical effects are ±2 to ±12. Every choice should cost something.
+Meter keys are `mood`, `economy`, `military`, `international` and `power`. Typical effects are ±2 to ±12. Every choice should cost something. Bloc stances are computed from the explicit `blocs` effects plus whether the `axes` shift moves the line toward what each bloc prefers (`BLOC_DEFS` in `src/content/politics.ts`).
 
 **2. Text** (`src/i18n/en/events.ts`):
 
@@ -119,7 +138,7 @@ rare_earths: {
 
 ### Adding events after 2017
 
-Raise `CONTENT_END_TURN` in `src/engine/calendar.ts` and add events with later windows. The Five-Year Plan phase starts automatically after the last content turn. Adjust `PLANS` in `src/content/policies.ts` to match.
+Raise `CONTENT_END_TURN` in `src/engine/calendar.ts` and add events with later windows. The Five-Year Plan phase starts automatically after the last content turn. Adjust `PLANS` in `src/content/policies.ts` to match. Tuning numbers for blocs, capital and coup risk live in `src/content/politics.ts`.
 
 ### Generated events (future)
 
