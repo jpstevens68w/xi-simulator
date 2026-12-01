@@ -1,9 +1,9 @@
-// Procedural audio with the Web Audio API. No audio files are shipped.
-// Music: original, simplified arrangements of two public-domain melodies, played by a tiny sequencer:
-//  - "The East Is Red" (东方红), a Shaanxi folk tune, for the title and end screens.
-//  - "The Internationale" (Pierre De Geyter, 1888; he died in 1932), for the Five-Year Plan congresses.
-// In meetings, a slow pentatonic guzheng-like ambient loop. The national anthem is deliberately not used.
-// Nothing plays until the first user gesture (browser autoplay rules).
+// Music and sound effects.
+// Title and end screens: "Rise of the Eastern Dawn"; Five-Year Plans: "Dawn of the People's Rise".
+// Both are custom tracks supplied for this game (public/music). If a track cannot load, the game falls back
+// to synthesized arrangements of two public-domain melodies (see ./music.ts): "The East Is Red" (东方红) and
+// "The Internationale" (De Geyter, 1888). In meetings, a slow pentatonic guzheng-like ambient loop.
+// The national anthem is deliberately not used. Nothing plays until the first user gesture (autoplay rules).
 
 export type Scene = 'title' | 'meeting' | 'congress';
 
@@ -16,6 +16,13 @@ const SONGS: Record<Exclude<Scene, 'meeting'>, Song> = {
   // Tonic C4: a march with snare.
   congress: { notes: INTERNATIONALE, tonic: 261.63, bpm: 88, pickup: 1, style: 'march' },
 };
+
+/** Custom tracks per scene, relative to the page so the build works on any static host. */
+const TRACKS: Partial<Record<Scene, string>> = {
+  title: './music/rise-of-the-eastern-dawn.mp3',
+  congress: './music/dawn-of-the-peoples-rise.mp3',
+};
+const TRACK_VOLUME = 0.45;
 
 type Sfx = 'click' | 'choose' | 'turn' | 'good' | 'bad' | 'end';
 
@@ -70,10 +77,11 @@ class AudioEngine {
   setScene(scene: Scene) {
     if (scene === this.scene) return;
     this.scene = scene;
-    if (this.timer || this.band) {
+    if (this.playing || this.timer) {
       if (this.timer) window.clearInterval(this.timer);
       this.timer = null;
       this.band?.stop();
+      this.stopTracks();
       this.startMusic();
     }
   }
@@ -81,6 +89,39 @@ class AudioEngine {
   setMuted(m: boolean) {
     this.muted = m;
     if (this.master && this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 0.5, this.ctx.currentTime, 0.05);
+    for (const el of Object.values(this.tracks)) el.muted = m;
+  }
+
+  private tracks: Partial<Record<Scene, HTMLAudioElement>> = {};
+  private failed = new Set<Scene>();
+
+  private stopTracks() {
+    for (const el of Object.values(this.tracks)) el.pause();
+  }
+
+  /** Play the scene's custom track. Returns false when there is none or it already failed, so the caller can synthesize. */
+  private playTrack(scene: Scene): boolean {
+    const src = TRACKS[scene];
+    if (!src || this.failed.has(scene) || typeof Audio === 'undefined') return false;
+    let el = this.tracks[scene];
+    if (!el) {
+      el = new Audio(src);
+      el.loop = true;
+      el.preload = 'auto';
+      el.volume = TRACK_VOLUME;
+      el.addEventListener('error', () => this.fallback(scene));
+      this.tracks[scene] = el;
+    }
+    el.muted = this.muted;
+    el.play().catch(() => this.fallback(scene));
+    return true;
+  }
+
+  private fallback(scene: Scene) {
+    if (this.failed.has(scene)) return;
+    this.failed.add(scene);
+    this.tracks[scene]?.pause();
+    if (this.scene === scene) this.startMusic();
   }
 
   private tone(freq: number, start: number, dur: number, opts: { type?: OscillatorType; gain?: number; bus?: AudioNode; attack?: number } = {}) {
@@ -124,6 +165,10 @@ class AudioEngine {
       };
       tick();
       this.timer = window.setInterval(tick, 1100);
+      return;
+    }
+    if (this.playTrack(this.scene)) {
+      this.playing = true;
       return;
     }
     if (!this.band && this.master) {

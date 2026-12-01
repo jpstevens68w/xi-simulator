@@ -80,7 +80,7 @@ export default function App() {
   }, []);
 
   // Music follows the scene: anthem-like on the title, the Internationale at congresses, guzheng in meetings.
-  const scene = !game ? 'title' : game.phase === 'ended' ? 'title' : game.phase === 'plan' ? 'congress' : 'meeting';
+  const scene = !game || game.phase === 'ended' || game.phase === 'prologue' ? 'title' : game.phase === 'plan' ? 'congress' : 'meeting';
   useEffect(() => {
     audio.setScene(scene);
   }, [scene]);

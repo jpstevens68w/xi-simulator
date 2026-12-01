@@ -26,7 +26,7 @@ It mixes *Reigns*-style decision cards with a *Democracy*-style dashboard and a 
   - milestones: points for key flags, capped at +20
   - the weighted sum is stretched to 0–100 as `(raw - 30) x 2`
   - 74 or more: *The Great Rejuvenation*. 45 or more: *A Moderately Prosperous Ending*. Below 45: *The Middle-Income Trap*.
-- **Music.** Original, simplified chiptune arrangements of two public-domain melodies, *The East Is Red* (a Shaanxi folk tune) on the title screen and *The Internationale* (De Geyter, 1888) during the Five-Year Plans, plus a guzheng-like ambient loop in meetings. All synthesized with Web Audio; no audio files. The national anthem is deliberately not used.
+- **Music.** Two custom tracks supplied for the game, *Rise of the Eastern Dawn* (title, prologue and ending) and *Dawn of the People's Rise* (Five-Year Plans), in `public/music`. If a track can't load, the game falls back to original, simplified arrangements of two public-domain melodies, *The East Is Red* (a Shaanxi folk tune) on the title screen and *The Internationale* (De Geyter, 1888) during the Five-Year Plans, plus a guzheng-like ambient loop in meetings. All synthesized with Web Audio; no audio files. The national anthem is deliberately not used.
 - **Also:** seeded runs, autosave plus a manual save slot (localStorage), a stats screen with meter and coup-risk history, 12 achievements that persist across games, and a layout that works on phones.
 
 ### Sources for the politics
