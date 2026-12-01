@@ -2,7 +2,9 @@
 // Real people appear in public settings only: silhouettes, or the Standing Committee's public walk-out drawn
 // in the same style as the game's advisor portraits.
 
+import { useState } from 'react';
 import type { ReactNode } from 'react';
+import { t } from '../i18n';
 import { CHARACTERS } from '../content/characters';
 import type { PortraitTraits } from '../content/characters';
 
@@ -414,7 +416,30 @@ function GreatHall() {
 
 const SCENES = [Liangjiahe, Provinces, Shanghai, Turbulence, GreatHall];
 
-export function ComicPanel({ index, label }: { index: number; label: string }) {
+/** Illustrated panels supplied for the prologue (public/prologue). If one fails to load, the drawn SVG scene is shown. */
+const PANEL_IMAGES = [1, 2, 3, 4, 5].map((n) => `./prologue/panel-${n}.webp`);
+
+export function ComicPanel({ index, label, caption }: { index: number; label: string; caption?: string }) {
+  const [failed, setFailed] = useState(false);
+  const src = PANEL_IMAGES[index];
+  if (src && !failed) {
+    return (
+      <figure className="comic comic-art">
+        <img src={src} alt={label} onError={() => setFailed(true)} />
+        {caption && <figcaption className="comic-caption">{caption}</figcaption>}
+        {index === 3 && (
+          <div className="comic-screen" aria-hidden>
+            <strong>{t('newsScreen')}</strong>
+            <span>{t('newsScreenText')}</span>
+          </div>
+        )}
+      </figure>
+    );
+  }
+  return <DrawnPanel index={index} label={label} />;
+}
+
+function DrawnPanel({ index, label }: { index: number; label: string }) {
   const Scene = SCENES[index] ?? SCENES[0];
   return (
     <svg className="comic" viewBox="0 0 640 360" role="img" aria-label={label}>

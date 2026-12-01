@@ -86,7 +86,7 @@ export function PrologueStory({ onDone }: { onDone: () => void }) {
   return (
     <main className="story">
       <section className="panel story-panel" key={i}>
-        <ComicPanel index={i} label={`${p.year}: ${p.title}`} />
+        <ComicPanel key={i} index={i} label={`${p.year}: ${p.title}`} caption={p.caption} />
         <div className="story-year">{p.year}</div>
         <h2>{p.title}</h2>
         <p>{p.text}</p>
