@@ -21,6 +21,8 @@ import { REGION_LABELS, WORLD_PATHS, WORLD_VIEWBOX } from '../content/worldmap';
 import { L, dateLabel, eventText, fmt, t } from '../i18n';
 import { Portrait } from './Portrait';
 import { doctrineOf } from './doctrine';
+import { Presenter, SourceDoc, TableScene } from './scene';
+import { sourceOf } from '../content/sources';
 import { diplomacyNewsText } from './diplomacy';
 import { provinceNewsText } from './provinces';
 export { doctrineOf };
@@ -235,7 +237,7 @@ export function MeetingTable({ state, stance }: { state: GameState; stance: Pend
   );
 }
 
-// ------------------------------------------------------------------ event card (a red-header document)
+// ------------------------------------------------------------------ event card (a meeting scene)
 
 export function EventCard({
   ev,
@@ -260,75 +262,53 @@ export function EventCard({
   const chosen = result ? text.choices[result.choiceId] : null;
   const meeting = meetingOf(ev);
   const mtext = L().meetings[meeting];
-  const hovered = hover ? choices.find((c) => c.id === hover) : undefined;
-  const stance = state.phase === 'turn' && hovered ? analyzeChoice(state, ev.id, hovered) : null;
-  const phone = meeting === 'red_phone';
+  const format = sourceOf(ev);
+  const phone = format === 'phone';
+  // While deciding, the room reacts to the option under the cursor; once decided, it keeps the faces it made for your choice.
+  const focusId = result ? result.choiceId : hover;
+  const focused = focusId ? ev.choices.find((c) => c.id === focusId) : undefined;
+  const vote = state.phase === 'turn' && focused ? analyzeChoice(state, ev.id, focused) : null;
   return (
-    <article className={`card doc ${phone ? 'phone' : ''}`} aria-live="polite">
-      <header className="doc-head">
-        {phone ? (
-          <div className="phone-head">
-            <span className="phone-icon" aria-hidden>
-              ☎
-            </span>
-            <span className="doc-title" lang="zh">
-              {t('redPhoneCn')}
-            </span>
-          </div>
-        ) : (
-          <span className="doc-title" lang="zh">
-            中共中央文件
-          </span>
-        )}
-        <div className="doc-meta">
-          <span>{phone ? t('offRecord') : docNumber(ev, state.turn)}</span>
-          <span className="card-count">{t('cardOf', { n: index + 1, total })}</span>
-        </div>
-        <div className="doc-rule" aria-hidden>
-          <span>★</span>
-        </div>
-        <div className="doc-meeting">
-          <strong>{mtext.name}</strong> <span lang="zh">{mtext.cn}</span> · <span>{mtext.place}</span>
-        </div>
+    <article className={`card scene-card fmt-${format} ${phone ? 'phone' : ''}`} aria-live="polite">
+      <header className="scene-head">
+        <span>
+          <strong>{mtext.name}</strong> <span lang="zh">{mtext.cn}</span> · {mtext.place}
+        </span>
+        <span className="card-count">{t('cardOf', { n: index + 1, total })}</span>
       </header>
-      <div className="card-top">
-        <CharacterBadge id={ev.character} />
-        <div className="card-head">
-          <h2>{text.title}</h2>
-          <p className="flavor">{text.text}</p>
-        </div>
-      </div>
+      <Presenter ev={ev} format={format} done={!!result} />
+      <SourceDoc ev={ev} state={state} format={format} title={text.title} text={text.text} docNo={docNumber(ev, state.turn)} />
       <SayingBlock id={ev.saying} />
       {!result ? (
-        <>
-          <div className="choices">
-            {choices.map((c) => {
-              const touched = choiceMeters(c);
-              return (
-                <button
-                  key={c.id}
-                  className="choice"
-                  onClick={() => onChoose(c.id)}
-                  onMouseEnter={() => setHover(c.id)}
-                  onMouseLeave={() => setHover(null)}
-                  onFocus={() => setHover(c.id)}
-                  onBlur={() => setHover(null)}
-                >
-                  <span>{text.choices[c.id]?.label ?? c.id}</span>
-                  <span className={`hint ${hover === c.id ? 'show' : ''}`} aria-label={t('affects')}>
-                    {c.gamble && <i className="gamble">?</i>}
-                    {touched.map((k) => (
-                      <b key={k} style={{ background: METER_COLOR[k] }} title={L().meters[k].name}>
-                        {METER_GLYPH[k]}
-                      </b>
-                    ))}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          {state.phase === 'turn' && <MeetingTable state={state} stance={stance} />}
-        </>
+        <div className="choices">
+          {choices.map((c) => {
+            const touched = choiceMeters(c);
+            return (
+              <button
+                key={c.id}
+                className={`choice ${hover === c.id ? 'hovered' : ''}`}
+                onClick={() => onChoose(c.id)}
+                onMouseEnter={() => setHover(c.id)}
+                onMouseLeave={() => setHover(null)}
+                onFocus={() => setHover(c.id)}
+                onBlur={() => setHover(null)}
+              >
+                <span>
+                  {phone && <b className="you-tag">{L().scene.formats.phone.you}: </b>}
+                  {text.choices[c.id]?.label ?? c.id}
+                </span>
+                <span className={`hint ${hover === c.id ? 'show' : ''}`} aria-label={t('affects')}>
+                  {c.gamble && <i className="gamble">?</i>}
+                  {touched.map((k) => (
+                    <b key={k} style={{ background: METER_COLOR[k] }} title={L().meters[k].name}>
+                      {METER_GLYPH[k]}
+                    </b>
+                  ))}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       ) : (
         <div className="result">
           {result.passage && (
@@ -344,6 +324,7 @@ export function EventCard({
           </button>
         </div>
       )}
+      {state.phase === 'turn' && !phone && <TableScene state={state} ev={ev} choice={focused} vote={vote} live={!result} />}
     </article>
   );
 }
