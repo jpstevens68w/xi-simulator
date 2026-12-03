@@ -2,8 +2,8 @@
 // slow pressures underneath. Pure functions on a cloned state, like the other quarterly systems.
 //
 // Local debt is one national pile (`economy.localDebt`), handled like the censors' "out of view" pile: it grows
-// quietly and can burst as an LGFV crisis. Everything that adds to it goes through `addLocalDebt`, so a later
-// per-province ledger can route each addition to a province and sum the provinces back into this figure.
+// quietly and can burst as an LGFV crisis. Everything that adds to it goes through `addLocalDebt`, which also
+// passes the change on to the provinces' own debt (provinces.ts), spread evenly or to one named province.
 import type { Rng } from './rng';
 import { turnToDate } from './calendar';
 import { BLOCS, REGIONS } from './types';
@@ -14,6 +14,9 @@ import {
 } from '../content/economy';
 import type { GrowthTarget, ProjectDef, PropertyLine } from '../content/economy';
 import { STRAIT } from '../content/statecraft';
+import { addProvincialDebt } from './provinces';
+import { PROVINCES } from '../content/provinces';
+import type { ProvinceKey } from '../content/provinces';
 
 export interface ProjectState {
   /** Turn launched. */
@@ -113,12 +116,22 @@ function regionsShift(s: GameState, e: RegionEffects = {}) {
 }
 
 /**
- * Add to (or pay down) local government debt. `province` is unused for now: it is the hook for a per-province
- * ledger, which can record the share and keep this national pile as the sum.
+ * Add to (or pay down) local government debt. The national pile moves by `amount`, and the provinces' own debt
+ * moves by `LOCAL_DEBT.provincialShare` of it: spread evenly across every province, or, when one is named, all
+ * in that province (so the provincial average moves by the same amount either way).
  */
 export function addLocalDebt(s: GameState, amount: number, province?: string) {
-  void province;
-  s.economy.localDebt = round1(clamp(s.economy.localDebt + amount));
+  const before = s.economy.localDebt;
+  s.economy.localDebt = round1(clamp(before + amount));
+  mirrorToProvinces(s, s.economy.localDebt - before, province);
+}
+
+/** Pass a change in the national pile on to the provinces. */
+function mirrorToProvinces(s: GameState, change: number, province?: string) {
+  if (!change || !s.provinces) return;
+  const delta = change * LOCAL_DEBT.provincialShare;
+  if (province && (PROVINCES as readonly string[]).includes(province)) addProvincialDebt(s, delta * PROVINCES.length, [province as ProvinceKey]);
+  else addProvincialDebt(s, delta);
 }
 
 // ------------------------------------------------------------------ growth
@@ -393,7 +406,7 @@ export function economyQuarter(s: GameState, rng: Rng): NewsItem[] {
   }
 
   // Local debt grows out of sight and can burst.
-  if (e.localDebt > LOCAL_DEBT.interestFloor) e.localDebt = round1(clamp(e.localDebt * LOCAL_DEBT.interest));
+  if (e.localDebt > LOCAL_DEBT.interestFloor) addLocalDebt(s, e.localDebt * LOCAL_DEBT.interest - e.localDebt);
   addLocalDebt(s, -LOCAL_DEBT.writeOff);
   const burstChance = Math.max(0, e.localDebt - LOCAL_DEBT.burstFloor) / LOCAL_DEBT.burstSpread;
   if (e.localDebt >= LOCAL_DEBT.forced || rng.chance(burstChance)) {
@@ -401,7 +414,7 @@ export function economyQuarter(s: GameState, rng: Rng): NewsItem[] {
     bump(s, 'economy', -size * LOCAL_DEBT.burst.economy);
     bump(s, 'mood', -size * LOCAL_DEBT.burst.mood);
     bump(s, 'power', -size * LOCAL_DEBT.burst.power);
-    e.localDebt = round1(size * LOCAL_DEBT.remains);
+    addLocalDebt(s, size * LOCAL_DEBT.remains - size);
     e.record.crises += 1;
     blocsShift(s, { tuanpai: -3 });
     news.push({ kind: 'shock', key: 'lgfv_crisis', turn: s.turn, data: { size: Math.round(size) } });

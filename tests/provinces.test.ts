@@ -5,6 +5,8 @@ import {
   setFiscal, setHongKong, setShowcase, canSetShowcase, standingResponse,
 } from '../src/engine/provinces';
 import { heirChoices } from '../src/engine/statecraft';
+import { addLocalDebt } from '../src/engine/economy';
+import { LOCAL_DEBT } from '../src/content/economy';
 import { deserialize, serialize } from '../src/engine/save';
 import { CADRES, FIXED_ISSUES, PROV, PROVINCES, PROVINCE_DEFS } from '../src/content/provinces';
 import { PROVINCE_PATHS, PROVINCE_LABELS } from '../src/content/chinamap';
@@ -156,5 +158,35 @@ describe('provinces: flashpoints and strongmen', () => {
     const old = JSON.parse(serialize(s));
     delete old.provinces;
     expect(deserialize(JSON.stringify(old))!.provinces.fiscal).toBe(PROV.fiscalStart);
+  });
+});
+
+describe('provinces: one local debt with the NDRC panel', () => {
+  it('spreads national borrowing across the provinces', () => {
+    const s = structuredClone(start());
+    const avg = localDebt(s);
+    const national = s.economy.localDebt;
+    addLocalDebt(s, 10);
+    expect(s.economy.localDebt).toBeCloseTo(national + 10, 1);
+    expect(localDebt(s)).toBeGreaterThan(avg + 10 * LOCAL_DEBT.provincialShare - 1);
+  });
+
+  it('puts borrowing named for a province in that province', () => {
+    const s = structuredClone(start());
+    const before = s.provinces.map.guizhou.debt;
+    const other = s.provinces.map.zhejiang.debt;
+    addLocalDebt(s, 1, 'guizhou');
+    expect(s.provinces.map.guizhou.debt).toBeGreaterThan(before);
+    expect(s.provinces.map.zhejiang.debt).toBe(other);
+  });
+
+  it('a provincial bailout pays down the national pile too', () => {
+    let s = start();
+    s = structuredClone(s);
+    s.capital = 100;
+    s.provinces.issues.push({ id: 'lgfv_test', kind: 'lgfv', province: 'guizhou', turn: s.turn });
+    const national = s.economy.localDebt;
+    const next = resolveIssue(s, 'lgfv_test', 'bailout');
+    expect(next.economy.localDebt).toBeLessThan(national);
   });
 });

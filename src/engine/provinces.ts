@@ -3,8 +3,9 @@
 //
 // Hooks for other systems:
 //  - localDebt(state) is the provinces' average local-government (LGFV) debt, 0..100.
-//  - addProvincialDebt(s, amount, provinces?) spreads new borrowing (e.g. a national stimulus) across the provinces.
-//    The NDRC panel's national pile (economy.ts addLocalDebt, which already takes a province) can route here.
+//  - addProvincialDebt(s, amount, provinces?) spreads new borrowing across the provinces. The NDRC panel's
+//    national pile (economy.ts addLocalDebt) routes every change here; bailouts and defaults handled province
+//    by province flow back to the national pile through nationalShare.
 //  - provincesCoupTerm(state) is added to coup risk; provincialHeirs(state) joins the heir pool.
 import type { Rng } from './rng';
 import { BLOCS } from './types';
@@ -140,6 +141,12 @@ export function addProvincialDebt(s: GameState, amount: number, provinces: Provi
   s.provinces = ps;
 }
 
+/** A province's debt changed by a decision at the centre (bailout, default): the national pile moves by its share. */
+function nationalShare(s: GameState, delta: number) {
+  if (!delta || !s.economy) return;
+  s.economy.localDebt = round1(clamp(s.economy.localDebt + delta / PROVINCES.length));
+}
+
 /** Posts held by each bloc. */
 export function postsByBloc(state: GameState): Record<BlocKey, number> {
   const out = Object.fromEntries(BLOCS.map((b) => [b, 0])) as Record<BlocKey, number>;
@@ -221,6 +228,7 @@ export function responseCost(kind: IssueKind, r: ResponseKey): number {
 /** Apply a response to an issue. Mutates a cloned state. */
 function respond(s: GameState, ps: ProvincesState, issue: Issue, r: ResponseKey, standing: boolean): NewsItem {
   const pr = ps.map[issue.province];
+  const debtBefore = pr.debt;
   const hk = issue.kind === 'hk_protest';
   s.capital = Math.max(0, s.capital - responseCost(issue.kind, r));
   switch (r) {
@@ -284,6 +292,7 @@ function respond(s: GameState, ps: ProvincesState, issue: Issue, r: ResponseKey,
   }
   pr.stability = round1(clamp(pr.stability));
   pr.debt = round1(clamp(pr.debt));
+  nationalShare(s, pr.debt - debtBefore);
   pr.growth = round1(clamp(pr.growth));
   return { kind: 'action', key: 'prov_response', turn: s.turn, data: { issue: issue.id, kind: issue.kind, province: issue.province, response: r, standing } };
 }
@@ -381,7 +390,7 @@ export function provincesQuarter(s: GameState, rng: Rng): NewsItem[] {
     pr.growth = round1(clamp(pr.growth + (growthTarget - pr.growth) * 0.25 + (rng.next() * 2 - 1) * 1.5));
     policyGrowth += pr.growth - tide;
 
-    pr.debt = round1(clamp(pr.debt + (p === 'hongkong' ? -0.2 : 0.2 - f * 0.4 + (inShowcase ? 0.3 : 0) + Math.max(0, boss.skill) * 0.05)));
+    pr.debt = round1(clamp(pr.debt + (p === 'hongkong' ? -0.2 : PROV.debtDrift - f * 0.4 + (inShowcase ? 0.3 : 0) + Math.max(0, boss.skill) * 0.05)));
 
     let stabTarget = 58 + (pr.growth - 50) * 0.3 - Math.max(0, pr.debt - 70) * 0.3;
     if (!inShowcase && showcase.length) stabTarget -= PROV.jealousy;

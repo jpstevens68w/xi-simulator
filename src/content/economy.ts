@@ -83,6 +83,11 @@ export const LOCAL_DEBT = {
   forced: 85,
   /** What a crisis costs, per point of debt. */
   burst: { economy: 0.08, mood: 0.04, power: 0.02 },
+  /**
+   * How much of each change in the national pile reaches the provinces' own debt (provinces.ts). The provinces
+   * start higher and have their own drift and defaults, so they take a share rather than the whole change.
+   */
+  provincialShare: 0.3,
   /** Share of the pile left after a crisis. */
   remains: 0.4,
 };

@@ -227,6 +227,11 @@ export const PROV = {
   cultStrongman: 70,
   /** Debt above this can blow up as an LGFV crisis. */
   debtBurst: 75,
+  /**
+   * Background borrowing each quarter, per province. Most new local debt now arrives from the NDRC panel's
+   * national pile (economy.ts addLocalDebt, LOCAL_DEBT.provincialShare), so this is small.
+   */
+  debtDrift: 0.05,
   showcaseCost: 10,
   /** Growth target bonus for showcase provinces; stability lost elsewhere to jealousy. */
   showcaseGrowth: 10,
