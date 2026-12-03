@@ -2179,8 +2179,6 @@ button:disabled {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 420px;
-  overflow-y: auto;
 }
 .heir-card {
   display: flex;
@@ -2387,3 +2385,47 @@ button:disabled {
 }
 .dossier-file:focus { outline: none; }
 .dossier-code { padding-right: 104px; }
+
+.heir-slot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  border: 2px dashed var(--gold);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.heir-slot:hover,
+.heir-slot:focus-visible {
+  background: rgba(201, 150, 42, 0.12);
+  border-color: var(--red);
+}
+.heir-slot-face {
+  flex: 0 0 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--gold);
+  border-radius: 4px;
+  font-family: var(--display);
+  font-size: 1.5rem;
+  color: var(--gold-deep);
+  background: rgba(201, 150, 42, 0.08);
+}
+.heir-slot small {
+  display: block;
+  color: var(--ink-soft);
+}
+.heir-picker {
+  width: min(560px, 100%);
+}
+.heir-picker:focus {
+  outline: none;
+}

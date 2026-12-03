@@ -123,6 +123,7 @@ export function SuccessionControl({
   onRemove?: () => void;
 }) {
   const sc = state.succession;
+  const [picking, setPicking] = useState(false);
   const heirText = L().heirs;
   const named = heirCandidate(sc.heirId);
   const status =
@@ -157,17 +158,25 @@ export function SuccessionControl({
       {onName && sc.status !== 'named' && (
         <>
           <p className="small muted">{t('heirNote', { cost: SUCCESSION.nameCost })}</p>
-          <ul className="heir-list" aria-label={t('heirCandidates')}>
-            {heirChoices(state).map((c) => (
-              <li key={c.id}>
-                <HeirCard id={c.id}>
-                  <button className="btn tiny" disabled={!canNameHeir(state, c.id)} onClick={() => onName(c.id)}>
-                    {t('nameThisHeir')} (−{SUCCESSION.nameCost})
-                  </button>
-                </HeirCard>
-              </li>
-            ))}
-          </ul>
+          <button className="heir-slot" onClick={() => setPicking(true)}>
+            <span className="heir-slot-face" aria-hidden>
+              ?
+            </span>
+            <span>
+              <strong>{t('heirSlot')}</strong>
+              <small>{t('heirSlotHint', { n: heirChoices(state).length })}</small>
+            </span>
+          </button>
+          {picking && (
+            <HeirPicker
+              state={state}
+              onClose={() => setPicking(false)}
+              onName={(id) => {
+                setPicking(false);
+                onName(id);
+              }}
+            />
+          )}
         </>
       )}
       {onRemove && sc.status === 'named' && (
@@ -175,6 +184,45 @@ export function SuccessionControl({
           {t('removeHeir')} (−{SUCCESSION.removeCost})
         </button>
       )}
+    </div>
+  );
+}
+
+function HeirPicker({ state, onName, onClose }: { state: GameState; onName: (id: string) => void; onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return (
+    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={t('heirCandidates')} onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal heir-picker" ref={ref} tabIndex={-1}>
+        <header>
+          <h2>
+            {t('heirCandidates')} <span lang="zh">接班人</span>
+          </h2>
+          <p className="small muted">{t('heirNote', { cost: SUCCESSION.nameCost })}</p>
+        </header>
+        <ul className="heir-list">
+          {heirChoices(state).map((c) => (
+            <li key={c.id}>
+              <HeirCard id={c.id}>
+                <button className="btn tiny" disabled={!canNameHeir(state, c.id)} onClick={() => onName(c.id)}>
+                  {t('nameThisHeir')} (−{SUCCESSION.nameCost})
+                </button>
+              </HeirCard>
+            </li>
+          ))}
+        </ul>
+        <footer>
+          <span />
+          <button className="btn" onClick={onClose}>
+            {t('heirPickerClose')}
+          </button>
+        </footer>
+      </div>
     </div>
   );
 }
