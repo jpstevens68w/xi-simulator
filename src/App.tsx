@@ -182,6 +182,7 @@ export default function App() {
   const focus = (b: BlocKey | null) => game && setGame(setDossierFocus(game, b));
   const appointHeir = (id: string) => game && act(nameHeir(game, id));
   const dropHeir = () => game && act(removeHeir(game));
+  const ndrc = (next: GameState, announce?: boolean) => game && (announce ? act(next) : next !== game && setGame(next));
 
   const nextCard = () => {
     if (!current) return;
@@ -335,6 +336,7 @@ export default function App() {
           onStrike={investigate}
           onNameHeir={appointHeir}
           onRemoveHeir={dropHeir}
+          onNdrc={ndrc}
         />
       ) : (
         <main className={`board ${prologue ? 'prologue' : ''}`}>
@@ -388,6 +390,7 @@ export default function App() {
                 onFocus={focus}
                 onStrike={investigate}
                 onAppoint={install}
+                onNdrc={ndrc}
               />
             </aside>
           )}

@@ -13,6 +13,7 @@ import { DossierPanel, InfoControl, SpeechPicker, StraitControl, SuccessionContr
 import { L, dateLabel, t } from '../i18n';
 import { AxesPanel, AxisRow, DoctrineTag, MeterChart, SayingBlock } from './components';
 import { ComicPanel } from './Comic';
+import { NdrcPanel } from './economy';
 
 type Loc = ReturnType<typeof L>;
 
@@ -120,6 +121,7 @@ export function PlanScreen({
   onStrike,
   onNameHeir,
   onRemoveHeir,
+  onNdrc,
 }: {
   state: GameState;
   onExecute: (axes: Axes, options: PlanOptions) => void;
@@ -127,6 +129,7 @@ export function PlanScreen({
   onStrike: (b: BlocKey) => void;
   onNameHeir: (id: string) => void;
   onRemoveHeir: () => void;
+  onNdrc: (next: GameState, announce?: boolean) => void;
 }) {
   const plan = defaultContent.plans[state.planIndex];
   const text = L().plans[plan.id as keyof Loc['plans']];
@@ -159,6 +162,7 @@ export function PlanScreen({
         <SuccessionControl state={state} onName={onNameHeir} onRemove={onRemoveHeir} />
       </section>
       <DossierPanel state={state} onFocus={onFocus} onStrike={onStrike} />
+      <NdrcPanel state={state} onUpdate={onNdrc} />
     </section>
   );
 }

@@ -5,6 +5,7 @@ import { events2 } from './events2';
 import { events3 } from './events3';
 import { heirs } from './heirs';
 import { dossiers } from './dossiers';
+import { economy } from './economy';
 
 export const en = {
   meta: { lang: 'en', name: 'English' },
@@ -65,6 +66,7 @@ export const en = {
     tabForeign: 'Foreign affairs',
     tabSecurity: 'Regime security',
     tabLine: 'Your Line',
+    tabNdrc: 'NDRC',
     tabWarn: 'needs attention',
     tabReady: 'a move is available',
     censorshipNote: 'Censorship keeps bad news out of view and steadies the public now. Problems out of view grow, and can burst all at once. You can move it by up to {step} points at a time.',
@@ -414,6 +416,7 @@ export const en = {
     rejuvenated: { name: 'Rejuvenated', desc: 'Earn the Great Rejuvenation ending.' },
   },
   events: { ...events, ...events2, ...events3 },
+  economy,
 };
 
 export type Locale = typeof en;

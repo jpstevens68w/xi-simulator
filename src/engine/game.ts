@@ -8,6 +8,7 @@ import type {
 import {
   applyHeir, dossierQuarter, infoQuarter, statecraftDefaults, straitQuarter, strikeRisks, successionCoupTerm, successionQuarter,
 } from './statecraft';
+import { cushionShock, economyDefaults, economyQuarter } from './economy';
 import { DOSSIER, INFO } from '../content/statecraft';
 import { formulation, speechForPlan } from '../content/speeches';
 import type { ContentPack } from './content';
@@ -193,6 +194,7 @@ export function newGame(seedInput: string | number = Date.now(), content: Conten
     purgeCount: 0,
     ending: null,
     ...statecraftDefaults(),
+    economy: economyDefaults(),
   };
   return dealHand(base, content);
 }
@@ -513,6 +515,7 @@ function simulateQuarter(s: GameState, rng: Rng, content: ContentPack): NewsItem
   const heir = successionQuarter(s);
   if (heir) news.push(heir);
   news.push(...straitQuarter(s, rng));
+  news.push(...economyQuarter(s, rng));
   const burst = infoQuarter(s, moodBefore, rng);
   if (burst) news.push(burst);
   return news;
@@ -618,6 +621,7 @@ export function runPlan(state: GameState, axes: Axes = state.axes, content: Cont
       if (shock) {
         const pre = s.meters;
         applyOutcome(s, { effects: shock.effects, blocs: shock.blocs });
+        cushionShock(s, shock.id, shock.effects);
         news.push({ kind: 'shock', key: shock.id, turn: s.turn, deltas: diffMeters(pre, s.meters) });
       }
     }

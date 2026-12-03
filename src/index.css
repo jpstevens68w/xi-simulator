@@ -2014,7 +2014,9 @@ button:disabled {
 }
 .tab-rail {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* One column per tab, however many panels there are. */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 4px;
   background: var(--paper);
   border: 3px solid var(--gold-deep);
@@ -2428,4 +2430,53 @@ button:disabled {
 }
 .heir-picker:focus {
   outline: none;
+}
+
+/* ------------------------------------------------------------ NDRC panel */
+.ndrc .ndrc-section {
+  font-family: var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin: 6px 0 -6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.ndrc-projects,
+.ndrc-groups {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ndrc-project {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.ndrc-project.building {
+  background: rgba(200, 150, 42, 0.12);
+}
+.ndrc-project.done,
+.ndrc-project.locked {
+  opacity: 0.75;
+}
+.ndrc-project-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ndrc-project-head > :last-child {
+  margin-left: auto;
+}
+.ndrc-project p,
+.ndrc-groups p {
+  margin: 3px 0 0;
+}
+.ndrc-groups .att {
+  margin-top: 4px;
 }

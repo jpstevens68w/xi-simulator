@@ -7,8 +7,10 @@ import { strikeRisks } from '../engine/statecraft';
 import { t } from '../i18n';
 import { AxesPanel, OrgansPanel, PowerPanel, WorldRegions } from './components';
 import { DossierPanel, InfoControl, StraitControl, SuccessionControl } from './statecraft';
+import { NdrcPanel } from './economy';
+import { econ } from '../engine/economy';
 
-export const SIDEBAR_TABS = ['networks', 'dossiers', 'security', 'foreign', 'line'] as const;
+export const SIDEBAR_TABS = ['networks', 'dossiers', 'security', 'foreign', 'ndrc', 'line'] as const;
 export type SidebarTab = (typeof SIDEBAR_TABS)[number];
 
 const GLYPH: Record<SidebarTab, string> = {
@@ -16,6 +18,7 @@ const GLYPH: Record<SidebarTab, string> = {
   foreign: '外',
   security: '安',
   dossiers: '档',
+  ndrc: '发',
   line: '路',
 };
 
@@ -24,6 +27,7 @@ const LABEL: Record<SidebarTab, Parameters<typeof t>[0]> = {
   foreign: 'tabForeign',
   security: 'tabSecurity',
   dossiers: 'dossiers',
+  ndrc: 'tabNdrc',
   line: 'tabLine',
 };
 
@@ -38,6 +42,10 @@ export function tabAlert(state: GameState, tab: SidebarTab): 'warn' | 'ready' | 
       const heirTrouble = state.succession.status === 'named' ? state.succession.heirPower >= 50 : state.succession.anxiety >= 40;
       if (state.hidden >= 35 || heirTrouble) return 'warn';
       return ORGANS.some((o) => canAppoint(state, o)) ? 'ready' : null;
+    }
+    case 'ndrc': {
+      const e = econ(state);
+      return e.localDebt >= 50 || e.leverage >= 80 || (e.youth >= 20 && !e.youthHidden) ? 'warn' : null;
     }
     case 'dossiers':
       return BLOCS.some((b) => canPurge(state, b) && !strikeRisks(state, b).premature && !strikeRisks(state, b).tooSoon) ? 'ready' : null;
@@ -67,6 +75,7 @@ export function Sidebar({
   onFocus,
   onStrike,
   onAppoint,
+  onNdrc,
 }: {
   state: GameState;
   onCall: (b: BlocKey, kind: 'deal' | 'warn') => void;
@@ -77,6 +86,7 @@ export function Sidebar({
   onFocus: (b: BlocKey | null) => void;
   onStrike: (b: BlocKey) => void;
   onAppoint: (o: OrganKey) => void;
+  onNdrc: (next: GameState, announce?: boolean) => void;
 }) {
   const [tab, setTab] = useState<SidebarTab | null>(initialTab);
   const choose = (next: SidebarTab) => {
@@ -136,6 +146,7 @@ export function Sidebar({
             </section>
           )}
           {tab === 'dossiers' && <DossierPanel state={state} onFocus={onFocus} onStrike={onStrike} />}
+          {tab === 'ndrc' && <NdrcPanel state={state} onUpdate={onNdrc} />}
           {tab === 'line' && <AxesPanel state={state} showWorld={false} />}
         </div>
       )}
