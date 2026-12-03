@@ -195,6 +195,27 @@ export interface StraitState {
   posture: Posture;
 }
 
+/** The Taiwan and US panel's own track (src/engine/taiwan.ts). */
+export interface TaiwanTrack {
+  /** -100..100: opinion on the island. Above zero tips elections toward a friendlier result. */
+  lean: number;
+  /** 0..100: the back channel to Washington. Makes crises rarer and less damaging. */
+  channel: number;
+  /** 0..100: stockpiles and payment systems that soften a lost crisis. */
+  resilience: number;
+  /** 0..100: how likely hidden united front work is to come out. */
+  exposure: number;
+  /** Turn each action was last taken. */
+  lastUsed: Record<string, number>;
+  /** Actions taken on `actedTurn`. */
+  actedTurn: number;
+  acted: number;
+  /** Taiwan's presidential elections by year. */
+  elections: Record<string, 'friendly' | 'hostile'>;
+  /** Times influence operations were exposed. */
+  exposures: number;
+}
+
 export interface Succession {
   /** open: nobody named. named: an heir is in place. removed: you removed the heir you named. */
   status: 'open' | 'named' | 'removed';
@@ -262,6 +283,7 @@ export interface GameState {
   /** Whether the censorship level was already changed this quarter. */
   censorshipSet: boolean;
   strait: StraitState;
+  taiwan: TaiwanTrack;
   succession: Succession;
   /** The bloc the discipline inspectors are building a dossier on. */
   dossierFocus: BlocKey | null;

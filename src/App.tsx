@@ -18,6 +18,7 @@ import {
 import type { PlanOptions } from './engine/game';
 import { nameHeir, removeHeir, setCensorship, setDossierFocus, setPosture } from './engine/statecraft';
 import { Sidebar } from './ui/sidebar';
+import { takeStraitAction } from './engine/taiwan';
 import { turnToDate, FINAL_TURN, START_YEAR } from './engine/calendar';
 import { earnedAchievements } from './engine/achievements';
 import { AUTOSAVE_KEY, SAVE_KEY, clearSave, loadAchievements, loadGame, saveGame, storeAchievements } from './engine/save';
@@ -182,6 +183,7 @@ export default function App() {
   const focus = (b: BlocKey | null) => game && setGame(setDossierFocus(game, b));
   const appointHeir = (id: string) => game && act(nameHeir(game, id));
   const dropHeir = () => game && act(removeHeir(game));
+  const straitAct = (id: string) => game && act(takeStraitAction(game, id));
 
   const nextCard = () => {
     if (!current) return;
@@ -335,6 +337,7 @@ export default function App() {
           onStrike={investigate}
           onNameHeir={appointHeir}
           onRemoveHeir={dropHeir}
+          onStrait={straitAct}
         />
       ) : (
         <main className={`board ${prologue ? 'prologue' : ''}`}>
@@ -388,6 +391,7 @@ export default function App() {
                 onFocus={focus}
                 onStrike={investigate}
                 onAppoint={install}
+                onStrait={straitAct}
               />
             </aside>
           )}

@@ -8,6 +8,7 @@ import type {
 import {
   applyHeir, dossierQuarter, infoQuarter, statecraftDefaults, straitQuarter, strikeRisks, successionCoupTerm, successionQuarter,
 } from './statecraft';
+import { cushionShock, taiwanQuarter } from './taiwan';
 import { DOSSIER, INFO } from '../content/statecraft';
 import { formulation, speechForPlan } from '../content/speeches';
 import type { ContentPack } from './content';
@@ -125,7 +126,7 @@ function normalizeStrength(state: GameState) {
 }
 
 /** Apply an outcome in place on a cloned state. */
-function applyOutcome(s: GameState, o: Outcome) {
+export function applyOutcome(s: GameState, o: Outcome) {
   if (o.effects) s.meters = applyEffects(s.meters, o.effects);
   if (o.axes) s.axes = shiftAxes(s.axes, o.axes);
   for (const b of BLOCS) {
@@ -512,6 +513,7 @@ function simulateQuarter(s: GameState, rng: Rng, content: ContentPack): NewsItem
   const news: NewsItem[] = [];
   const heir = successionQuarter(s);
   if (heir) news.push(heir);
+  news.push(...taiwanQuarter(s));
   news.push(...straitQuarter(s, rng));
   const burst = infoQuarter(s, moodBefore, rng);
   if (burst) news.push(burst);
@@ -617,7 +619,7 @@ export function runPlan(state: GameState, axes: Axes = state.axes, content: Cont
       const shock = rng.weighted(options, (sh) => sh.weight ?? 1);
       if (shock) {
         const pre = s.meters;
-        applyOutcome(s, { effects: shock.effects, blocs: shock.blocs });
+        applyOutcome(s, { effects: cushionShock(s, shock.id, shock.effects), blocs: shock.blocs });
         news.push({ kind: 'shock', key: shock.id, turn: s.turn, deltas: diffMeters(pre, s.meters) });
       }
     }

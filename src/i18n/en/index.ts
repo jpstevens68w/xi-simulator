@@ -5,10 +5,12 @@ import { events2 } from './events2';
 import { events3 } from './events3';
 import { heirs } from './heirs';
 import { dossiers } from './dossiers';
+import { taiwan } from './taiwan';
 
 export const en = {
   meta: { lang: 'en', name: 'English' },
   ui: {
+    ...taiwan.ui,
     gameTitle: 'Xi Jinping Simulator',
     gameTitleCn: '习近平模拟器',
     tagline: 'Lead the Party. Survive to 2035. Realize the Dream.',
@@ -280,6 +282,7 @@ export const en = {
     strike_premature: 'The case against the {bloc} looks thin. Other factions wonder if they are next.',
     strike_too_soon: 'Another investigation so soon. The factions start comparing notes.',
     speech: 'Your speech: {quote}',
+    ...taiwan.news,
   },
   characters: {
     chief_of_staff: { name: 'Liu Fang', role: 'Chief of Staff, General Office (fictional)' },
@@ -338,7 +341,9 @@ export const en = {
     lai_2024: '2024: Lai Ching-te takes office in Taiwan. Joint exercises follow within days.',
     vote_2028: '2028: Taiwan votes again. Every result is a test of your line.',
     chips_2031: '2031: A new round of chip export controls lands. Factories in Taiwan sit in the middle.',
+    ...taiwan.shocks,
   },
+  taiwan,
   heirs,
   dossiers,
   postures: {
