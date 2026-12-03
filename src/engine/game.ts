@@ -9,6 +9,9 @@ import {
   applyHeir, dossierQuarter, newNotesNews, notesOpen, infoQuarter, statecraftDefaults, straitQuarter, strikeRisks, successionCoupTerm, successionQuarter,
 } from './statecraft';
 import { DOSSIER, INFO } from '../content/statecraft';
+import { applyPlanDiplomacy, diplomacyDefaults, diplomacyQuarter, resetDiplomacyQuarter } from './diplomacy';
+import type { RegionKey } from './types';
+import type { RussiaStance } from '../content/diplomacy';
 import { formulation, speechForPlan } from '../content/speeches';
 import type { ContentPack } from './content';
 import { defaultContent } from './content';
@@ -125,7 +128,7 @@ function normalizeStrength(state: GameState) {
 }
 
 /** Apply an outcome in place on a cloned state. */
-function applyOutcome(s: GameState, o: Outcome) {
+export function applyOutcome(s: GameState, o: Outcome) {
   if (o.effects) s.meters = applyEffects(s.meters, o.effects);
   if (o.axes) s.axes = shiftAxes(s.axes, o.axes);
   for (const b of BLOCS) {
@@ -193,6 +196,7 @@ export function newGame(seedInput: string | number = Date.now(), content: Conten
     purgeCount: 0,
     ending: null,
     ...statecraftDefaults(),
+    diplomacy: diplomacyDefaults(),
   };
   return dealHand(base, content);
 }
@@ -256,6 +260,7 @@ export function dealHand(state: GameState, content: ContentPack = defaultContent
   s.appointments = APPOINTMENTS_PER_TURN;
   s.purges = PURGES_PER_TURN;
   s.censorshipSet = false;
+  resetDiplomacyQuarter(s);
   for (const e of hand) s.seen[e.id] = s.turn;
   return s;
 }
@@ -515,6 +520,7 @@ function simulateQuarter(s: GameState, rng: Rng, content: ContentPack): NewsItem
   const heir = successionQuarter(s);
   if (heir) news.push(heir);
   news.push(...straitQuarter(s, rng));
+  news.push(...diplomacyQuarter(s, rng));
   const burst = infoQuarter(s, moodBefore, rng);
   if (burst) news.push(burst);
   return news;
@@ -556,6 +562,7 @@ export function endTurn(state: GameState, content: ContentPack = defaultContent)
     s.purges = PURGES_PER_TURN;
     s.censorshipSet = false;
     s.planIndex = Math.max(0, content.plans.findIndex((p) => s.turn >= p.from && s.turn <= p.to));
+    resetDiplomacyQuarter(s);
     s.report.news.push({ kind: 'milestone', key: 'content_end', turn: s.turn });
     return s;
   }
@@ -579,6 +586,10 @@ export interface PlanOptions {
   posture?: Posture;
   /** Formulation id for this plan's speech. */
   speech?: string;
+  /** Foreign Affairs: diplomatic tone, Russia line and a focus region for the plan. */
+  tone?: number;
+  russia?: RussiaStance;
+  focus?: RegionKey | null;
 }
 
 export function planCensorshipRange(state: GameState): [number, number] {
@@ -594,6 +605,7 @@ export function runPlan(state: GameState, axes: Axes = state.axes, content: Cont
     const [lo, hi] = planAxisRange(state, a);
     s.axes[a] = Math.round(clamp(axes[a], lo, hi));
   }
+  applyPlanDiplomacy(s, options);
   const before = { ...s.meters };
   let news: NewsItem[] = [...s.pending];
   s.pending = [];
@@ -648,6 +660,7 @@ export function runPlan(state: GameState, axes: Axes = state.axes, content: Cont
   s.planIndex += 1;
   s.purges = PURGES_PER_TURN;
   s.censorshipSet = false;
+  resetDiplomacyQuarter(s);
   return s;
 }
 
@@ -658,7 +671,7 @@ export function lossCause(state: GameState): string | undefined {
   return METERS.find((k) => state.meters[k] <= 0);
 }
 
-function checkLoss(state: GameState, content: ContentPack): GameState {
+export function checkLoss(state: GameState, content: ContentPack = defaultContent): GameState {
   if (state.phase === 'prologue') return state;
   const cause = lossCause(state);
   if (!cause) return state;

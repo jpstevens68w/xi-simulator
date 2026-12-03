@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { AXES } from '../engine/types';
-import type { Axes, AxisKey, BlocKey, GameState, Posture } from '../engine/types';
+import type { Axes, AxisKey, BlocKey, GameState, Posture, RegionKey } from '../engine/types';
+import { dip } from '../engine/diplomacy';
+import type { RussiaStance } from '../content/diplomacy';
+import { ForeignLine } from './diplomacy';
 import { turnToDate, FINAL_TURN } from '../engine/calendar';
 import { defaultContent } from '../engine/content';
 import { scoreBreakdown } from '../engine/scoring';
@@ -136,6 +139,9 @@ export function PlanScreen({
   const [speech, setSpeech] = useState(occasion?.options[0].id ?? '');
   const [posture, setPosture] = useState<Posture>(state.strait.posture);
   const [censorship, setCensorship] = useState(state.censorship);
+  const [tone, setTone] = useState(dip(state).tone);
+  const [russia, setRussia] = useState<RussiaStance>(dip(state).russia);
+  const [focus, setFocus] = useState<RegionKey | null>(dip(state).focus);
   const ranges = Object.fromEntries(AXES.map((a) => [a, planAxisRange(state, a)])) as Record<AxisKey, [number, number]>;
   return (
     <section className="plan">
@@ -148,7 +154,7 @@ export function PlanScreen({
         <p className="small">{t('planIntro')}</p>
         <p className="small">{t('yearsLeft', { n: yearsLeft })}</p>
         {occasion && <SpeechPicker occasion={occasion} value={speech} onChange={setSpeech} />}
-        <button className="btn primary big" onClick={() => onExecute(axes, { speech, posture, censorship })}>
+        <button className="btn primary big" onClick={() => onExecute(axes, { speech, posture, censorship, tone, russia, focus })}>
           {t('executePlan')}
         </button>
       </div>
@@ -156,6 +162,7 @@ export function PlanScreen({
       <section className="panel statecraft">
         <InfoControl state={state} value={censorship} range={planCensorshipRange(state)} step={40} onChange={setCensorship} />
         <StraitControl state={state} posture={posture} onPosture={setPosture} />
+        <ForeignLine state={state} tone={tone} russia={russia} focus={focus} onTone={setTone} onRussia={setRussia} onFocus={setFocus} />
         <SuccessionControl state={state} onName={onNameHeir} onRemove={onRemoveHeir} />
       </section>
       <DossierPanel state={state} onFocus={onFocus} onStrike={onStrike} />

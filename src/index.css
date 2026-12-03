@@ -2454,3 +2454,113 @@ button:disabled {
 .heir-picker:focus {
   outline: none;
 }
+
+/* ------------------------------------------------------------ Foreign Affairs: diplomacy */
+.dip-section > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.dip-section > summary::-webkit-details-marker {
+  display: none;
+}
+.dip-section > summary h4::before {
+  content: '▸';
+  font-size: 11px;
+  transition: transform 0.15s;
+  display: inline-block;
+}
+.dip-section[open] > summary h4::before {
+  transform: rotate(90deg);
+}
+.dip-moves {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dip-move {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+.dip-move .btn {
+  justify-self: start;
+  text-align: left;
+}
+.dip-move.off > span {
+  opacity: 0.7;
+}
+.dip-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.dip-chips i,
+.dip-chips b {
+  font-style: normal;
+  font-size: 11px;
+  padding: 0 6px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.dip-chips b {
+  font-weight: 600;
+  color: var(--red);
+}
+.dip-regions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.dip-regions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.dip-regions .swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid var(--line);
+}
+.dip-payoffs ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.dip-payoffs li {
+  color: var(--ink-soft);
+}
+.dip-payoffs li.on {
+  color: var(--ink);
+}
+.dip-payoffs li.on b {
+  color: #3c7a2a;
+}
+.dip-payoffs li.warn b,
+.small.warn {
+  color: var(--red);
+}
+.dip-partner {
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+  margin-top: 6px;
+}
+.dip-tone h4 {
+  font-family: var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--red);
+  margin: 0 0 4px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.dip-tone h4 [lang='zh'] {
+  font-size: 12px;
+  color: var(--ink-soft);
+}

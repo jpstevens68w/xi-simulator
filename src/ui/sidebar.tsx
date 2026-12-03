@@ -5,7 +5,9 @@ import type { BlocKey, GameState, OrganKey, Posture } from '../engine/types';
 import { canAppoint, canPurge } from '../engine/game';
 import { strikeRisks } from '../engine/statecraft';
 import { t } from '../i18n';
-import { AxesPanel, OrgansPanel, PowerPanel, WorldRegions } from './components';
+import { AxesPanel, OrgansPanel, PowerPanel } from './components';
+import { ForeignPanel } from './diplomacy';
+import type { ForeignOp } from '../engine/diplomacy';
 import { DossierPanel, InfoControl, StraitControl, SuccessionControl } from './statecraft';
 
 export const SIDEBAR_TABS = ['networks', 'dossiers', 'security', 'foreign', 'line'] as const;
@@ -67,6 +69,7 @@ export function Sidebar({
   onFocus,
   onStrike,
   onAppoint,
+  onForeign,
 }: {
   state: GameState;
   onCall: (b: BlocKey, kind: 'deal' | 'warn') => void;
@@ -77,6 +80,7 @@ export function Sidebar({
   onFocus: (b: BlocKey | null) => void;
   onStrike: (b: BlocKey) => void;
   onAppoint: (o: OrganKey) => void;
+  onForeign: (op: ForeignOp) => void;
 }) {
   const [tab, setTab] = useState<SidebarTab | null>(initialTab);
   const choose = (next: SidebarTab) => {
@@ -116,15 +120,7 @@ export function Sidebar({
       {tab && (
         <div className="tab-panel" role="tabpanel" id={`tabpanel-${tab}`} aria-labelledby={`tab-${tab}`}>
           {tab === 'networks' && <PowerPanel state={state} onCall={onCall} />}
-          {tab === 'foreign' && (
-            <section className="panel statecraft">
-              <h3>
-                {t('tabForeign')} <span lang="zh">外交</span>
-              </h3>
-              <StraitControl state={state} onPosture={onPosture} />
-              <WorldRegions state={state} />
-            </section>
-          )}
+          {tab === 'foreign' && <ForeignPanel state={state} onAct={onForeign} extra={<StraitControl state={state} onPosture={onPosture} />} />}
           {tab === 'security' && (
             <section className="panel statecraft">
               <h3>
