@@ -2328,14 +2328,39 @@ button:disabled {
 .dossier-file li + li {
   margin-top: 5px;
 }
+.dossier-file ol.dossier-notes {
+  margin: 4px 0 8px;
+  padding: 0;
+}
 .dossier-notes li {
   font-family: ui-monospace, 'Courier New', monospace;
   font-size: 0.86rem;
   background: rgba(255, 252, 235, 0.6);
   padding: 4px 8px;
   list-style: none;
-  margin-left: -18px;
   border-left: 3px solid #b8281e;
+}
+.dossier-notes li.fresh {
+  background: rgba(255, 240, 190, 0.85);
+}
+.note-label {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6b5a40;
+}
+.note-new {
+  margin-left: 8px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: #b8281e;
+  color: #fff;
+  font-weight: 600;
+}
+.dossier-head .dossier-notes-count {
+  margin-left: 6px;
+  white-space: nowrap;
 }
 .dossier-file .muted {
   color: #6b5a40;

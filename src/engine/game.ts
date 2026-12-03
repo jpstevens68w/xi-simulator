@@ -6,7 +6,7 @@ import type {
   Axes, AxisKey, BlocKey, Choice, Effects, EventDef, GameState, Meters, NewsItem, OrganKey, Outcome, PendingVote, Posture,
 } from './types';
 import {
-  applyHeir, dossierQuarter, infoQuarter, statecraftDefaults, straitQuarter, strikeRisks, successionCoupTerm, successionQuarter,
+  applyHeir, dossierQuarter, newNotesNews, notesOpen, infoQuarter, statecraftDefaults, straitQuarter, strikeRisks, successionCoupTerm, successionQuarter,
 } from './statecraft';
 import { DOSSIER, INFO } from '../content/statecraft';
 import { formulation, speechForPlan } from '../content/speeches';
@@ -418,6 +418,7 @@ export function purge(state: GameState, bloc: BlocKey, content: ContentPack = de
   s.purges -= 1;
   s.capital -= CAPITAL.purgeCost;
   s.strikeTurns = [...s.strikeTurns.filter((t) => s.turn - t < DOSSIER.window), s.turn];
+  const notesBefore = notesOpen(s, bloc);
   s.investigations = { ...s.investigations, [bloc]: (s.investigations[bloc] ?? 0) + 1 };
   // A strike on thin evidence looks like a vendetta; strikes in quick succession make everyone feel next.
   if (risks.premature || risks.tooSoon) {
@@ -448,6 +449,8 @@ export function purge(state: GameState, bloc: BlocKey, content: ContentPack = de
     s.meters = applyEffects(s.meters, { power: -4 });
   }
   s.pending.push({ kind: 'action', key: success ? 'purge_success' : 'purge_failure', turn: s.turn, deltas: diffMeters(before, s.meters), data: { bloc } });
+  const notes = newNotesNews(s, bloc, notesBefore);
+  if (notes) s.pending.push(notes);
   return checkLoss(s, content);
 }
 
@@ -508,8 +511,7 @@ function simulateQuarter(s: GameState, rng: Rng, content: ContentPack): NewsItem
   s.capital = Math.round(clamp(s.capital + income, 0, CAPITAL.max));
   s.backlash = round1(s.backlash * (1 - COUP.backlashDecay));
 
-  dossierQuarter(s);
-  const news: NewsItem[] = [];
+  const news: NewsItem[] = dossierQuarter(s);
   const heir = successionQuarter(s);
   if (heir) news.push(heir);
   news.push(...straitQuarter(s, rng));
@@ -593,7 +595,7 @@ export function runPlan(state: GameState, axes: Axes = state.axes, content: Cont
     s.axes[a] = Math.round(clamp(axes[a], lo, hi));
   }
   const before = { ...s.meters };
-  const news: NewsItem[] = [...s.pending];
+  let news: NewsItem[] = [...s.pending];
   s.pending = [];
   if (options.censorship !== undefined) {
     const [lo, hi] = planCensorshipRange(state);
@@ -634,6 +636,10 @@ export function runPlan(state: GameState, axes: Axes = state.axes, content: Cont
     if (lossCause(s)) break;
   }
   s.rng = rng.state;
+  // Across a whole plan, new inspectors' notes come as one line rather than one per quarter.
+  const noteCount = news.filter((n) => n.key === 'dossier_note').reduce((sum, n) => sum + Number(n.data?.n ?? 0), 0);
+  news = news.filter((n) => n.key !== 'dossier_note');
+  if (noteCount) news.push({ kind: 'action', key: 'dossier_notes_plan', turn: s.turn, data: { n: noteCount } });
   s.report = { fromTurn, toTurn: s.turn, before, after: { ...s.meters }, news };
 
   s = checkLoss(s, content);
