@@ -10,6 +10,7 @@ import {
 } from './statecraft';
 import { cushionShock, taiwanQuarter } from './taiwan';
 import { cushionShock as economyCushion, economyDefaults, economyQuarter } from './economy';
+import { newProvinces, provincesCoupTerm, provincesQuarter } from './provinces';
 import { DOSSIER, INFO } from '../content/statecraft';
 import { applyPlanDiplomacy, diplomacyDefaults, diplomacyQuarter, resetDiplomacyQuarter } from './diplomacy';
 import type { RegionKey } from './types';
@@ -76,7 +77,8 @@ export function coupRisk(state: GameState): number {
     state.backlash * COUP.backlash -
     organsControlled(state) * COUP.perOrgan -
     (state.meters.power - 50) * COUP.power +
-    successionCoupTerm(state);
+    successionCoupTerm(state) +
+    provincesCoupTerm(state);
   return Math.round(clamp(risk));
 }
 
@@ -200,6 +202,7 @@ export function newGame(seedInput: string | number = Date.now(), content: Conten
     ...statecraftDefaults(),
     diplomacy: diplomacyDefaults(),
     economy: economyDefaults(),
+    provinces: newProvinces(),
   };
   return dealHand(base, content);
 }
@@ -526,6 +529,7 @@ function simulateQuarter(s: GameState, rng: Rng, content: ContentPack): NewsItem
   news.push(...straitQuarter(s, rng));
   news.push(...diplomacyQuarter(s, rng));
   news.push(...economyQuarter(s, rng));
+  news.push(...provincesQuarter(s, rng));
   const burst = infoQuarter(s, moodBefore, rng);
   if (burst) news.push(burst);
   return news;

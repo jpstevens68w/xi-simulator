@@ -16,6 +16,7 @@ import { DossierPanel, InfoControl, SpeechPicker, SuccessionControl } from './st
 import { TaiwanUsPanel } from './taiwan';
 import { L, dateLabel, t } from '../i18n';
 import { AxesPanel, AxisRow, DoctrineTag, MeterChart, SayingBlock } from './components';
+import { ProvincesPanel } from './provinces';
 import { ComicPanel } from './Comic';
 import { NdrcPanel } from './economy';
 
@@ -127,6 +128,7 @@ export function PlanScreen({
   onRemoveHeir,
   onStrait,
   onNdrc,
+  onProvince,
 }: {
   state: GameState;
   onExecute: (axes: Axes, options: PlanOptions) => void;
@@ -136,6 +138,7 @@ export function PlanScreen({
   onRemoveHeir: () => void;
   onStrait: (id: string) => void;
   onNdrc: (next: GameState, announce?: boolean) => void;
+  onProvince: (next: GameState, quiet?: boolean) => void;
 }) {
   const plan = defaultContent.plans[state.planIndex];
   const text = L().plans[plan.id as keyof Loc['plans']];
@@ -173,6 +176,7 @@ export function PlanScreen({
       <TaiwanUsPanel state={state} posture={posture} onPosture={setPosture} onAct={onStrait} />
       <DossierPanel state={state} onFocus={onFocus} onStrike={onStrike} />
       <NdrcPanel state={state} onUpdate={onNdrc} />
+      <ProvincesPanel state={state} onAct={(s) => onProvince(s)} onSet={(s) => onProvince(s, true)} />
     </section>
   );
 }

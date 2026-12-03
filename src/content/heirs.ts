@@ -1,6 +1,7 @@
 import type { BlocKey } from '../engine/types';
 import type { PortraitTraits } from './characters';
 import { dateToTurn } from '../engine/calendar';
+import { cadre, cadrePortrait } from './provinces';
 
 // Successor candidates. Real people, shown as illustrated portraits with public-record careers only
 // (bios in i18n/en/heirs.ts). Faction labels follow how analysts commonly describe their careers.
@@ -51,7 +52,14 @@ export const HEIR_CANDIDATES: HeirCandidate[] = [
 ];
 
 export function heirCandidate(id: string | null | undefined): HeirCandidate | undefined {
-  return HEIR_CANDIDATES.find((c) => c.id === id);
+  return HEIR_CANDIDATES.find((c) => c.id === id) ?? cadreHeir(id);
+}
+
+/** A fictional provincial chief who held a key post long enough to be considered (see engine/provinces.ts). */
+function cadreHeir(id: string | null | undefined): HeirCandidate | undefined {
+  const c = cadre(id);
+  if (!c) return undefined;
+  return { id: c.id, bloc: c.bloc, born: c.born, ambition: c.charisma, reassurance: c.bloc === 'xi' ? 0 : 5, portrait: cadrePortrait(c) };
 }
 
 export function availableHeirs(turn: number): HeirCandidate[] {

@@ -22,6 +22,7 @@ import { L, dateLabel, eventText, fmt, t } from '../i18n';
 import { Portrait } from './Portrait';
 import { doctrineOf } from './doctrine';
 import { diplomacyNewsText } from './diplomacy';
+import { provinceNewsText } from './provinces';
 export { doctrineOf };
 
 type Loc = ReturnType<typeof L>;
@@ -660,6 +661,8 @@ export function DoctrineTag({ axes }: { axes: Axes }) {
 
 export function newsText(item: Report['news'][number]): string {
   if (item.key.startsWith('dip_')) return diplomacyNewsText(item);
+  const provincial = provinceNewsText(item);
+  if (provincial !== null) return provincial;
   const loc = L();
   // The NDRC panel keeps its own news lines (src/i18n/en/economy.ts).
   const ndrc = loc.economy?.news[item.key];

@@ -1,6 +1,7 @@
 // Core game types. Everything in src/engine is pure: no DOM, no React, no globals.
 import type { DiplomacyState } from './diplomacy';
 import type { EconomyState } from './economy';
+import type { ProvincesState } from './provinces';
 
 /** National meters (0–100). If any reaches 0 the game ends. */
 export const METERS = ['mood', 'economy', 'military', 'international', 'power'] as const;
@@ -302,4 +303,6 @@ export interface GameState {
   diplomacy: DiplomacyState;
   /** The NDRC panel: growth target, stimulus, property, local debt and big projects (src/engine/economy.ts). */
   economy: EconomyState;
+  /** Provincial play: secretaries, local debt, flashpoints (engine/provinces.ts). */
+  provinces: ProvincesState;
 }

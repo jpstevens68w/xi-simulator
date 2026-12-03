@@ -2615,3 +2615,195 @@ button:disabled {
 .ndrc-groups .att {
   margin-top: 4px;
 }
+
+
+/* ------------------------------------------------------------ provinces */
+.china-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 6px 0 4px;
+  background: rgba(38, 86, 150, 0.07);
+  border-radius: 6px;
+}
+.china-map .prov {
+  stroke: rgba(42, 26, 20, 0.45);
+  stroke-width: 0.5;
+  stroke-linejoin: round;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.china-map .prov:hover,
+.china-map .prov:focus-visible {
+  opacity: 0.8;
+  outline: none;
+}
+.china-map .prov.sel {
+  stroke: var(--gold);
+  stroke-width: 2;
+  paint-order: stroke;
+}
+.land-other-cn {
+  fill: rgba(120, 100, 80, 0.25);
+  stroke: rgba(42, 26, 20, 0.3);
+  stroke-width: 0.4;
+}
+.prov-mark {
+  cursor: pointer;
+}
+.prov-mark circle {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 0.8;
+}
+.prov-mark.trouble circle {
+  fill: var(--gold);
+  stroke: var(--red-deep);
+}
+.prov-mark text {
+  font-family: var(--display);
+  font-size: 8px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--red-deep);
+}
+.prov-views {
+  grid-template-columns: repeat(4, 1fr);
+}
+.seg.two {
+  grid-template-columns: repeat(2, 1fr);
+}
+.prov-select select {
+  width: 100%;
+  margin: 6px 0;
+  padding: 4px;
+  font: inherit;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.prov-card {
+  border: 1px solid var(--gold-deep);
+  border-radius: 6px;
+  padding: 8px 10px;
+  background: var(--paper-2);
+}
+.prov-card header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.prov-card header strong {
+  font-family: var(--display);
+  font-size: 16px;
+  text-transform: uppercase;
+}
+.prov-card h5 {
+  margin: 8px 0 2px;
+  font-family: var(--display);
+  text-transform: uppercase;
+  font-size: 12px;
+  color: var(--red);
+}
+.prov-key {
+  margin-left: auto;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--red);
+  color: var(--gold);
+}
+.prov-boss {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.prov-boss .dot,
+.cadre-list .dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.prov-strongman {
+  color: #b8860b;
+  font-weight: 600;
+}
+.prov-truth {
+  margin: -2px 0 4px 100px !important;
+}
+.prov-issues,
+.cadre-list,
+.prov-showcases {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.prov-issue {
+  border-left: 3px solid var(--gold-deep);
+  padding: 2px 0 2px 8px;
+}
+.prov-issue p {
+  margin: 2px 0 4px !important;
+}
+.cadre-list {
+  max-height: 260px;
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+.cadre-list li {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+}
+.prov-orders,
+.prov-frontier {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 6px;
+  align-items: center;
+  margin-top: 4px;
+}
+.prov-posts {
+  display: flex;
+  height: 18px;
+  border-radius: 4px;
+  overflow: hidden;
+  font-size: 11px;
+  color: #fff;
+  margin: 4px 0;
+}
+.prov-posts span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 14px;
+}
+.prov-showcases li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+.prov-showcases li.on {
+  background: rgba(200, 40, 30, 0.12);
+}
+.dial-ends {
+  display: flex;
+  justify-content: space-between;
+}

@@ -11,6 +11,8 @@ import { leaseBlock, moveBlock, regionMove, russiaBlock, setRussia, setTone, sig
 import { LEASES, MOVES } from '../src/content/diplomacy';
 import { canTakeStraitAction, straitAction, takeStraitAction } from '../src/engine/taiwan';
 import { canLaunch, launchProject, setGrowthTarget, setProperty, setStimulus, trendGrowth } from '../src/engine/economy';
+import { appointSecretary, bossOf, canAppointSecretary, reserveCadres } from '../src/engine/provinces';
+import { PROVINCES, PROVINCE_DEFS } from '../src/content/provinces';
 
 export type Picker = (s: GameState, eventId: string) => string;
 export type Planner = (s: GameState) => Axes;
@@ -91,6 +93,12 @@ export const shrewdActor: Actor = (s0) => {
     if (target) s = purge(s, target);
   }
   if (s.succession.anxiety > 35 && canNameHeir(s)) s = nameHeir(s, 'chen_miner');
+  // In the provinces: unseat rival strongmen, then rotate loyalists into the key posts.
+  const loyal = reserveCadres(s).find((c) => c.bloc === 'xi');
+  const strongman = PROVINCES.find((p) => s.provinces.map[p].strongman && bossOf(s, p).bloc !== 'xi');
+  const key = PROVINCES.find((p) => PROVINCE_DEFS[p].key && bossOf(s, p).bloc !== 'xi');
+  const target = strongman ?? (s.capital > 40 ? key : undefined);
+  if (loyal && target && canAppointSecretary(s, target, loyal.id)) s = appointSecretary(s, target, loyal.id);
   return ndrcSteward(s);
 };
 

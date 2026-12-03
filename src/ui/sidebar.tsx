@@ -12,12 +12,14 @@ import { DossierPanel, InfoControl, SuccessionControl } from './statecraft';
 import { TaiwanUsPanel } from './taiwan';
 import { NdrcPanel } from './economy';
 import { econ } from '../engine/economy';
+import { ProvincesPanel, provincesAlert } from './provinces';
 
-export const SIDEBAR_TABS = ['networks', 'dossiers', 'security', 'foreign', 'strait', 'ndrc', 'line'] as const;
+export const SIDEBAR_TABS = ['networks', 'dossiers', 'security', 'provinces', 'foreign', 'strait', 'ndrc', 'line'] as const;
 export type SidebarTab = (typeof SIDEBAR_TABS)[number];
 
 const GLYPH: Record<SidebarTab, string> = {
   networks: '派',
+  provinces: '省',
   foreign: '外',
   strait: '台',
   security: '安',
@@ -28,6 +30,7 @@ const GLYPH: Record<SidebarTab, string> = {
 
 const LABEL: Record<SidebarTab, Parameters<typeof t>[0]> = {
   networks: 'tabNetworks',
+  provinces: 'tabProvinces',
   foreign: 'tabForeign',
   strait: 'tabStrait',
   security: 'tabSecurity',
@@ -52,6 +55,8 @@ export function tabAlert(state: GameState, tab: SidebarTab): 'warn' | 'ready' | 
       const e = econ(state);
       return e.localDebt >= 50 || e.leverage >= 80 || (e.youth >= 20 && !e.youthHidden) ? 'warn' : null;
     }
+    case 'provinces':
+      return provincesAlert(state);
     case 'dossiers':
       return BLOCS.some((b) => canPurge(state, b) && !strikeRisks(state, b).premature && !strikeRisks(state, b).tooSoon) ? 'ready' : null;
     default:
@@ -83,6 +88,7 @@ export function Sidebar({
   onForeign,
   onStrait,
   onNdrc,
+  onProvince,
 }: {
   state: GameState;
   onCall: (b: BlocKey, kind: 'deal' | 'warn') => void;
@@ -96,6 +102,7 @@ export function Sidebar({
   onForeign: (op: ForeignOp) => void;
   onStrait: (id: string) => void;
   onNdrc: (next: GameState, announce?: boolean) => void;
+  onProvince: (next: GameState, quiet?: boolean) => void;
 }) {
   const [tab, setTab] = useState<SidebarTab | null>(initialTab);
   const choose = (next: SidebarTab) => {
@@ -147,6 +154,7 @@ export function Sidebar({
               <InfoControl state={state} onChange={onCensorship} />
             </section>
           )}
+          {tab === 'provinces' && <ProvincesPanel state={state} onAct={(s) => onProvince(s)} onSet={(s) => onProvince(s, true)} />}
           {tab === 'dossiers' && <DossierPanel state={state} onFocus={onFocus} onStrike={onStrike} />}
           {tab === 'ndrc' && <NdrcPanel state={state} onUpdate={onNdrc} />}
           {tab === 'line' && <AxesPanel state={state} showWorld={false} />}
