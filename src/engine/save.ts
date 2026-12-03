@@ -1,5 +1,6 @@
 import type { GameState } from './types';
 import { statecraftDefaults } from './statecraft';
+import { newProvinces } from './provinces';
 
 // Save/load is pure apart from the storage passed in, so tests can use an in-memory store.
 export interface KeyValueStore {
@@ -21,7 +22,7 @@ export function deserialize(raw: string): GameState | null {
     const data = JSON.parse(raw);
     if (!data || data.version !== 2 || !data.meters || !Array.isArray(data.history)) return null;
     // Saves from before the v3 systems get their starting values.
-    return { ...statecraftDefaults(), ...data } as GameState;
+    return { ...statecraftDefaults(), provinces: newProvinces(), ...data } as GameState;
   } catch {
     return null;
   }

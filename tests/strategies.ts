@@ -6,6 +6,8 @@ import {
   newGame, phoneCall, purge, resolveVote, runPlan, forecast, coupRisk,
 } from '../src/engine/game';
 import { defaultContent } from '../src/engine/content';
+import { appointSecretary, bossOf, canAppointSecretary, reserveCadres } from '../src/engine/provinces';
+import { PROVINCES, PROVINCE_DEFS } from '../src/content/provinces';
 import { ORGANS } from '../src/engine/types';
 
 export type Picker = (s: GameState, eventId: string) => string;
@@ -87,6 +89,12 @@ export const shrewdActor: Actor = (s0) => {
     if (target) s = purge(s, target);
   }
   if (s.succession.anxiety > 35 && canNameHeir(s)) s = nameHeir(s, 'chen_miner');
+  // In the provinces: unseat rival strongmen, then rotate loyalists into the key posts.
+  const loyal = reserveCadres(s).find((c) => c.bloc === 'xi');
+  const strongman = PROVINCES.find((p) => s.provinces.map[p].strongman && bossOf(s, p).bloc !== 'xi');
+  const key = PROVINCES.find((p) => PROVINCE_DEFS[p].key && bossOf(s, p).bloc !== 'xi');
+  const target = strongman ?? (s.capital > 40 ? key : undefined);
+  if (loyal && target && canAppointSecretary(s, target, loyal.id)) s = appointSecretary(s, target, loyal.id);
   return s;
 };
 

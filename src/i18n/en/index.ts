@@ -5,6 +5,7 @@ import { events2 } from './events2';
 import { events3 } from './events3';
 import { heirs } from './heirs';
 import { dossiers } from './dossiers';
+import { cadreHeirs, provinces } from './provinces';
 
 export const en = {
   meta: { lang: 'en', name: 'English' },
@@ -96,6 +97,7 @@ export const en = {
     heirNote: 'An heir lowers coup risk but builds a following that drains your power ({cost} capital).',
     removeNote: 'Removing an heir restores your power but frightens everyone ({cost} capital).',
     dossiers: 'Dossiers',
+    tabProvinces: 'Provinces',
     dossierFocus: 'Focus the inspectors',
     dossierNone: 'No focus',
     dossierNote: 'With the discipline commission, inspectors build files on every rival bloc each quarter, and faster on the one you focus on. Strike on a thin file, or twice within a year, and the factions close ranks.',
@@ -339,8 +341,9 @@ export const en = {
     vote_2028: '2028: Taiwan votes again. Every result is a test of your line.',
     chips_2031: '2031: A new round of chip export controls lands. Factories in Taiwan sit in the middle.',
   },
-  heirs,
+  heirs: { ...heirs, ...cadreHeirs },
   dossiers,
+  provinces,
   postures: {
     patience: { name: 'Patience', desc: 'Keep channels open and let time work. Tension falls, but your threats lose weight.' },
     deterrence: { name: 'Deterrence', desc: 'Firm words, steady pressure. Tension holds, deterrence builds.' },

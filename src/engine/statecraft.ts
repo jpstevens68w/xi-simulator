@@ -7,6 +7,7 @@ import type { BlocKey, Chronicle, GameState, NewsItem, Posture } from './types';
 import { DOSSIER, FLASHPOINTS, INFO, STRAIT, SUCCESSION } from '../content/statecraft';
 import { availableHeirs, heirCandidate } from '../content/heirs';
 import type { HeirCandidate } from '../content/heirs';
+import { provincialHeirs } from './provinces';
 
 const clamp = (v: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, v));
 const round1 = (v: number) => Math.round(v * 10) / 10;
@@ -200,7 +201,8 @@ export function applyHeir(s: GameState, heir: string) {
 /** Candidates you can name now: in office at this date and not one you already removed. */
 export function heirChoices(state: GameState): HeirCandidate[] {
   const removed = state.succession.removedIds ?? [];
-  return availableHeirs(state.turn).filter((c) => !removed.includes(c.id));
+  const provincial = provincialHeirs(state).map((c) => heirCandidate(c.id)!).filter(Boolean);
+  return [...availableHeirs(state.turn), ...provincial].filter((c) => !removed.includes(c.id));
 }
 
 export function canNameHeir(state: GameState, id?: string): boolean {

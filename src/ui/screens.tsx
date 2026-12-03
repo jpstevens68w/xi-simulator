@@ -12,6 +12,7 @@ import { speechForPlan } from '../content/speeches';
 import { DossierPanel, InfoControl, SpeechPicker, StraitControl, SuccessionControl } from './statecraft';
 import { L, dateLabel, t } from '../i18n';
 import { AxesPanel, AxisRow, DoctrineTag, MeterChart, SayingBlock } from './components';
+import { ProvincesPanel } from './provinces';
 import { ComicPanel } from './Comic';
 
 type Loc = ReturnType<typeof L>;
@@ -120,6 +121,7 @@ export function PlanScreen({
   onStrike,
   onNameHeir,
   onRemoveHeir,
+  onProvince,
 }: {
   state: GameState;
   onExecute: (axes: Axes, options: PlanOptions) => void;
@@ -127,6 +129,7 @@ export function PlanScreen({
   onStrike: (b: BlocKey) => void;
   onNameHeir: (id: string) => void;
   onRemoveHeir: () => void;
+  onProvince: (next: GameState, quiet?: boolean) => void;
 }) {
   const plan = defaultContent.plans[state.planIndex];
   const text = L().plans[plan.id as keyof Loc['plans']];
@@ -159,6 +162,7 @@ export function PlanScreen({
         <SuccessionControl state={state} onName={onNameHeir} onRemove={onRemoveHeir} />
       </section>
       <DossierPanel state={state} onFocus={onFocus} onStrike={onStrike} />
+      <ProvincesPanel state={state} onAct={(s) => onProvince(s)} onSet={(s) => onProvince(s, true)} />
     </section>
   );
 }

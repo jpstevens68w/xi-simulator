@@ -21,6 +21,7 @@ import { REGION_LABELS, WORLD_PATHS, WORLD_VIEWBOX } from '../content/worldmap';
 import { L, dateLabel, eventText, fmt, t } from '../i18n';
 import { Portrait } from './Portrait';
 import { doctrineOf } from './doctrine';
+import { provinceNewsText } from './provinces';
 export { doctrineOf };
 
 type Loc = ReturnType<typeof L>;
@@ -658,6 +659,8 @@ export function DoctrineTag({ axes }: { axes: Axes }) {
 // ------------------------------------------------------------------ news and communiqués
 
 export function newsText(item: Report['news'][number]): string {
+  const provincial = provinceNewsText(item);
+  if (provincial !== null) return provincial;
   const loc = L();
   const news = loc.news as Record<string, string>;
   switch (item.kind) {

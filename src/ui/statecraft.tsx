@@ -16,7 +16,7 @@ import { BLOC_COLOR, blocName } from './components';
 
 const r = Math.round;
 
-function Bar({ value, tone, label }: { value: number; tone: string; label: string }) {
+export function Bar({ value, tone, label }: { value: number; tone: string; label: string }) {
   return (
     <div className="sc-bar" role="meter" aria-label={label} aria-valuenow={r(value)} aria-valuemin={0} aria-valuemax={100}>
       <div style={{ width: `${Math.max(2, value)}%`, background: tone }} />

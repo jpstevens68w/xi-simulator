@@ -1,4 +1,5 @@
 // Core game types. Everything in src/engine is pure: no DOM, no React, no globals.
+import type { ProvincesState } from './provinces';
 
 /** National meters (0–100). If any reaches 0 the game ends. */
 export const METERS = ['mood', 'economy', 'military', 'international', 'power'] as const;
@@ -272,4 +273,6 @@ export interface GameState {
   /** Speech occasions already delivered: occasion id to formulation id. */
   speeches: Record<string, string>;
   chronicle: Chronicle;
+  /** Provincial play: secretaries, local debt, flashpoints (engine/provinces.ts). */
+  provinces: ProvincesState;
 }

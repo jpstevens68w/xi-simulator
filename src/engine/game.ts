@@ -8,6 +8,7 @@ import type {
 import {
   applyHeir, dossierQuarter, infoQuarter, statecraftDefaults, straitQuarter, strikeRisks, successionCoupTerm, successionQuarter,
 } from './statecraft';
+import { newProvinces, provincesCoupTerm, provincesQuarter } from './provinces';
 import { DOSSIER, INFO } from '../content/statecraft';
 import { formulation, speechForPlan } from '../content/speeches';
 import type { ContentPack } from './content';
@@ -71,7 +72,8 @@ export function coupRisk(state: GameState): number {
     state.backlash * COUP.backlash -
     organsControlled(state) * COUP.perOrgan -
     (state.meters.power - 50) * COUP.power +
-    successionCoupTerm(state);
+    successionCoupTerm(state) +
+    provincesCoupTerm(state);
   return Math.round(clamp(risk));
 }
 
@@ -193,6 +195,7 @@ export function newGame(seedInput: string | number = Date.now(), content: Conten
     purgeCount: 0,
     ending: null,
     ...statecraftDefaults(),
+    provinces: newProvinces(),
   };
   return dealHand(base, content);
 }
@@ -513,6 +516,7 @@ function simulateQuarter(s: GameState, rng: Rng, content: ContentPack): NewsItem
   const heir = successionQuarter(s);
   if (heir) news.push(heir);
   news.push(...straitQuarter(s, rng));
+  news.push(...provincesQuarter(s, rng));
   const burst = infoQuarter(s, moodBefore, rng);
   if (burst) news.push(burst);
   return news;
