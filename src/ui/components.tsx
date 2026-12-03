@@ -21,6 +21,7 @@ import { REGION_LABELS, WORLD_PATHS, WORLD_VIEWBOX } from '../content/worldmap';
 import { L, dateLabel, eventText, fmt, t } from '../i18n';
 import { Portrait } from './Portrait';
 import { doctrineOf } from './doctrine';
+import { diplomacyNewsText } from './diplomacy';
 export { doctrineOf };
 
 type Loc = ReturnType<typeof L>;
@@ -563,11 +564,11 @@ export function WorldRegions({ state }: { state: GameState }) {
         {t('regionsTitle')} <span lang="zh">天下</span>
       </h4>
       <p className="small muted">{t('mapNote')}</p>
-      <svg className="world-map" viewBox={WORLD_VIEWBOX} role="img" aria-label={REGIONS.map((g) => `${L().regions[g]} ${state.regions[g]}`).join(', ')}>
+      <svg className="world-map" viewBox={WORLD_VIEWBOX} role="img" aria-label={REGIONS.map((g) => `${L().regions[g]} ${Math.round(state.regions[g])}`).join(', ')}>
         <path d={WORLD_PATHS.other} className="land-other" />
         {REGIONS.map((g) => (
           <path key={g} d={WORLD_PATHS[g]} fill={standingColor(state.regions[g])} className="land-region">
-            <title>{`${L().regions[g]}: ${state.regions[g]}`}</title>
+            <title>{`${L().regions[g]}: ${Math.round(state.regions[g])}`}</title>
           </path>
         ))}
         <path d={WORLD_PATHS.china} className="land-china" />
@@ -575,7 +576,7 @@ export function WorldRegions({ state }: { state: GameState }) {
         {REGIONS.map((g) => (
           <g key={g} className="map-badge" transform={`translate(${REGION_LABELS[g][0]} ${REGION_LABELS[g][1]})`} aria-hidden>
             <circle r={7.5} />
-            <text dy={2.6}>{state.regions[g]}</text>
+            <text dy={2.6}>{Math.round(state.regions[g])}</text>
           </g>
         ))}
       </svg>
@@ -588,7 +589,7 @@ export function WorldRegions({ state }: { state: GameState }) {
         {REGIONS.map((g) => (
           <li key={g}>
             <i style={{ background: standingColor(state.regions[g]) }} aria-hidden />
-            {L().regions[g]} <strong>{state.regions[g]}</strong>
+            {L().regions[g]} <strong>{Math.round(state.regions[g])}</strong>
           </li>
         ))}
       </ul>
@@ -658,6 +659,7 @@ export function DoctrineTag({ axes }: { axes: Axes }) {
 // ------------------------------------------------------------------ news and communiqués
 
 export function newsText(item: Report['news'][number]): string {
+  if (item.key.startsWith('dip_')) return diplomacyNewsText(item);
   const loc = L();
   const news = loc.news as Record<string, string>;
   switch (item.kind) {

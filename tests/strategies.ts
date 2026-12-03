@@ -6,7 +6,9 @@ import {
   newGame, phoneCall, purge, resolveVote, runPlan, forecast, coupRisk,
 } from '../src/engine/game';
 import { defaultContent } from '../src/engine/content';
-import { ORGANS } from '../src/engine/types';
+import { ORGANS, REGIONS } from '../src/engine/types';
+import { leaseBlock, moveBlock, regionMove, russiaBlock, setRussia, setTone, signLease, takeMove } from '../src/engine/diplomacy';
+import { LEASES, MOVES } from '../src/content/diplomacy';
 
 export type Picker = (s: GameState, eventId: string) => string;
 export type Planner = (s: GameState) => Axes;
@@ -123,3 +125,29 @@ export function play(seed: number | string, pick: Picker, plan: Planner = keepAx
   }
   return s;
 }
+
+/** Works the Foreign Affairs panel every quarter: a soft tone, aid to the weakest region, the UN and cheap oil. */
+export const diplomatActor: Actor = (s0) => {
+  let s = shrewdActor(s0);
+  s = setTone(s, 0);
+  const weakest = [...REGIONS].sort((a, b) => s.regions[a] - s.regions[b])[0];
+  s = regionMove(s, s.meters.economy > 45 ? 'loan' : 'aid', weakest);
+  // Spends capital on diplomacy only with some to spare for the factions.
+  const spare = (id: string) => !moveBlock(s, id) && s.capital - (-(MOVES.find((m) => m.id === id)?.outcome.capital ?? 0)) >= 25;
+  for (const id of ['sco', 'brics', 'mediate', 'gdi', 'climate', 'peacekeepers', 'who_fund', 'agency_head']) if (spare(id)) { s = takeMove(s, id); }
+  for (const id of ['discount_oil', 'iran_oil', 'dprk_lifeline']) if (!moveBlock(s, id)) { s = takeMove(s, id); break; }
+  return s;
+};
+
+/** Wolf warrior: "no limits" with Moscow, arms sales, ports everywhere and vetoes. */
+export const wolfActor: Actor = (s0) => {
+  let s = shrewdActor(s0);
+  s = setTone(s, 100);
+  if (!russiaBlock(s, 'nolimits')) s = setRussia(s, 'nolimits');
+  const lease = Object.keys(LEASES).find((id) => !leaseBlock(s, id));
+  if (lease) s = signLease(s, lease);
+  else s = regionMove(s, 'arms', 'africa');
+  for (const id of ['veto', 'hrc_letter']) if (!moveBlock(s, id)) { s = takeMove(s, id); break; }
+  for (const id of ['dual_use', 'joint_patrol', 'discount_oil']) if (!moveBlock(s, id)) { s = takeMove(s, id); break; }
+  return s;
+};

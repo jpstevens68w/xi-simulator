@@ -5,6 +5,7 @@ import { events2 } from './events2';
 import { events3 } from './events3';
 import { heirs } from './heirs';
 import { dossiers } from './dossiers';
+import { diplomacy } from './diplomacy';
 
 export const en = {
   meta: { lang: 'en', name: 'English' },
@@ -414,6 +415,7 @@ export const en = {
     rejuvenated: { name: 'Rejuvenated', desc: 'Earn the Great Rejuvenation ending.' },
   },
   events: { ...events, ...events2, ...events3 },
+  diplomacy,
 };
 
 export type Locale = typeof en;
