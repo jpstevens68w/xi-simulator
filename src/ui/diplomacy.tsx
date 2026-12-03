@@ -314,8 +314,8 @@ function PartnerRow({ state, p }: { state: GameState; p: PartnerKey }) {
   );
 }
 
-/** The whole Foreign Affairs panel. `extra` (the Taiwan block, until it moves) renders last. */
-export function ForeignPanel({ state, onAct, extra }: { state: GameState; onAct: (op: ForeignOp) => void; extra?: ReactNode }) {
+/** The whole Foreign Affairs panel. */
+export function ForeignPanel({ state, onAct }: { state: GameState; onAct: (op: ForeignOp) => void }) {
   return (
     <section className="panel statecraft foreign">
       <h3>
@@ -351,7 +351,6 @@ export function ForeignPanel({ state, onAct, extra }: { state: GameState; onAct:
           </div>
         ))}
       </Section>
-      {extra}
     </section>
   );
 }

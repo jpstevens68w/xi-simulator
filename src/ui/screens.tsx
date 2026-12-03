@@ -12,7 +12,8 @@ import { planAxisRange, planCensorshipRange } from '../engine/game';
 import type { PlanOptions } from '../engine/game';
 import { verdict } from '../engine/verdict';
 import { speechForPlan } from '../content/speeches';
-import { DossierPanel, InfoControl, SpeechPicker, StraitControl, SuccessionControl } from './statecraft';
+import { DossierPanel, InfoControl, SpeechPicker, SuccessionControl } from './statecraft';
+import { TaiwanUsPanel } from './taiwan';
 import { L, dateLabel, t } from '../i18n';
 import { AxesPanel, AxisRow, DoctrineTag, MeterChart, SayingBlock } from './components';
 import { ComicPanel } from './Comic';
@@ -123,6 +124,7 @@ export function PlanScreen({
   onStrike,
   onNameHeir,
   onRemoveHeir,
+  onStrait,
 }: {
   state: GameState;
   onExecute: (axes: Axes, options: PlanOptions) => void;
@@ -130,6 +132,7 @@ export function PlanScreen({
   onStrike: (b: BlocKey) => void;
   onNameHeir: (id: string) => void;
   onRemoveHeir: () => void;
+  onStrait: (id: string) => void;
 }) {
   const plan = defaultContent.plans[state.planIndex];
   const text = L().plans[plan.id as keyof Loc['plans']];
@@ -161,10 +164,10 @@ export function PlanScreen({
       <AxesPanel state={state} axes={axes} ranges={ranges} onChange={(a, v) => setAxes((x) => ({ ...x, [a]: v }))} />
       <section className="panel statecraft">
         <InfoControl state={state} value={censorship} range={planCensorshipRange(state)} step={40} onChange={setCensorship} />
-        <StraitControl state={state} posture={posture} onPosture={setPosture} />
         <ForeignLine state={state} tone={tone} russia={russia} focus={focus} onTone={setTone} onRussia={setRussia} onFocus={setFocus} />
         <SuccessionControl state={state} onName={onNameHeir} onRemove={onRemoveHeir} />
       </section>
+      <TaiwanUsPanel state={state} posture={posture} onPosture={setPosture} onAct={onStrait} />
       <DossierPanel state={state} onFocus={onFocus} onStrike={onStrike} />
     </section>
   );

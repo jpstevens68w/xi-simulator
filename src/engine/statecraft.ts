@@ -7,6 +7,7 @@ import type { BlocKey, Chronicle, GameState, NewsItem, Posture } from './types';
 import { DOSSIER, FLASHPOINTS, INFO, NOTES, STRAIT, SUCCESSION } from '../content/statecraft';
 import { availableHeirs, heirCandidate } from '../content/heirs';
 import type { HeirCandidate } from '../content/heirs';
+import { crisisDamping, flashSuppressed, lossCushion, taiwanDefaults } from './taiwan';
 
 const clamp = (v: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, v));
 const round1 = (v: number) => Math.round(v * 10) / 10;
@@ -24,13 +25,14 @@ export const START_CHRONICLE: Chronicle = {
 /** Fields added in v3, for new games and for older saves. */
 export function statecraftDefaults(): Pick<
   GameState,
-  'censorship' | 'hidden' | 'censorshipSet' | 'strait' | 'succession' | 'dossierFocus' | 'strikeTurns' | 'investigations' | 'fileDepth' | 'speeches' | 'chronicle'
+  'censorship' | 'hidden' | 'censorshipSet' | 'strait' | 'taiwan' | 'succession' | 'dossierFocus' | 'strikeTurns' | 'investigations' | 'fileDepth' | 'speeches' | 'chronicle'
 > {
   return {
     censorship: INFO.start,
     hidden: 0,
     censorshipSet: false,
     strait: { ...STRAIT.start, posture: 'deterrence' },
+    taiwan: taiwanDefaults(),
     succession: { status: 'open', heirBloc: null, heirId: null, heirPower: 0, anxiety: 0, removedIds: [] },
     dossierFocus: null,
     strikeTurns: [],
@@ -106,11 +108,13 @@ function standoff(s: GameState, rng: Rng, key: string): NewsItem {
     s.strait.tension = clamp(s.strait.tension - 12);
     s.chronicle.standoffsWon += 1;
   } else {
-    bump(s, 'international', -5);
-    bump(s, 'economy', -5);
-    bump(s, 'power', -4);
+    // A back channel and stockpiles absorb part of the damage.
+    const k = 1 - lossCushion(s);
+    bump(s, 'international', -5 * k);
+    bump(s, 'economy', -5 * k);
+    bump(s, 'power', -4 * k);
     s.strait.tension = clamp(s.strait.tension - 5);
-    s.strait.deterrence = clamp(s.strait.deterrence - 8);
+    s.strait.deterrence = clamp(s.strait.deterrence - 8 * k);
     s.chronicle.standoffsLost += 1;
   }
   return { kind: 'shock', key: `${key}_${won ? 'won' : 'lost'}`, turn: s.turn };
@@ -125,7 +129,7 @@ export function straitQuarter(s: GameState, rng: Rng): NewsItem[] {
   if (st.tension > STRAIT.painFloor) {
     const over = st.tension - STRAIT.painFloor;
     bump(s, 'international', -over * 0.025);
-    bump(s, 'economy', -over * 0.02);
+    bump(s, 'economy', -over * 0.02 * (1 - lossCushion(s, true)));
     bump(s, 'mood', over * 0.01);
   }
   if (st.posture === 'escalation') {
@@ -134,11 +138,11 @@ export function straitQuarter(s: GameState, rng: Rng): NewsItem[] {
     s.blocs.pla.attitude = Math.round(clamp(s.blocs.pla.attitude - 1, -100, 100));
   }
   const flash = FLASHPOINTS.find((f) => f.turn === s.turn);
-  if (flash) {
+  if (flash && !flashSuppressed(s, flash.id)) {
     st.tension = round1(clamp(st.tension + flash.tension));
     news.push({ kind: 'shock', key: flash.id, turn: s.turn });
   }
-  const chance = Math.max(0, st.tension - STRAIT.crisisFloor) / STRAIT.crisisSpread;
+  const chance = (Math.max(0, st.tension - STRAIT.crisisFloor) / STRAIT.crisisSpread) * crisisDamping(s);
   if (s.phase !== 'prologue' && rng.chance(chance)) news.push(standoff(s, rng, 'strait_crisis'));
   return news;
 }

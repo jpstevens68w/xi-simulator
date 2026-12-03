@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import { coupRisk } from '../src/engine/game';
-import { alwaysForce, ambitiousPicker, recklessActor, axisPicker, balancedPlanner, carefulPicker, keepAxes, play, pushPlanner, randomPicker, shrewdActor, diplomatActor, wolfActor } from './strategies';
+import { alwaysForce, ambitiousPicker, recklessActor, axisPicker, hawkActor, doveActor, smartStraitActor, balancedPlanner, carefulPicker, keepAxes, play, pushPlanner, randomPicker, shrewdActor, diplomatActor, wolfActor } from './strategies';
 
 test('balance report', { timeout: 300000 }, () => {
   const rows: Record<string, Record<string, number>> = {};
@@ -24,6 +24,9 @@ test('balance report', { timeout: 300000 }, () => {
     add('random/force', play(i, randomPicker(i), keepAxes, alwaysForce));
     add('leninist/force', play(i, axisPicker('politics'), pushPlanner({ politics: 30 }), alwaysForce));
     add('nationalist', play(i, axisPicker('foreign'), pushPlanner({ foreign: 30 })));
+    add('careful/hawk', play(i, carefulPicker, balancedPlanner, undefined, hawkActor, hawkActor));
+    add('careful/dove', play(i, carefulPicker, balancedPlanner, undefined, doveActor, doveActor));
+    add('careful/smart-strait', play(i, carefulPicker, balancedPlanner, undefined, smartStraitActor, smartStraitActor));
     add('reformer', play(i, axisPicker('politics', -1), pushPlanner({ politics: -30 })));
   }
   for (const k of Object.keys(rows)) {

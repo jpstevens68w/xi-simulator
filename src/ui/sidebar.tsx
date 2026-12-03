@@ -8,14 +8,16 @@ import { t } from '../i18n';
 import { AxesPanel, OrgansPanel, PowerPanel } from './components';
 import { ForeignPanel } from './diplomacy';
 import type { ForeignOp } from '../engine/diplomacy';
-import { DossierPanel, InfoControl, StraitControl, SuccessionControl } from './statecraft';
+import { DossierPanel, InfoControl, SuccessionControl } from './statecraft';
+import { TaiwanUsPanel } from './taiwan';
 
-export const SIDEBAR_TABS = ['networks', 'dossiers', 'security', 'foreign', 'line'] as const;
+export const SIDEBAR_TABS = ['networks', 'dossiers', 'security', 'foreign', 'strait', 'line'] as const;
 export type SidebarTab = (typeof SIDEBAR_TABS)[number];
 
 const GLYPH: Record<SidebarTab, string> = {
   networks: '派',
   foreign: '外',
+  strait: '台',
   security: '安',
   dossiers: '档',
   line: '路',
@@ -24,6 +26,7 @@ const GLYPH: Record<SidebarTab, string> = {
 const LABEL: Record<SidebarTab, Parameters<typeof t>[0]> = {
   networks: 'tabNetworks',
   foreign: 'tabForeign',
+  strait: 'tabStrait',
   security: 'tabSecurity',
   dossiers: 'dossiers',
   line: 'tabLine',
@@ -34,8 +37,8 @@ export function tabAlert(state: GameState, tab: SidebarTab): 'warn' | 'ready' | 
   switch (tab) {
     case 'networks':
       return BLOCS.some((b) => b !== 'xi' && state.blocs[b].attitude <= -30) ? 'warn' : null;
-    case 'foreign':
-      return state.strait.tension >= 60 ? 'warn' : null;
+    case 'strait':
+      return state.strait.tension >= 60 || state.taiwan.exposure >= 35 ? 'warn' : null;
     case 'security': {
       const heirTrouble = state.succession.status === 'named' ? state.succession.heirPower >= 50 : state.succession.anxiety >= 40;
       if (state.hidden >= 35 || heirTrouble) return 'warn';
@@ -70,6 +73,7 @@ export function Sidebar({
   onStrike,
   onAppoint,
   onForeign,
+  onStrait,
 }: {
   state: GameState;
   onCall: (b: BlocKey, kind: 'deal' | 'warn') => void;
@@ -81,6 +85,7 @@ export function Sidebar({
   onStrike: (b: BlocKey) => void;
   onAppoint: (o: OrganKey) => void;
   onForeign: (op: ForeignOp) => void;
+  onStrait: (id: string) => void;
 }) {
   const [tab, setTab] = useState<SidebarTab | null>(initialTab);
   const choose = (next: SidebarTab) => {
@@ -120,7 +125,8 @@ export function Sidebar({
       {tab && (
         <div className="tab-panel" role="tabpanel" id={`tabpanel-${tab}`} aria-labelledby={`tab-${tab}`}>
           {tab === 'networks' && <PowerPanel state={state} onCall={onCall} />}
-          {tab === 'foreign' && <ForeignPanel state={state} onAct={onForeign} extra={<StraitControl state={state} onPosture={onPosture} />} />}
+          {tab === 'foreign' && <ForeignPanel state={state} onAct={onForeign} />}
+          {tab === 'strait' && <TaiwanUsPanel state={state} onPosture={onPosture} onAct={onStrait} />}
           {tab === 'security' && (
             <section className="panel statecraft">
               <h3>

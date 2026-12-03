@@ -9,6 +9,7 @@ import { defaultContent } from '../src/engine/content';
 import { ORGANS, REGIONS } from '../src/engine/types';
 import { leaseBlock, moveBlock, regionMove, russiaBlock, setRussia, setTone, signLease, takeMove } from '../src/engine/diplomacy';
 import { LEASES, MOVES } from '../src/content/diplomacy';
+import { canTakeStraitAction, straitAction, takeStraitAction } from '../src/engine/taiwan';
 
 export type Picker = (s: GameState, eventId: string) => string;
 export type Planner = (s: GameState) => Axes;
@@ -103,7 +104,16 @@ export const recklessActor: Actor = (s0) => {
 };
 export const passiveActor: Actor = (s) => s;
 
-export function play(seed: number | string, pick: Picker, plan: Planner = keepAxes, vote: VotePolicy = preferConsensus, act: Actor = passiveActor): GameState {
+/** Takes Taiwan and US panel actions in order of preference, as many as it may. */
+export const straitActor = (ids: string[], keep = 10): Actor => (s0) => {
+  let s = s0;
+  for (const id of ids) if (s.capital - (straitAction(id)?.cost ?? 0) >= keep && canTakeStraitAction(s, id)) s = takeStraitAction(s, id);
+  return s;
+};
+export const hawkActor = straitActor(['joint_sword', 'air_incursions', 'rare_earths', 'amphibious', 'cut_cables', 'tariffs', 'kinmen_patrols']);
+export const doveActor = straitActor(['summit', 'kmt_forum', 'trade_perks', 'hotline', 'influence_ops', 'cips', 'stockpile_oil', 'soybeans']);
+
+export function play(seed: number | string, pick: Picker, plan: Planner = keepAxes, vote: VotePolicy = preferConsensus, act: Actor = passiveActor, planAct: Actor = passiveActor): GameState {
   let s = newGame(seed);
   for (const id of s.hand) s = chooseOption(s, id, pick(s, id));
   s = finishPrologue(s);
@@ -120,6 +130,7 @@ export function play(seed: number | string, pick: Picker, plan: Planner = keepAx
       }
       if (s.phase === 'turn') s = endTurn(s);
     } else if (s.phase === 'plan') {
+      s = planAct(s);
       s = runPlan(s, plan(s));
     }
   }
@@ -150,4 +161,16 @@ export const wolfActor: Actor = (s0) => {
   for (const id of ['veto', 'hrc_letter']) if (!moveBlock(s, id)) { s = takeMove(s, id); break; }
   for (const id of ['dual_use', 'joint_patrol', 'discount_oil']) if (!moveBlock(s, id)) { s = takeMove(s, id); break; }
   return s;
+};
+
+/** Uses the panel when the situation calls for it, and keeps capital for votes. */
+export const smartStraitActor: Actor = (s0) => {
+  let s = s0;
+  const want: string[] = [];
+  if (s.strait.tension > 50) want.push('hotline', 'summit');
+  if (s.strait.deterrence < 45) want.push('air_incursions', 'tariffs');
+  if (s.taiwan.resilience < 20 && s.meters.economy > 55) want.push('stockpile_oil');
+  if (s.taiwan.exposure < 10) want.push('influence_ops');
+  want.push('kmt_forum', 'cips');
+  return straitActor(want, 25)(s);
 };

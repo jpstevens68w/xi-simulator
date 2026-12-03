@@ -20,6 +20,7 @@ import { nameHeir, removeHeir, setCensorship, setDossierFocus, setPosture } from
 import { Sidebar } from './ui/sidebar';
 import { foreignAction } from './engine/diplomacy';
 import type { ForeignOp } from './engine/diplomacy';
+import { takeStraitAction } from './engine/taiwan';
 import { turnToDate, FINAL_TURN, START_YEAR } from './engine/calendar';
 import { earnedAchievements } from './engine/achievements';
 import { AUTOSAVE_KEY, SAVE_KEY, clearSave, loadAchievements, loadGame, saveGame, storeAchievements } from './engine/save';
@@ -190,6 +191,7 @@ export default function App() {
     if (op.kind === 'tone') setGame(next);
     else act(next);
   };
+  const straitAct = (id: string) => game && act(takeStraitAction(game, id));
 
   const nextCard = () => {
     if (!current) return;
@@ -343,6 +345,7 @@ export default function App() {
           onStrike={investigate}
           onNameHeir={appointHeir}
           onRemoveHeir={dropHeir}
+          onStrait={straitAct}
         />
       ) : (
         <main className={`board ${prologue ? 'prologue' : ''}`}>
@@ -397,6 +400,7 @@ export default function App() {
                 onStrike={investigate}
                 onAppoint={install}
                 onForeign={foreign}
+                onStrait={straitAct}
               />
             </aside>
           )}
