@@ -2094,3 +2094,79 @@ button:disabled {
 .sc-block.organs ul {
   margin: 0;
 }
+
+/* ------------------------------------------------------------ world map */
+.world-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 4px 0;
+  background: rgba(38, 86, 150, 0.07);
+  border-radius: 6px;
+}
+.world-map path {
+  stroke: rgba(42, 26, 20, 0.35);
+  stroke-width: 0.25;
+  stroke-linejoin: round;
+}
+.land-other {
+  fill: rgba(120, 100, 80, 0.1);
+  stroke: rgba(42, 26, 20, 0.15) !important;
+}
+.land-china {
+  fill: var(--red);
+  stroke: var(--gold) !important;
+  stroke-width: 0.5 !important;
+}
+.land-taiwan {
+  fill: rgba(120, 100, 80, 0.35);
+  stroke: var(--gold) !important;
+  stroke-width: 0.5 !important;
+}
+.map-badge circle {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 0.6;
+}
+.map-badge text {
+  font-family: var(--display);
+  font-size: 7.5px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--ink);
+}
+.map-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+.map-legend i {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+}
+.map-key {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 10px;
+  font-size: 12px;
+}
+.map-key li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.map-key li strong {
+  margin-left: auto;
+}
+.map-key i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid rgba(42, 26, 20, 0.3);
+}

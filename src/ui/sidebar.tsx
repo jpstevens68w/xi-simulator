@@ -8,7 +8,7 @@ import { t } from '../i18n';
 import { AxesPanel, OrgansPanel, PowerPanel, WorldRegions } from './components';
 import { DossierPanel, InfoControl, StraitControl, SuccessionControl } from './statecraft';
 
-export const SIDEBAR_TABS = ['networks', 'foreign', 'security', 'dossiers', 'line'] as const;
+export const SIDEBAR_TABS = ['networks', 'security', 'foreign', 'dossiers', 'line'] as const;
 export type SidebarTab = (typeof SIDEBAR_TABS)[number];
 
 const GLYPH: Record<SidebarTab, string> = {

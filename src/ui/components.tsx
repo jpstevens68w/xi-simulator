@@ -17,6 +17,7 @@ import { CHARACTERS } from '../content/characters';
 import { BLOC_DEFS, CAPITAL, RUDD_MARKER } from '../content/politics';
 import { SAYINGS } from '../content/sayings';
 import { formulation } from '../content/speeches';
+import { REGION_LABELS, WORLD_PATHS, WORLD_VIEWBOX } from '../content/worldmap';
 import { L, dateLabel, eventText, fmt, t } from '../i18n';
 import { Portrait } from './Portrait';
 import { doctrineOf } from './doctrine';
@@ -536,21 +537,58 @@ export function AxisRow({
   );
 }
 
-/** China's standing in five regions. Their average feeds the World meter. */
+/** Diverging scale for regional standing: brick (hostile) through cream (neutral) to blue (friendly). */
+const STANDING_STOPS: [number, number[]][] = [
+  [0, [150, 52, 28]],
+  [35, [222, 150, 104]],
+  [50, [240, 228, 200]],
+  [65, [140, 180, 224]],
+  [100, [30, 74, 140]],
+];
+export function standingColor(v: number): string {
+  const x = Math.max(0, Math.min(100, v));
+  let i = 0;
+  while (i < STANDING_STOPS.length - 2 && x > STANDING_STOPS[i + 1][0]) i++;
+  const [a, ca] = STANDING_STOPS[i];
+  const [b, cb] = STANDING_STOPS[i + 1];
+  const k = (x - a) / (b - a);
+  return `rgb(${ca.map((c, j) => Math.round(c + (cb[j] - c) * k)).join(',')})`;
+}
+
+/** China's standing in five regions, on a world map. Their average feeds the World meter. */
 export function WorldRegions({ state }: { state: GameState }) {
   return (
     <div className="sc-block world">
       <h4>
         {t('regionsTitle')} <span lang="zh">天下</span>
       </h4>
-      <ul className="regions">
+      <p className="small muted">{t('mapNote')}</p>
+      <svg className="world-map" viewBox={WORLD_VIEWBOX} role="img" aria-label={REGIONS.map((g) => `${L().regions[g]} ${state.regions[g]}`).join(', ')}>
+        <path d={WORLD_PATHS.other} className="land-other" />
+        {REGIONS.map((g) => (
+          <path key={g} d={WORLD_PATHS[g]} fill={standingColor(state.regions[g])} className="land-region">
+            <title>{`${L().regions[g]}: ${state.regions[g]}`}</title>
+          </path>
+        ))}
+        <path d={WORLD_PATHS.china} className="land-china" />
+        <path d={WORLD_PATHS.taiwan} className="land-taiwan" />
+        {REGIONS.map((g) => (
+          <g key={g} className="map-badge" transform={`translate(${REGION_LABELS[g][0]} ${REGION_LABELS[g][1]})`} aria-hidden>
+            <circle r={7.5} />
+            <text dy={2.6}>{state.regions[g]}</text>
+          </g>
+        ))}
+      </svg>
+      <div className="map-legend" aria-hidden>
+        <span>{t('mapHostile')}</span>
+        <i style={{ background: `linear-gradient(90deg, ${standingColor(0)}, ${standingColor(50)}, ${standingColor(100)})` }} />
+        <span>{t('mapFriendly')}</span>
+      </div>
+      <ul className="map-key">
         {REGIONS.map((g) => (
           <li key={g}>
-            <span>{L().regions[g]}</span>
-            <div className="meter-track">
-              <div className="meter-fill" style={{ width: `${state.regions[g]}%`, background: METER_COLOR.international }} />
-            </div>
-            <span className="small">{state.regions[g]}</span>
+            <i style={{ background: standingColor(state.regions[g]) }} aria-hidden />
+            {L().regions[g]} <strong>{state.regions[g]}</strong>
           </li>
         ))}
       </ul>
