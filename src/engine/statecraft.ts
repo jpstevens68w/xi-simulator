@@ -4,7 +4,7 @@ import type { Rng } from './rng';
 import { BLOCS } from './types';
 import { turnToDate } from './calendar';
 import type { BlocKey, Chronicle, GameState, NewsItem, Posture } from './types';
-import { DOSSIER, FLASHPOINTS, INFO, STRAIT, SUCCESSION } from '../content/statecraft';
+import { DOSSIER, FLASHPOINTS, INFO, NOTES, STRAIT, SUCCESSION } from '../content/statecraft';
 import { availableHeirs, heirCandidate } from '../content/heirs';
 import type { HeirCandidate } from '../content/heirs';
 
@@ -24,7 +24,7 @@ export const START_CHRONICLE: Chronicle = {
 /** Fields added in v3, for new games and for older saves. */
 export function statecraftDefaults(): Pick<
   GameState,
-  'censorship' | 'hidden' | 'censorshipSet' | 'strait' | 'succession' | 'dossierFocus' | 'strikeTurns' | 'investigations' | 'speeches' | 'chronicle'
+  'censorship' | 'hidden' | 'censorshipSet' | 'strait' | 'succession' | 'dossierFocus' | 'strikeTurns' | 'investigations' | 'fileDepth' | 'speeches' | 'chronicle'
 > {
   return {
     censorship: INFO.start,
@@ -35,6 +35,7 @@ export function statecraftDefaults(): Pick<
     dossierFocus: null,
     strikeTurns: [],
     investigations: {},
+    fileDepth: {},
     speeches: {},
     chronicle: { ...START_CHRONICLE },
   };
@@ -256,13 +257,40 @@ export function removeHeir(state: GameState): GameState {
 
 // ------------------------------------------------------------------ dossiers
 
-export function dossierQuarter(s: GameState) {
+/** Inspectors' work each quarter: evidence on every rival bloc, more on the focus. Returns news of new notes. */
+export function dossierQuarter(s: GameState): NewsItem[] {
+  const news: NewsItem[] = [];
   for (const b of BLOCS) {
     if (b === 'xi') continue;
     let gain = s.organs.ccdi ? DOSSIER.sweep : 0;
     if (s.dossierFocus === b) gain += s.organs.ccdi ? DOSSIER.focus : DOSSIER.focusNoCcdi;
-    if (gain) s.blocs[b].dirt = Math.round(clamp(s.blocs[b].dirt + gain));
+    if (!gain) continue;
+    s.blocs[b].dirt = Math.round(clamp(s.blocs[b].dirt + gain));
+    const before = notesOpen(s, b);
+    s.fileDepth = { ...s.fileDepth, [b]: (s.fileDepth?.[b] ?? 0) + gain };
+    const item = newNotesNews(s, b, before);
+    if (item) news.push(item);
   }
+  return news;
+}
+
+/** How many of a bloc's inspectors' notes are open. Never goes down. */
+export function notesOpen(state: GameState, bloc: BlocKey): number {
+  const depth = (state.fileDepth?.[bloc] ?? 0) + (state.investigations?.[bloc] ?? 0) * NOTES.perInvestigation;
+  return NOTES.ladder.filter((at) => at <= depth).length;
+}
+
+/** Depth still needed to open the next note, or null when the file is complete. */
+export function nextNoteIn(state: GameState, bloc: BlocKey): number | null {
+  const depth = (state.fileDepth?.[bloc] ?? 0) + (state.investigations?.[bloc] ?? 0) * NOTES.perInvestigation;
+  const next = NOTES.ladder.find((at) => at > depth);
+  return next === undefined ? null : Math.ceil(next - depth);
+}
+
+/** A news line when a bloc's file gained notes since `before`. */
+export function newNotesNews(s: GameState, bloc: BlocKey, before: number): NewsItem | null {
+  const n = notesOpen(s, bloc) - before;
+  return n > 0 ? { kind: 'action', key: 'dossier_note', turn: s.turn, data: { bloc, n } } : null;
 }
 
 export function setDossierFocus(state: GameState, bloc: BlocKey | null): GameState {
@@ -282,7 +310,8 @@ export function strikeRisks(state: GameState, bloc: BlocKey): { premature: boole
 export const DOSSIER_SECTIONS = {
   figures: { dirt: 40, investigations: 1 },
   cases: { dirt: 55, investigations: 1 },
-  notes: { dirt: 70, investigations: 2 },
+  /** Notes open one by one with the inspectors' work (see notesOpen); this is only the old section gate. */
+  notes: { dirt: Infinity, investigations: Infinity },
 } as const;
 export type DossierSection = keyof typeof DOSSIER_SECTIONS;
 
@@ -291,7 +320,7 @@ export function dossierAccess(state: GameState, bloc: BlocKey): Record<DossierSe
   const dirt = state.blocs[bloc].dirt;
   const n = state.investigations?.[bloc] ?? 0;
   const open = (k: DossierSection) => dirt >= DOSSIER_SECTIONS[k].dirt || n >= DOSSIER_SECTIONS[k].investigations;
-  return { figures: open('figures'), cases: open('cases'), notes: open('notes') };
+  return { figures: open('figures'), cases: open('cases'), notes: notesOpen(state, bloc) > 0 };
 }
 
 /** Entries already public by the game's current year. */

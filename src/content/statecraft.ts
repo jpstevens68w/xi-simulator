@@ -79,3 +79,14 @@ export const DOSSIER = {
   /** Extra attitude lost by every other bloc for a premature or repeated strike. */
   closeRanks: 3,
 };
+
+/**
+ * Inspectors' notes open one at a time as a file deepens. Depth is the inspectors' accumulated work on a bloc
+ * (the sweep and focus gains each quarter, which never go down) plus a bonus for each investigation opened.
+ * Note i opens at ladder[i]. A sweep alone reaches about two thirds of the ladder by 2035; focus and
+ * investigations reach the end.
+ */
+export const NOTES = {
+  ladder: [2, 8, 16, 26, 38, 52, 68, 85, 104, 125, 150, 180],
+  perInvestigation: 25,
+};

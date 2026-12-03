@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { chooseOption, coupRisk, endTurn, findEvent, finishPrologue, newGame, purge, runPlan } from '../src/engine/game';
 import {
-  canNameHeir, censorshipRange, dossierAccess, publicEntries, heirChoices, nameHeir, removeHeir, setCensorship, setDossierFocus, setPosture, strikeRisks, statecraftDefaults,
+  canNameHeir, censorshipRange, dossierAccess, nextNoteIn, notesOpen, publicEntries, heirChoices, nameHeir, removeHeir, setCensorship, setDossierFocus, setPosture, strikeRisks, statecraftDefaults,
 } from '../src/engine/statecraft';
 import { verdict } from '../src/engine/verdict';
 import { deserialize, serialize } from '../src/engine/save';
 import { SPEECHES, speechForPlan } from '../src/content/speeches';
-import { INFO } from '../src/content/statecraft';
+import { INFO, NOTES } from '../src/content/statecraft';
 import { defaultContent } from '../src/engine/content';
 import { en } from '../src/i18n/en';
 import type { GameState } from '../src/engine/types';
@@ -120,9 +120,43 @@ describe('dossiers', () => {
     const withDirt = (d: number): GameState => ({ ...base, blocs: { ...base.blocs, pla: { ...base.blocs.pla, dirt: d } }, investigations: {} });
     expect(dossierAccess(withDirt(10), 'pla')).toEqual({ figures: false, cases: false, notes: false });
     expect(dossierAccess(withDirt(40), 'pla')).toEqual({ figures: true, cases: false, notes: false });
-    expect(dossierAccess(withDirt(80), 'pla')).toEqual({ figures: true, cases: true, notes: true });
-    expect(dossierAccess({ ...withDirt(0), investigations: { pla: 1 } }, 'pla')).toEqual({ figures: true, cases: true, notes: false });
-    expect(dossierAccess({ ...withDirt(0), investigations: { pla: 2 } }, 'pla').notes).toBe(true);
+    expect(dossierAccess(withDirt(80), 'pla')).toEqual({ figures: true, cases: true, notes: false });
+    expect(dossierAccess({ ...withDirt(0), investigations: { pla: 1 } }, 'pla')).toEqual({ figures: true, cases: true, notes: true });
+  });
+
+  it('opens inspectors\' notes one at a time as the inspectors work, and never closes them', () => {
+    let s: GameState = { ...start(), organs: { ...start().organs, ccdi: true }, fileDepth: {}, investigations: {} };
+    s = setDossierFocus(s, 'pla');
+    expect(notesOpen(s, 'pla')).toBe(0);
+    const counts: number[] = [];
+    for (let i = 0; i < 12; i++) {
+      s = quarter(s);
+      counts.push(notesOpen(s, 'pla'));
+    }
+    // Monotonic, more than one note, but well short of the whole file after three years.
+    expect(counts).toEqual([...counts].sort((a, b) => a - b));
+    expect(counts[11]).toBeGreaterThan(3);
+    expect(counts[11]).toBeLessThan(NOTES.ladder.length);
+    // The focus bloc moves faster than one only swept.
+    expect(notesOpen(s, 'pla')).toBeGreaterThan(notesOpen(s, 'tuanpai'));
+    // A successful investigation lowers evidence, but notes stay open.
+    const before = notesOpen(s, 'pla');
+    const struck = purge({ ...s, capital: 80, purges: 1, strikeTurns: [] }, 'pla');
+    expect(notesOpen(struck, 'pla')).toBeGreaterThan(before);
+    expect([...struck.pending].some((n) => n.key === 'dossier_note' && n.data?.bloc === 'pla')).toBe(true);
+    expect(nextNoteIn(struck, 'pla')).toBeGreaterThan(0);
+    expect(nextNoteIn({ ...struck, fileDepth: { pla: 999 } }, 'pla')).toBeNull();
+  });
+
+  it('reports new notes in the quarterly news', () => {
+    let s: GameState = { ...start(), organs: { ...start().organs, ccdi: true }, fileDepth: {}, investigations: {} };
+    s = setDossierFocus(s, 'jiang');
+    let found = false;
+    for (let i = 0; i < 4 && !found; i++) {
+      s = quarter(s);
+      found = s.report?.news.some((n) => n.key === 'dossier_note' && n.data?.bloc === 'jiang') ?? false;
+    }
+    expect(found).toBe(true);
   });
 
   it('counts investigations whether they succeed or fail', () => {
@@ -143,7 +177,12 @@ describe('dossiers', () => {
     for (const b of ['tuanpai', 'jiang', 'princelings', 'security', 'pla', 'elders']) {
       const d = en.dossiers[b];
       expect(d.overview.length).toBeGreaterThan(50);
-      expect(d.notes.every((n) => n.includes('fictional'))).toBe(true);
+      // One note per rung of the ladder; fiction, labelled by the UI, naming no one.
+      expect(d.notes).toHaveLength(NOTES.ladder.length);
+      expect(d.notes.every((n) => n.length > 30)).toBe(true);
+      expect(new Set(d.notes).size).toBe(d.notes.length);
+      const surnames = Object.values(en.dossiers).flatMap((f) => f.figures.map((x) => x.text.split(':')[0]).filter((n) => /^[A-Z][a-z]+ [A-Z][a-z]+$/.test(n)));
+      for (const name of surnames) expect(d.notes.join(' ')).not.toContain(name);
     }
   });
 });

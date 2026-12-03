@@ -269,6 +269,8 @@ export interface GameState {
   strikeTurns: number[];
   /** Investigations opened into each bloc, successful or not. They fill out the dossier. */
   investigations: Partial<Record<BlocKey, number>>;
+  /** Inspectors' accumulated work on each bloc's file. Only grows; opens inspectors' notes. */
+  fileDepth: Partial<Record<BlocKey, number>>;
   /** Speech occasions already delivered: occasion id to formulation id. */
   speeches: Record<string, string>;
   chronicle: Chronicle;

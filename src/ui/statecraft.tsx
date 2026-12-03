@@ -1,7 +1,7 @@
 // Panels for the v3 systems: information control, the Taiwan and US track, succession, dossiers and speeches.
 import { BLOCS, POSTURES } from '../engine/types';
 import type { BlocKey, GameState, Posture } from '../engine/types';
-import { canNameHeir, canRemoveHeir, censorshipRange, dossierAccess, heirChoices, publicEntries, strikeRisks } from '../engine/statecraft';
+import { canNameHeir, canRemoveHeir, censorshipRange, dossierAccess, heirChoices, nextNoteIn, notesOpen, publicEntries, strikeRisks } from '../engine/statecraft';
 import type { DossierSection } from '../engine/statecraft';
 import { heirCandidate } from '../content/heirs';
 import { Portrait } from './Portrait';
@@ -283,6 +283,9 @@ export function DossierPanel({
                 <i className="dot" style={{ background: BLOC_COLOR[b] }} aria-hidden />
                 <strong>{blocName(b)}</strong>
                 <span className={`small ${dirt < DOSSIER.premature ? 'muted' : ''}`}>{fileWord(dirt)}</span>
+                <span className="small muted dossier-notes-count" title={t('dossierNotes')}>
+                  📝 {Math.min(notesOpen(state, b), L().dossiers[b]?.notes.length ?? 0)}/{L().dossiers[b]?.notes.length ?? 0}
+                </span>
               </div>
               <Bar value={dirt} tone="#6b4e2e" label={`${t('dossiers')}: ${blocName(b)}`} />
               <div className="bloc-actions">
@@ -318,6 +321,26 @@ function Redacted({ hint }: { hint: string }) {
   );
 }
 
+const SEEN_KEY = 'xi-sim-notes-seen';
+function readSeen(seed: number, bloc: BlocKey): number {
+  try {
+    const all = JSON.parse(localStorage.getItem(SEEN_KEY) ?? '{}');
+    return all.seed === seed ? Number(all[bloc] ?? 0) : 0;
+  } catch {
+    return 0;
+  }
+}
+function writeSeen(seed: number, bloc: BlocKey, n: number) {
+  try {
+    const stored = JSON.parse(localStorage.getItem(SEEN_KEY) ?? '{}');
+    const all = stored.seed === seed ? stored : { seed };
+    all[bloc] = Math.max(Number(all[bloc] ?? 0), n);
+    localStorage.setItem(SEEN_KEY, JSON.stringify(all));
+  } catch {
+    /* storage unavailable: every note just shows as read */
+  }
+}
+
 const LOCK_HINT: Record<DossierSection, 'dossierLockedFigures' | 'dossierLockedCases' | 'dossierLockedNotes'> = {
   figures: 'dossierLockedFigures',
   cases: 'dossierLockedCases',
@@ -335,11 +358,16 @@ export function DossierModal({ state, bloc, onClose }: { state: GameState; bloc:
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
+  const openNotes = Math.min(notesOpen(state, bloc), file?.notes.length ?? 0);
+  // Notes opened since you last read this file are marked new. Remembered per game, in this browser only.
+  const [seenNotes] = useState(() => readSeen(state.seed, bloc));
+  useEffect(() => writeSeen(state.seed, bloc, openNotes), [state.seed, bloc, openNotes]);
   if (!file) return null;
   const dirt = state.blocs[bloc].dirt;
   const n = state.investigations?.[bloc] ?? 0;
   const figures = publicEntries(state, file.figures);
   const cases = publicEntries(state, file.cases);
+  const notes = file.notes.slice(0, openNotes);
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={file.codename} onClick={(e) => e.target === e.currentTarget && onClose()}>
       <article className="dossier-file" ref={fileRef} tabIndex={-1}>
@@ -384,7 +412,25 @@ export function DossierModal({ state, bloc, onClose }: { state: GameState; bloc:
         <section>
           <h3>{t('dossierNotes')}</h3>
           {access.notes ? (
-            <ul className="dossier-notes">{file.notes.map((x, i) => <li key={i}>{x}</li>)}</ul>
+            <>
+              <p className="small muted">{t('dossierNotesCount', { open: openNotes, total: file.notes.length })}</p>
+              <ol className="dossier-notes">
+                {notes.map((x, i) => (
+                  <li key={i} className={i >= seenNotes ? 'fresh' : ''}>
+                    <span className="note-label">
+                      {t('dossierNoteLabel', { n: i + 1 })}
+                      {i >= seenNotes && <b className="note-new">{t('dossierNotesNew')}</b>}
+                    </span>
+                    {x}
+                  </li>
+                ))}
+              </ol>
+              {notes.length < file.notes.length ? (
+                <Redacted hint={t('dossierNotesMore', { k: file.notes.length - notes.length, q: Math.max(1, Math.ceil((nextNoteIn(state, bloc) ?? 0) / (state.organs.ccdi ? DOSSIER.sweep + DOSSIER.focus : DOSSIER.focusNoCcdi))) })} />
+              ) : (
+                <p className="small muted">{t('dossierNotesDone')}</p>
+              )}
+            </>
           ) : (
             <Redacted hint={t(LOCK_HINT.notes)} />
           )}
