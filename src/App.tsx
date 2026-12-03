@@ -17,14 +17,14 @@ import {
 } from './engine/game';
 import type { PlanOptions } from './engine/game';
 import { nameHeir, removeHeir, setCensorship, setDossierFocus, setPosture } from './engine/statecraft';
-import { DossierPanel, StatecraftPanel } from './ui/statecraft';
+import { Sidebar } from './ui/sidebar';
 import { turnToDate, FINAL_TURN, START_YEAR } from './engine/calendar';
 import { earnedAchievements } from './engine/achievements';
 import { AUTOSAVE_KEY, SAVE_KEY, clearSave, loadAchievements, loadGame, saveGame, storeAchievements } from './engine/save';
 import type { KeyValueStore } from './engine/save';
 import { L, dateLabel, t } from './i18n';
 import { audio } from './audio/audio';
-import { AxesPanel, EventCard, MeterBar, OrgansPanel, PowerPanel, ReportModal, StatusStrip, Ticker, Toast, VoteModal, newsText } from './ui/components';
+import { EventCard, MeterBar, ReportModal, StatusStrip, Ticker, Toast, VoteModal, newsText } from './ui/components';
 import { EndScreen, PlanScreen, PrologueStory, TitleScreen } from './ui/screens';
 import { ComicPanel } from './ui/Comic';
 
@@ -378,11 +378,17 @@ export default function App() {
               <button className="btn primary wide" onClick={finishQuarter} disabled={!handComplete(game) || !!current}>
                 {handComplete(game) && !current ? t('endQuarter') : t('resolveFirst')}
               </button>
-              <PowerPanel state={game} onCall={call} />
-              <StatecraftPanel state={game} onCensorship={censor} onPosture={posture} onName={appointHeir} onRemove={dropHeir} />
-              <DossierPanel state={game} onFocus={focus} onStrike={investigate} />
-              <OrgansPanel state={game} onAppoint={install} />
-              <AxesPanel state={game} />
+              <Sidebar
+                state={game}
+                onCall={call}
+                onCensorship={censor}
+                onPosture={posture}
+                onName={appointHeir}
+                onRemove={dropHeir}
+                onFocus={focus}
+                onStrike={investigate}
+                onAppoint={install}
+              />
             </aside>
           )}
         </main>
