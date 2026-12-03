@@ -2014,7 +2014,7 @@ button:disabled {
 }
 .tab-rail {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
   background: var(--paper);
   border: 3px solid var(--gold-deep);
@@ -2085,5 +2085,12 @@ button:disabled {
   background: #c9962a;
 }
 .tab-panel > .panel {
+  margin: 0;
+}
+
+.statecraft > h3 {
+  margin: 0;
+}
+.sc-block.organs ul {
   margin: 0;
 }

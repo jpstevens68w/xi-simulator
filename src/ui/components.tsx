@@ -455,12 +455,14 @@ export function PowerPanel({
   );
 }
 
-export function OrgansPanel({ state, onAppoint }: { state: GameState; onAppoint: (o: OrganKey) => void }) {
+export function OrgansPanel({ state, onAppoint, embedded }: { state: GameState; onAppoint: (o: OrganKey) => void; embedded?: boolean }) {
+  const Wrap = embedded ? 'div' : 'section';
+  const Head = embedded ? 'h4' : 'h3';
   return (
-    <section className="panel organs">
-      <h3>
+    <Wrap className={embedded ? 'sc-block organs' : 'panel organs'}>
+      <Head>
         {t('organsTitle')} <span lang="zh">刀把子</span>
-      </h3>
+      </Head>
       <p className="small muted">{t('organsNote', { cost: CAPITAL.appointCost })}</p>
       <ul>
         {ORGANS.map((o) => (
@@ -483,7 +485,7 @@ export function OrgansPanel({ state, onAppoint }: { state: GameState; onAppoint:
           </li>
         ))}
       </ul>
-    </section>
+    </Wrap>
   );
 }
 
@@ -534,7 +536,41 @@ export function AxisRow({
   );
 }
 
-export function AxesPanel({ state, axes, onChange, ranges }: { state: GameState; axes?: Axes; onChange?: (a: AxisKey, v: number) => void; ranges?: Record<AxisKey, [number, number]> }) {
+/** China's standing in five regions. Their average feeds the World meter. */
+export function WorldRegions({ state }: { state: GameState }) {
+  return (
+    <div className="sc-block world">
+      <h4>
+        {t('regionsTitle')} <span lang="zh">天下</span>
+      </h4>
+      <ul className="regions">
+        {REGIONS.map((g) => (
+          <li key={g}>
+            <span>{L().regions[g]}</span>
+            <div className="meter-track">
+              <div className="meter-fill" style={{ width: `${state.regions[g]}%`, background: METER_COLOR.international }} />
+            </div>
+            <span className="small">{state.regions[g]}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function AxesPanel({
+  state,
+  axes,
+  onChange,
+  ranges,
+  showWorld = true,
+}: {
+  state: GameState;
+  axes?: Axes;
+  onChange?: (a: AxisKey, v: number) => void;
+  ranges?: Record<AxisKey, [number, number]>;
+  showWorld?: boolean;
+}) {
   const values = axes ?? state.axes;
   const fc = forecast({ ...state, axes: values });
   return (
@@ -564,20 +600,7 @@ export function AxesPanel({ state, axes, onChange, ranges }: { state: GameState;
           ))}
         </div>
       </div>
-      <h4>
-        {t('regionsTitle')} <span lang="zh">天下</span>
-      </h4>
-      <ul className="regions">
-        {REGIONS.map((g) => (
-          <li key={g}>
-            <span>{L().regions[g]}</span>
-            <div className="meter-track">
-              <div className="meter-fill" style={{ width: `${state.regions[g]}%`, background: METER_COLOR.international }} />
-            </div>
-            <span className="small">{state.regions[g]}</span>
-          </li>
-        ))}
-      </ul>
+      {showWorld && <WorldRegions state={state} />}
     </section>
   );
 }

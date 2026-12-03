@@ -5,29 +5,25 @@ import type { BlocKey, GameState, OrganKey, Posture } from '../engine/types';
 import { canAppoint, canPurge } from '../engine/game';
 import { strikeRisks } from '../engine/statecraft';
 import { t } from '../i18n';
-import { AxesPanel, OrgansPanel, PowerPanel } from './components';
+import { AxesPanel, OrgansPanel, PowerPanel, WorldRegions } from './components';
 import { DossierPanel, InfoControl, StraitControl, SuccessionControl } from './statecraft';
 
-export const SIDEBAR_TABS = ['networks', 'censorship', 'strait', 'succession', 'dossiers', 'organs', 'line'] as const;
+export const SIDEBAR_TABS = ['networks', 'foreign', 'security', 'dossiers', 'line'] as const;
 export type SidebarTab = (typeof SIDEBAR_TABS)[number];
 
 const GLYPH: Record<SidebarTab, string> = {
   networks: '派',
-  censorship: '言',
-  strait: '台',
-  succession: '承',
+  foreign: '外',
+  security: '安',
   dossiers: '档',
-  organs: '刀',
   line: '路',
 };
 
 const LABEL: Record<SidebarTab, Parameters<typeof t>[0]> = {
   networks: 'tabNetworks',
-  censorship: 'censorship',
-  strait: 'tabStrait',
-  succession: 'successionTitle',
+  foreign: 'tabForeign',
+  security: 'tabSecurity',
   dossiers: 'dossiers',
-  organs: 'tabOrgans',
   line: 'tabLine',
 };
 
@@ -36,16 +32,15 @@ export function tabAlert(state: GameState, tab: SidebarTab): 'warn' | 'ready' | 
   switch (tab) {
     case 'networks':
       return BLOCS.some((b) => b !== 'xi' && state.blocs[b].attitude <= -30) ? 'warn' : null;
-    case 'censorship':
-      return state.hidden >= 35 ? 'warn' : null;
-    case 'strait':
+    case 'foreign':
       return state.strait.tension >= 60 ? 'warn' : null;
-    case 'succession':
-      return state.succession.status === 'named' ? (state.succession.heirPower >= 50 ? 'warn' : null) : state.succession.anxiety >= 40 ? 'warn' : null;
+    case 'security': {
+      const heirTrouble = state.succession.status === 'named' ? state.succession.heirPower >= 50 : state.succession.anxiety >= 40;
+      if (state.hidden >= 35 || heirTrouble) return 'warn';
+      return ORGANS.some((o) => canAppoint(state, o)) ? 'ready' : null;
+    }
     case 'dossiers':
       return BLOCS.some((b) => canPurge(state, b) && !strikeRisks(state, b).premature && !strikeRisks(state, b).tooSoon) ? 'ready' : null;
-    case 'organs':
-      return ORGANS.some((o) => canAppoint(state, o)) ? 'ready' : null;
     default:
       return null;
   }
@@ -121,24 +116,27 @@ export function Sidebar({
       {tab && (
         <div className="tab-panel" role="tabpanel" id={`tabpanel-${tab}`} aria-labelledby={`tab-${tab}`}>
           {tab === 'networks' && <PowerPanel state={state} onCall={onCall} />}
-          {tab === 'censorship' && (
+          {tab === 'foreign' && (
             <section className="panel statecraft">
+              <h3>
+                {t('tabForeign')} <span lang="zh">外交</span>
+              </h3>
+              <StraitControl state={state} onPosture={onPosture} />
+              <WorldRegions state={state} />
+            </section>
+          )}
+          {tab === 'security' && (
+            <section className="panel statecraft">
+              <h3>
+                {t('tabSecurity')} <span lang="zh">安全</span>
+              </h3>
+              <SuccessionControl state={state} onName={onName} onRemove={onRemove} />
+              <OrgansPanel state={state} onAppoint={onAppoint} embedded />
               <InfoControl state={state} onChange={onCensorship} />
             </section>
           )}
-          {tab === 'strait' && (
-            <section className="panel statecraft">
-              <StraitControl state={state} onPosture={onPosture} />
-            </section>
-          )}
-          {tab === 'succession' && (
-            <section className="panel statecraft">
-              <SuccessionControl state={state} onName={onName} onRemove={onRemove} />
-            </section>
-          )}
           {tab === 'dossiers' && <DossierPanel state={state} onFocus={onFocus} onStrike={onStrike} />}
-          {tab === 'organs' && <OrgansPanel state={state} onAppoint={onAppoint} />}
-          {tab === 'line' && <AxesPanel state={state} />}
+          {tab === 'line' && <AxesPanel state={state} showWorld={false} />}
         </div>
       )}
     </div>
