@@ -192,6 +192,7 @@ export default function App() {
     else act(next);
   };
   const straitAct = (id: string) => game && act(takeStraitAction(game, id));
+  const ndrc = (next: GameState, announce?: boolean) => game && (announce ? act(next) : next !== game && setGame(next));
 
   const nextCard = () => {
     if (!current) return;
@@ -346,6 +347,7 @@ export default function App() {
           onNameHeir={appointHeir}
           onRemoveHeir={dropHeir}
           onStrait={straitAct}
+          onNdrc={ndrc}
         />
       ) : (
         <main className={`board ${prologue ? 'prologue' : ''}`}>
@@ -401,6 +403,7 @@ export default function App() {
                 onAppoint={install}
                 onForeign={foreign}
                 onStrait={straitAct}
+                onNdrc={ndrc}
               />
             </aside>
           )}

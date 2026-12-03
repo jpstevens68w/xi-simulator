@@ -10,6 +10,7 @@ import { ORGANS, REGIONS } from '../src/engine/types';
 import { leaseBlock, moveBlock, regionMove, russiaBlock, setRussia, setTone, signLease, takeMove } from '../src/engine/diplomacy';
 import { LEASES, MOVES } from '../src/content/diplomacy';
 import { canTakeStraitAction, straitAction, takeStraitAction } from '../src/engine/taiwan';
+import { canLaunch, launchProject, setGrowthTarget, setProperty, setStimulus, trendGrowth } from '../src/engine/economy';
 
 export type Picker = (s: GameState, eventId: string) => string;
 export type Planner = (s: GameState) => Axes;
@@ -90,8 +91,23 @@ export const shrewdActor: Actor = (s0) => {
     if (target) s = purge(s, target);
   }
   if (s.succession.anxiety > 35 && canNameHeir(s)) s = nameHeir(s, 'chen_miner');
+  return ndrcSteward(s);
+};
+
+/** A sensible economic manager: targets it can hit, stimulus that shrinks as debt grows, red lines before the bubble bursts. */
+export const ndrcSteward: Actor = (s0) => {
+  let s = s0;
+  const e = s.economy;
+  const room = trendGrowth(s.turn) + 0.3;
+  s = setGrowthTarget(s, room >= 8 ? 'high' : room >= 7 ? 'mid' : 'around5');
+  s = setStimulus(s, e.localDebt > 40 ? e.stimulus - 20 : e.localDebt < 25 ? e.stimulus + 20 : e.stimulus);
+  s = setProperty(s, e.leverage > 65 ? 'redlines' : e.leverage < 45 ? 'prop' : 'neutral');
+  if (e.localDebt > 45 && s.capital > 30 && canLaunch(s, 'debt_swap')) s = launchProject(s, 'debt_swap');
+  for (const id of ['hsr', 'dual_circulation', 'three_child']) if (s.capital > 45 && canLaunch(s, id)) s = launchProject(s, id);
   return s;
 };
+/** Actors that also manage the NDRC dials before each Five-Year Plan. */
+const STEWARDS = new Set<Actor>([shrewdActor]);
 
 /** Strikes whenever coup risk is high, without regard to evidence or timing. */
 export const recklessActor: Actor = (s0) => {
@@ -131,6 +147,7 @@ export function play(seed: number | string, pick: Picker, plan: Planner = keepAx
       if (s.phase === 'turn') s = endTurn(s);
     } else if (s.phase === 'plan') {
       s = planAct(s);
+      if (STEWARDS.has(act)) s = ndrcSteward(s);
       s = runPlan(s, plan(s));
     }
   }

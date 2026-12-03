@@ -9,6 +9,7 @@ import {
   applyHeir, dossierQuarter, newNotesNews, notesOpen, infoQuarter, statecraftDefaults, straitQuarter, strikeRisks, successionCoupTerm, successionQuarter,
 } from './statecraft';
 import { cushionShock, taiwanQuarter } from './taiwan';
+import { cushionShock as economyCushion, economyDefaults, economyQuarter } from './economy';
 import { DOSSIER, INFO } from '../content/statecraft';
 import { applyPlanDiplomacy, diplomacyDefaults, diplomacyQuarter, resetDiplomacyQuarter } from './diplomacy';
 import type { RegionKey } from './types';
@@ -198,6 +199,7 @@ export function newGame(seedInput: string | number = Date.now(), content: Conten
     ending: null,
     ...statecraftDefaults(),
     diplomacy: diplomacyDefaults(),
+    economy: economyDefaults(),
   };
   return dealHand(base, content);
 }
@@ -523,6 +525,7 @@ function simulateQuarter(s: GameState, rng: Rng, content: ContentPack): NewsItem
   news.push(...taiwanQuarter(s));
   news.push(...straitQuarter(s, rng));
   news.push(...diplomacyQuarter(s, rng));
+  news.push(...economyQuarter(s, rng));
   const burst = infoQuarter(s, moodBefore, rng);
   if (burst) news.push(burst);
   return news;
@@ -633,7 +636,9 @@ export function runPlan(state: GameState, axes: Axes = state.axes, content: Cont
       const shock = rng.weighted(options, (sh) => sh.weight ?? 1);
       if (shock) {
         const pre = s.meters;
-        applyOutcome(s, { effects: cushionShock(s, shock.id, shock.effects), blocs: shock.blocs });
+        const effects = cushionShock(s, shock.id, shock.effects);
+        applyOutcome(s, { effects, blocs: shock.blocs });
+        economyCushion(s, shock.id, effects);
         news.push({ kind: 'shock', key: shock.id, turn: s.turn, deltas: diffMeters(pre, s.meters) });
       }
     }

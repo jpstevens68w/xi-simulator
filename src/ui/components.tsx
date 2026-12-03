@@ -661,6 +661,9 @@ export function DoctrineTag({ axes }: { axes: Axes }) {
 export function newsText(item: Report['news'][number]): string {
   if (item.key.startsWith('dip_')) return diplomacyNewsText(item);
   const loc = L();
+  // The NDRC panel keeps its own news lines (src/i18n/en/economy.ts).
+  const ndrc = loc.economy?.news[item.key];
+  if (ndrc && (item.kind === 'shock' || item.kind === 'action')) return fmt(ndrc, (item.data ?? {}) as Record<string, string | number>);
   const news = loc.news as Record<string, string>;
   switch (item.kind) {
     case 'event': {

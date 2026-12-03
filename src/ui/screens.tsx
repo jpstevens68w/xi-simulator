@@ -17,6 +17,7 @@ import { TaiwanUsPanel } from './taiwan';
 import { L, dateLabel, t } from '../i18n';
 import { AxesPanel, AxisRow, DoctrineTag, MeterChart, SayingBlock } from './components';
 import { ComicPanel } from './Comic';
+import { NdrcPanel } from './economy';
 
 type Loc = ReturnType<typeof L>;
 
@@ -125,6 +126,7 @@ export function PlanScreen({
   onNameHeir,
   onRemoveHeir,
   onStrait,
+  onNdrc,
 }: {
   state: GameState;
   onExecute: (axes: Axes, options: PlanOptions) => void;
@@ -133,6 +135,7 @@ export function PlanScreen({
   onNameHeir: (id: string) => void;
   onRemoveHeir: () => void;
   onStrait: (id: string) => void;
+  onNdrc: (next: GameState, announce?: boolean) => void;
 }) {
   const plan = defaultContent.plans[state.planIndex];
   const text = L().plans[plan.id as keyof Loc['plans']];
@@ -169,6 +172,7 @@ export function PlanScreen({
       </section>
       <TaiwanUsPanel state={state} posture={posture} onPosture={setPosture} onAct={onStrait} />
       <DossierPanel state={state} onFocus={onFocus} onStrike={onStrike} />
+      <NdrcPanel state={state} onUpdate={onNdrc} />
     </section>
   );
 }
