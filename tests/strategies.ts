@@ -86,7 +86,7 @@ export const shrewdActor: Actor = (s0) => {
     )[0];
     if (target) s = purge(s, target);
   }
-  if (s.succession.anxiety > 35 && canNameHeir(s)) s = nameHeir(s, 'xi');
+  if (s.succession.anxiety > 35 && canNameHeir(s)) s = nameHeir(s, 'chen_miner');
   return s;
 };
 

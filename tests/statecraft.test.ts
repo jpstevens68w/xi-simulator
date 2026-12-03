@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { chooseOption, coupRisk, endTurn, findEvent, finishPrologue, newGame, purge, runPlan } from '../src/engine/game';
 import {
-  canNameHeir, censorshipRange, nameHeir, removeHeir, setCensorship, setDossierFocus, setPosture, strikeRisks, statecraftDefaults,
+  canNameHeir, censorshipRange, dossierAccess, publicEntries, heirChoices, nameHeir, removeHeir, setCensorship, setDossierFocus, setPosture, strikeRisks, statecraftDefaults,
 } from '../src/engine/statecraft';
 import { verdict } from '../src/engine/verdict';
 import { deserialize, serialize } from '../src/engine/save';
@@ -73,17 +73,25 @@ describe('succession', () => {
     const s = { ...start(), capital: 60 };
     const base = coupRisk(s);
     expect(canNameHeir(s)).toBe(true);
-    const named = nameHeir(s, 'tuanpai');
+    const named = nameHeir(s, 'hu_chunhua');
     expect(named.succession.status).toBe('named');
     expect(coupRisk(named)).toBeLessThan(base);
     const removed = removeHeir(named);
     expect(removed.succession.status).toBe('removed');
     expect(coupRisk(removed)).toBeGreaterThan(coupRisk(named));
+    expect(canNameHeir({ ...removed, capital: 60 }, 'hu_chunhua')).toBe(false);
+    expect(canNameHeir({ ...removed, capital: 60 }, 'zhou_qiang')).toBe(true);
+  });
+
+  it('candidates leave the list when they retire', () => {
+    const late = { ...start(), turn: 60, capital: 60 };
+    expect(heirChoices(late).some((c) => c.id === 'liu_yuan')).toBe(false);
+    expect(heirChoices(start()).some((c) => c.id === 'liu_yuan')).toBe(true);
   });
 
   it('the 2017 personnel card sets the succession', () => {
     const ev = findEvent('pers_heir')!;
-    expect(ev.choices.find((c) => c.id === 'hu_chunhua')!.heir).toBe('tuanpai');
+    expect(ev.choices.find((c) => c.id === 'hu_chunhua')!.heir).toBe('hu_chunhua');
     expect(ev.choices.find((c) => c.id === 'no_heir')!.heir).toBe('open');
   });
 });
@@ -105,6 +113,38 @@ describe('dossiers', () => {
     expect(strikeRisks({ ...once, purges: 1 }, 'security').tooSoon).toBe(true);
     const twice = purge({ ...once, purges: 1 }, 'security');
     expect(twice.pending.some((n) => n.key === 'strike_too_soon')).toBe(true);
+  });
+
+  it('opens sections of the file with evidence or investigations', () => {
+    const base = start();
+    const withDirt = (d: number): GameState => ({ ...base, blocs: { ...base.blocs, pla: { ...base.blocs.pla, dirt: d } }, investigations: {} });
+    expect(dossierAccess(withDirt(10), 'pla')).toEqual({ figures: false, cases: false, notes: false });
+    expect(dossierAccess(withDirt(40), 'pla')).toEqual({ figures: true, cases: false, notes: false });
+    expect(dossierAccess(withDirt(80), 'pla')).toEqual({ figures: true, cases: true, notes: true });
+    expect(dossierAccess({ ...withDirt(0), investigations: { pla: 1 } }, 'pla')).toEqual({ figures: true, cases: true, notes: false });
+    expect(dossierAccess({ ...withDirt(0), investigations: { pla: 2 } }, 'pla').notes).toBe(true);
+  });
+
+  it('counts investigations whether they succeed or fail', () => {
+    const s = { ...start(), capital: 80, purges: 2, organs: { ...start().organs, ccdi: true } };
+    const once = purge(s, 'pla');
+    expect(once.investigations.pla).toBe(1);
+    expect(purge(once, 'pla').investigations.pla).toBe(2);
+  });
+
+  it('keeps cases hidden until the year they became public', () => {
+    const s = start();
+    const cases = en.dossiers.security.cases;
+    expect(publicEntries(s, cases)).toHaveLength(0);
+    expect(publicEntries({ ...s, turn: 12 }, cases).map((c) => c.year)).toEqual([2013, 2014, 2015, 2015]);
+  });
+
+  it('has a dossier for every rival bloc', () => {
+    for (const b of ['tuanpai', 'jiang', 'princelings', 'security', 'pla', 'elders']) {
+      const d = en.dossiers[b];
+      expect(d.overview.length).toBeGreaterThan(50);
+      expect(d.notes.every((n) => n.includes('fictional'))).toBe(true);
+    }
   });
 });
 

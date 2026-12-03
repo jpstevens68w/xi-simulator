@@ -3,6 +3,8 @@
 import { events } from './events';
 import { events2 } from './events2';
 import { events3 } from './events3';
+import { heirs } from './heirs';
+import { dossiers } from './dossiers';
 
 export const en = {
   meta: { lang: 'en', name: 'English' },
@@ -78,10 +80,14 @@ export const en = {
     posture: 'Standing line',
     successionTitle: 'Succession',
     successionOpen: 'Nobody named. The Party grows nervous the longer this lasts.',
-    successionNamed: 'Heir from the {bloc}, with a following of {power}.',
+    successionNamed: 'Your heir: {heir} ({bloc}). Following: {power}.',
     successionRemoved: 'You removed your heir. Nobody wants the job now.',
     anxiety: 'Party anxiety',
+    successionFollowing: 'Heir\'s following',
     nameHeir: 'Name an heir',
+    nameThisHeir: 'Name as heir',
+    heirCandidates: 'Candidates',
+    bornIn: 'b. {year}',
     nameHeirFrom: 'From the {bloc}',
     removeHeir: 'Remove the heir',
     heirNote: 'An heir lowers coup risk but builds a following that drains your power ({cost} capital).',
@@ -93,6 +99,20 @@ export const en = {
     dossierThin: 'thin',
     dossierSolid: 'solid',
     dossierThick: 'thick',
+    dossierOpen: 'Read the file',
+    dossierClose: 'Close file',
+    dossierStamp: 'Top secret',
+    dossierEvidence: 'Evidence on file',
+    dossierInvestigations: 'Investigations opened: {n}',
+    dossierOverview: 'Overview',
+    dossierFigures: 'Key figures',
+    dossierCases: 'Public record: cases and verdicts',
+    dossierNotes: "Inspectors' notes",
+    dossierLockedFigures: 'Redacted. Opens at a solid file or after one investigation.',
+    dossierLockedCases: 'Redacted. Opens at a well-built file or after one investigation.',
+    dossierLockedNotes: 'Redacted. Opens at a thick file or after two investigations.',
+    dossierNothingYet: 'Nothing on the public record yet. Check back as the years pass.',
+    dossierSourcing: 'Figures and cases draw on official announcements, court verdicts and major press reporting. Inspectors\' notes are fiction.',
     strikeWarnPremature: 'The file is thin. A strike now will look like a vendetta.',
     strikeWarnSoon: 'You struck less than a year ago. Another strike will unite the factions.',
     speechTitle: 'Your speech',
@@ -252,8 +272,8 @@ export const en = {
     beidaihe_good: 'Beidaihe: the elders on the beach are pleased with your year.',
     beidaihe_mixed: 'Beidaihe: the elders are polite, which is not the same as pleased.',
     beidaihe_bad: 'Beidaihe: the elders are openly critical over dinner. Word gets around.',
-    heir_named: 'A successor from the {bloc} is placed on the Standing Committee. The Party breathes out.',
-    heir_removed: 'Your chosen successor from the {bloc} is removed. Nobody asks why in public.',
+    heir_named: 'You let it be known that {heir} will succeed you. The Party breathes out.',
+    heir_removed: '{heir} is no longer your successor. Nobody asks why in public.',
     strike_premature: 'The case against the {bloc} looks thin. Other factions wonder if they are next.',
     strike_too_soon: 'Another investigation so soon. The factions start comparing notes.',
     speech: 'Your speech: {quote}',
@@ -316,6 +336,8 @@ export const en = {
     vote_2028: '2028: Taiwan votes again. Every result is a test of your line.',
     chips_2031: '2031: A new round of chip export controls lands. Factories in Taiwan sit in the middle.',
   },
+  heirs,
+  dossiers,
   postures: {
     patience: { name: 'Patience', desc: 'Keep channels open and let time work. Tension falls, but your threats lose weight.' },
     deterrence: { name: 'Deterrence', desc: 'Firm words, steady pressure. Tension holds, deterrence builds.' },

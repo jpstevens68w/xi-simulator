@@ -125,7 +125,7 @@ export function PlanScreen({
   onExecute: (axes: Axes, options: PlanOptions) => void;
   onFocus: (b: BlocKey | null) => void;
   onStrike: (b: BlocKey) => void;
-  onNameHeir: (b: BlocKey) => void;
+  onNameHeir: (id: string) => void;
   onRemoveHeir: () => void;
 }) {
   const plan = defaultContent.plans[state.planIndex];

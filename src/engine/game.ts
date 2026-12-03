@@ -418,6 +418,7 @@ export function purge(state: GameState, bloc: BlocKey, content: ContentPack = de
   s.purges -= 1;
   s.capital -= CAPITAL.purgeCost;
   s.strikeTurns = [...s.strikeTurns.filter((t) => s.turn - t < DOSSIER.window), s.turn];
+  s.investigations = { ...s.investigations, [bloc]: (s.investigations[bloc] ?? 0) + 1 };
   // A strike on thin evidence looks like a vendetta; strikes in quick succession make everyone feel next.
   if (risks.premature || risks.tooSoon) {
     const loss = DOSSIER.closeRanks * (Number(risks.premature) + Number(risks.tooSoon));

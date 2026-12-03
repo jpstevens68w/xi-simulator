@@ -675,7 +675,8 @@ export function newsText(item: Report['news'][number]): string {
       }
       const bloc = item.data?.bloc ? blocName(item.data.bloc as BlocKey) : '';
       const organ = item.data?.organ ? loc.organs[item.data.organ as OrganKey].name : '';
-      return fmt(news[item.key] ?? item.key, { bloc, organ });
+      const heir = item.data?.heir ? loc.heirs[String(item.data.heir)]?.name ?? '' : '';
+      return fmt(news[item.key] ?? item.key, { bloc, organ, heir });
     }
     case 'beidaihe':
       return news[item.key] ?? item.key;

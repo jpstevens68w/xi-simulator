@@ -72,7 +72,7 @@ export function Sidebar({
   onCall: (b: BlocKey, kind: 'deal' | 'warn') => void;
   onCensorship: (v: number) => void;
   onPosture: (p: Posture) => void;
-  onName: (b: BlocKey) => void;
+  onName: (id: string) => void;
   onRemove: () => void;
   onFocus: (b: BlocKey | null) => void;
   onStrike: (b: BlocKey) => void;

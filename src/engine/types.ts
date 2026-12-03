@@ -56,8 +56,8 @@ export interface Outcome {
   clearFlags?: string[];
   /** Cross-strait tension and deterrence credibility. */
   strait?: { tension?: number; deterrence?: number };
-  /** Name an heir from a bloc, or declare the question open. */
-  heir?: BlocKey | 'open';
+  /** Name an heir (candidate id, or a bloc for its default candidate), or declare the question open. */
+  heir?: string;
   censorship?: number;
   hidden?: number;
   posture?: Posture;
@@ -199,6 +199,10 @@ export interface Succession {
   /** open: nobody named. named: an heir is in place. removed: you removed the heir you named. */
   status: 'open' | 'named' | 'removed';
   heirBloc: BlocKey | null;
+  /** The named candidate (content/heirs.ts). */
+  heirId?: string | null;
+  /** Candidates you named and then removed. They will not serve again. */
+  removedIds?: string[];
   /** 0..100. A named heir builds a following of their own. */
   heirPower: number;
   /** 0..100. How nervous the Party is about what happens after you. */
@@ -263,6 +267,8 @@ export interface GameState {
   dossierFocus: BlocKey | null;
   /** Turns on which you struck (opened an investigation). Striking too often unites the factions. */
   strikeTurns: number[];
+  /** Investigations opened into each bloc, successful or not. They fill out the dossier. */
+  investigations: Partial<Record<BlocKey, number>>;
   /** Speech occasions already delivered: occasion id to formulation id. */
   speeches: Record<string, string>;
   chronicle: Chronicle;

@@ -2,8 +2,11 @@
 // Pure functions that act on a cloned state.
 import type { Rng } from './rng';
 import { BLOCS } from './types';
+import { turnToDate } from './calendar';
 import type { BlocKey, Chronicle, GameState, NewsItem, Posture } from './types';
 import { DOSSIER, FLASHPOINTS, INFO, STRAIT, SUCCESSION } from '../content/statecraft';
+import { availableHeirs, heirCandidate } from '../content/heirs';
+import type { HeirCandidate } from '../content/heirs';
 
 const clamp = (v: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, v));
 const round1 = (v: number) => Math.round(v * 10) / 10;
@@ -21,16 +24,17 @@ export const START_CHRONICLE: Chronicle = {
 /** Fields added in v3, for new games and for older saves. */
 export function statecraftDefaults(): Pick<
   GameState,
-  'censorship' | 'hidden' | 'censorshipSet' | 'strait' | 'succession' | 'dossierFocus' | 'strikeTurns' | 'speeches' | 'chronicle'
+  'censorship' | 'hidden' | 'censorshipSet' | 'strait' | 'succession' | 'dossierFocus' | 'strikeTurns' | 'investigations' | 'speeches' | 'chronicle'
 > {
   return {
     censorship: INFO.start,
     hidden: 0,
     censorshipSet: false,
     strait: { ...STRAIT.start, posture: 'deterrence' },
-    succession: { status: 'open', heirBloc: null, heirPower: 0, anxiety: 0 },
+    succession: { status: 'open', heirBloc: null, heirId: null, heirPower: 0, anxiety: 0, removedIds: [] },
     dossierFocus: null,
     strikeTurns: [],
+    investigations: {},
     speeches: {},
     chronicle: { ...START_CHRONICLE },
   };
@@ -154,7 +158,8 @@ export function successionCoupTerm(state: GameState): number {
 export function successionQuarter(s: GameState): NewsItem | null {
   const sc = s.succession;
   if (sc.status === 'named' && sc.heirBloc) {
-    sc.heirPower = round1(clamp(sc.heirPower + SUCCESSION.heirGrowth + s.blocs[sc.heirBloc].strength / 20));
+    const ambition = heirCandidate(sc.heirId)?.ambition ?? 1;
+    sc.heirPower = round1(clamp(sc.heirPower + (SUCCESSION.heirGrowth + s.blocs[sc.heirBloc].strength / 20) * ambition));
     sc.anxiety = round1(clamp(sc.anxiety - 3));
     bump(s, 'power', -sc.heirPower * SUCCESSION.heirDrain);
     if (sc.heirPower >= SUCCESSION.challengeAt && sc.heirPower > s.meters.power) {
@@ -172,34 +177,52 @@ export function successionQuarter(s: GameState): NewsItem | null {
   return null;
 }
 
-/** Apply an `heir` outcome: name someone from a bloc, or leave the question open. */
-export function applyHeir(s: GameState, heir: BlocKey | 'open') {
+const DEFAULT_HEIR: Partial<Record<BlocKey, string>> = { xi: 'chen_miner', tuanpai: 'hu_chunhua', jiang: 'han_zheng', princelings: 'liu_yuan' };
+
+/** Apply an `heir` outcome: name a candidate (or the default candidate of a bloc), or leave the question open. */
+export function applyHeir(s: GameState, heir: string) {
   if (heir === 'open') {
-    s.succession = { ...s.succession, status: s.succession.status === 'removed' ? 'removed' : 'open', heirBloc: null, heirPower: 0 };
+    s.succession = { ...s.succession, status: s.succession.status === 'removed' ? 'removed' : 'open', heirBloc: null, heirId: null, heirPower: 0 };
     return;
   }
-  s.succession = { status: 'named', heirBloc: heir, heirPower: 10, anxiety: Math.max(0, s.succession.anxiety - 20) };
+  const c = heirCandidate(heir) ?? heirCandidate(DEFAULT_HEIR[heir as BlocKey]);
+  if (!c) return;
+  s.succession = {
+    ...s.succession,
+    status: 'named',
+    heirBloc: c.bloc,
+    heirId: c.id,
+    heirPower: c.bloc === 'xi' ? 5 : 10,
+    anxiety: Math.max(0, s.succession.anxiety - 20 - c.reassurance),
+  };
 }
 
-export function canNameHeir(state: GameState): boolean {
-  return (state.phase === 'turn' || state.phase === 'plan') && state.succession.status !== 'named' && state.capital >= SUCCESSION.nameCost;
+/** Candidates you can name now: in office at this date and not one you already removed. */
+export function heirChoices(state: GameState): HeirCandidate[] {
+  const removed = state.succession.removedIds ?? [];
+  return availableHeirs(state.turn).filter((c) => !removed.includes(c.id));
 }
 
-/** Name a successor from your own network (safer for you) or from another bloc (calms the Party more). */
-export function nameHeir(state: GameState, bloc: BlocKey): GameState {
-  if (!canNameHeir(state)) return state;
+export function canNameHeir(state: GameState, id?: string): boolean {
+  if (!(state.phase === 'turn' || state.phase === 'plan') || state.succession.status === 'named' || state.capital < SUCCESSION.nameCost) return false;
+  return id === undefined || heirChoices(state).some((c) => c.id === id);
+}
+
+/** Name a successor. One from your own network is safer for you; one from another bloc calms the Party more. */
+export function nameHeir(state: GameState, id: string): GameState {
+  const c = heirCandidate(id) ?? heirCandidate(DEFAULT_HEIR[id as BlocKey]);
+  if (!c || !canNameHeir(state, c.id)) return state;
   const s = structuredClone(state);
   s.capital -= SUCCESSION.nameCost;
-  applyHeir(s, bloc);
-  if (bloc !== 'xi') {
+  applyHeir(s, c.id);
+  if (c.bloc !== 'xi') {
     s.succession.anxiety = Math.max(0, s.succession.anxiety - 15);
-    s.blocs[bloc].attitude = Math.round(clamp(s.blocs[bloc].attitude + 15, -100, 100));
+    s.blocs[c.bloc].attitude = Math.round(clamp(s.blocs[c.bloc].attitude + 15, -100, 100));
     s.blocs.elders.attitude = Math.round(clamp(s.blocs.elders.attitude + 10, -100, 100));
   } else {
-    s.succession.heirPower = 5;
     for (const b of BLOCS) if (b !== 'xi') s.blocs[b].attitude = Math.round(clamp(s.blocs[b].attitude - 2, -100, 100));
   }
-  s.pending.push({ kind: 'action', key: 'heir_named', turn: s.turn, data: { bloc } });
+  s.pending.push({ kind: 'action', key: 'heir_named', turn: s.turn, data: { bloc: c.bloc, heir: c.id } });
   return s;
 }
 
@@ -217,9 +240,17 @@ export function removeHeir(state: GameState): GameState {
   s.blocs[bloc].attitude = Math.round(clamp(s.blocs[bloc].attitude - 25, -100, 100));
   s.blocs[bloc].strength = Math.max(1, s.blocs[bloc].strength - 3);
   s.meters.power = round1(clamp(s.meters.power + 6));
-  s.succession = { status: 'removed', heirBloc: null, heirPower: 0, anxiety: clamp(s.succession.anxiety + 40) };
+  const heir = s.succession.heirId ?? '';
+  s.succession = {
+    status: 'removed',
+    heirBloc: null,
+    heirId: null,
+    heirPower: 0,
+    anxiety: clamp(s.succession.anxiety + 40),
+    removedIds: [...(s.succession.removedIds ?? []), heir],
+  };
   s.chronicle.heirsRemoved += 1;
-  s.pending.push({ kind: 'action', key: 'heir_removed', turn: s.turn, data: { bloc } });
+  s.pending.push({ kind: 'action', key: 'heir_removed', turn: s.turn, data: { bloc, heir } });
   return s;
 }
 
@@ -245,4 +276,26 @@ export function strikeRisks(state: GameState, bloc: BlocKey): { premature: boole
     premature: state.blocs[bloc].dirt < DOSSIER.premature,
     tooSoon: state.strikeTurns.some((t) => state.turn - t < DOSSIER.window),
   };
+}
+
+/** Evidence or investigations needed to open each section of a dossier. */
+export const DOSSIER_SECTIONS = {
+  figures: { dirt: 40, investigations: 1 },
+  cases: { dirt: 55, investigations: 1 },
+  notes: { dirt: 70, investigations: 2 },
+} as const;
+export type DossierSection = keyof typeof DOSSIER_SECTIONS;
+
+/** Which sections of a bloc's dossier the inspectors have filled in. The overview is always open. */
+export function dossierAccess(state: GameState, bloc: BlocKey): Record<DossierSection, boolean> {
+  const dirt = state.blocs[bloc].dirt;
+  const n = state.investigations?.[bloc] ?? 0;
+  const open = (k: DossierSection) => dirt >= DOSSIER_SECTIONS[k].dirt || n >= DOSSIER_SECTIONS[k].investigations;
+  return { figures: open('figures'), cases: open('cases'), notes: open('notes') };
+}
+
+/** Entries already public by the game's current year. */
+export function publicEntries<T extends { year?: number }>(state: GameState, entries: T[]): T[] {
+  const year = turnToDate(Math.max(0, state.turn)).year;
+  return entries.filter((e) => (e.year ?? 0) <= year);
 }

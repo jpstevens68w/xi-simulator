@@ -180,7 +180,7 @@ export default function App() {
   const censor = (v: number) => game && setGame(setCensorship(game, v));
   const posture = (p: Posture) => game && setGame(setPosture(game, p));
   const focus = (b: BlocKey | null) => game && setGame(setDossierFocus(game, b));
-  const appointHeir = (b: BlocKey) => game && act(nameHeir(game, b));
+  const appointHeir = (id: string) => game && act(nameHeir(game, id));
   const dropHeir = () => game && act(removeHeir(game));
 
   const nextCard = () => {

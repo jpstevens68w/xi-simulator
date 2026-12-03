@@ -1,7 +1,12 @@
 // Panels for the v3 systems: information control, the Taiwan and US track, succession, dossiers and speeches.
 import { BLOCS, POSTURES } from '../engine/types';
 import type { BlocKey, GameState, Posture } from '../engine/types';
-import { canNameHeir, canRemoveHeir, censorshipRange, strikeRisks } from '../engine/statecraft';
+import { canNameHeir, canRemoveHeir, censorshipRange, dossierAccess, heirChoices, publicEntries, strikeRisks } from '../engine/statecraft';
+import type { DossierSection } from '../engine/statecraft';
+import { heirCandidate } from '../content/heirs';
+import { Portrait } from './Portrait';
+import { useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { canPurge, purgeChance } from '../engine/game';
 import { DOSSIER, INFO, SUCCESSION } from '../content/statecraft';
 import { CAPITAL } from '../content/politics';
@@ -114,17 +119,18 @@ export function SuccessionControl({
   onRemove,
 }: {
   state: GameState;
-  onName?: (b: BlocKey) => void;
+  onName?: (id: string) => void;
   onRemove?: () => void;
 }) {
   const sc = state.succession;
+  const heirText = L().heirs;
+  const named = heirCandidate(sc.heirId);
   const status =
     sc.status === 'named' && sc.heirBloc
-      ? t('successionNamed', { bloc: blocName(sc.heirBloc), power: r(sc.heirPower) })
+      ? t('successionNamed', { heir: named ? heirText[named.id].name : '', bloc: blocName(sc.heirBloc), power: r(sc.heirPower) })
       : sc.status === 'removed'
         ? t('successionRemoved')
         : t('successionOpen');
-  const candidates: BlocKey[] = ['xi', 'tuanpai', 'princelings', 'jiang'];
   return (
     <div className="sc-block">
       <h4>
@@ -138,28 +144,58 @@ export function SuccessionControl({
           <strong>{r(sc.anxiety)}</strong>
         </div>
       )}
-      {sc.status === 'named' && (
-        <div className="sc-row">
-          <span>{blocName(sc.heirBloc as BlocKey)}</span>
-          <Bar value={sc.heirPower} tone={BLOC_COLOR[sc.heirBloc as BlocKey]} label={t('successionTitle')} />
-          <strong>{r(sc.heirPower)}</strong>
-        </div>
+      {sc.status === 'named' && named && (
+        <>
+          <HeirCard id={named.id} />
+          <div className="sc-row">
+            <span>{t('successionFollowing')}</span>
+            <Bar value={sc.heirPower} tone={BLOC_COLOR[named.bloc]} label={t('successionFollowing')} />
+            <strong>{r(sc.heirPower)}</strong>
+          </div>
+        </>
       )}
       {onName && sc.status !== 'named' && (
-        <div className="sc-actions" title={t('heirNote', { cost: SUCCESSION.nameCost })}>
-          <span className="small">{t('nameHeir')}:</span>
-          {candidates.map((b) => (
-            <button key={b} className="btn tiny" disabled={!canNameHeir(state)} onClick={() => onName(b)}>
-              <i className="dot" style={{ background: BLOC_COLOR[b] }} aria-hidden /> {blocName(b)}
-            </button>
-          ))}
-        </div>
+        <>
+          <p className="small muted">{t('heirNote', { cost: SUCCESSION.nameCost })}</p>
+          <ul className="heir-list" aria-label={t('heirCandidates')}>
+            {heirChoices(state).map((c) => (
+              <li key={c.id}>
+                <HeirCard id={c.id}>
+                  <button className="btn tiny" disabled={!canNameHeir(state, c.id)} onClick={() => onName(c.id)}>
+                    {t('nameThisHeir')} (−{SUCCESSION.nameCost})
+                  </button>
+                </HeirCard>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
       {onRemove && sc.status === 'named' && (
         <button className="btn tiny danger" disabled={!canRemoveHeir(state)} onClick={onRemove} title={t('removeNote', { cost: SUCCESSION.removeCost })}>
           {t('removeHeir')} (−{SUCCESSION.removeCost})
         </button>
       )}
+    </div>
+  );
+}
+
+function HeirCard({ id, children }: { id: string; children?: ReactNode }) {
+  const c = heirCandidate(id);
+  const text = L().heirs[id];
+  if (!c || !text) return null;
+  return (
+    <div className="heir-card">
+      <Portrait traits={c.portrait} size={46} label={text.name} />
+      <div className="heir-body">
+        <div className="heir-head">
+          <strong>{text.name}</strong> <span lang="zh">{text.cn}</span>
+        </div>
+        <div className="heir-meta">
+          <i className="dot" style={{ background: BLOC_COLOR[c.bloc] }} aria-hidden /> {blocName(c.bloc)} · {text.tagline}
+        </div>
+        <p className="heir-bio">{text.bio}</p>
+        {children}
+      </div>
     </div>
   );
 }
@@ -177,6 +213,7 @@ export function DossierPanel({
   onFocus: (b: BlocKey | null) => void;
   onStrike: (b: BlocKey) => void;
 }) {
+  const [reading, setReading] = useState<BlocKey | null>(null);
   return (
     <section className="panel dossiers">
       <h3>
@@ -192,6 +229,9 @@ export function DossierPanel({
           return (
             <li key={b} className={focused ? 'focused' : ''}>
               <div className="dossier-head">
+                <button className="dossier-icon" onClick={() => setReading(b)} title={t('dossierOpen')} aria-label={`${t('dossierOpen')}: ${blocName(b)}`}>
+                  📁
+                </button>
                 <i className="dot" style={{ background: BLOC_COLOR[b] }} aria-hidden />
                 <strong>{blocName(b)}</strong>
                 <span className={`small ${dirt < DOSSIER.premature ? 'muted' : ''}`}>{fileWord(dirt)}</span>
@@ -214,7 +254,101 @@ export function DossierPanel({
           );
         })}
       </ul>
+      {reading && <DossierModal state={state} bloc={reading} onClose={() => setReading(null)} />}
     </section>
+  );
+}
+
+function Redacted({ hint }: { hint: string }) {
+  return (
+    <div className="redacted">
+      <span className="redact-bar" style={{ width: '92%' }} />
+      <span className="redact-bar" style={{ width: '78%' }} />
+      <span className="redact-bar" style={{ width: '85%' }} />
+      <p className="small muted">{hint}</p>
+    </div>
+  );
+}
+
+const LOCK_HINT: Record<DossierSection, 'dossierLockedFigures' | 'dossierLockedCases' | 'dossierLockedNotes'> = {
+  figures: 'dossierLockedFigures',
+  cases: 'dossierLockedCases',
+  notes: 'dossierLockedNotes',
+};
+
+/** A faction's file, read in a folder. Sections open as evidence and investigations build up. */
+export function DossierModal({ state, bloc, onClose }: { state: GameState; bloc: BlocKey; onClose: () => void }) {
+  const file = L().dossiers[bloc];
+  const access = dossierAccess(state, bloc);
+  const fileRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    fileRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  if (!file) return null;
+  const dirt = state.blocs[bloc].dirt;
+  const n = state.investigations?.[bloc] ?? 0;
+  const figures = publicEntries(state, file.figures);
+  const cases = publicEntries(state, file.cases);
+  return (
+    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={file.codename} onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <article className="dossier-file" ref={fileRef} tabIndex={-1}>
+        <div className="dossier-tab" aria-hidden>
+          {blocName(bloc)}
+        </div>
+        <header>
+          <span className="dossier-stamp" lang="zh">
+            绝密 <small>{t('dossierStamp')}</small>
+          </span>
+          <p className="dossier-code">{file.codename}</p>
+          <h2>{blocName(bloc)}</h2>
+          <div className="sc-row">
+            <span>{t('dossierEvidence')}</span>
+            <Bar value={dirt} tone="#6b4e2e" label={t('dossierEvidence')} />
+            <strong>{fileWord(dirt)}</strong>
+          </div>
+          <p className="small">{t('dossierInvestigations', { n })}</p>
+        </header>
+        <section>
+          <h3>{t('dossierOverview')}</h3>
+          <p>{file.overview}</p>
+        </section>
+        <section>
+          <h3>{t('dossierFigures')}</h3>
+          {access.figures ? (
+            <ul>{figures.map((f, i) => <li key={i}>{f.text}</li>)}</ul>
+          ) : (
+            <Redacted hint={t(LOCK_HINT.figures)} />
+          )}
+        </section>
+        <section>
+          <h3>{t('dossierCases')}</h3>
+          {!access.cases ? (
+            <Redacted hint={t(LOCK_HINT.cases)} />
+          ) : cases.length ? (
+            <ul className="dossier-cases">{cases.map((c, i) => <li key={i}>{c.text}</li>)}</ul>
+          ) : (
+            <p className="small muted">{t('dossierNothingYet')}</p>
+          )}
+        </section>
+        <section>
+          <h3>{t('dossierNotes')}</h3>
+          {access.notes ? (
+            <ul className="dossier-notes">{file.notes.map((x, i) => <li key={i}>{x}</li>)}</ul>
+          ) : (
+            <Redacted hint={t(LOCK_HINT.notes)} />
+          )}
+        </section>
+        <footer>
+          <p className="small muted">{t('dossierSourcing')}</p>
+          <button className="btn" onClick={onClose}>
+            {t('dossierClose')}
+          </button>
+        </footer>
+      </article>
+    </div>
   );
 }
 
@@ -229,7 +363,7 @@ export function StatecraftPanel({
   state: GameState;
   onCensorship: (v: number) => void;
   onPosture: (p: Posture) => void;
-  onName: (b: BlocKey) => void;
+  onName: (id: string) => void;
   onRemove: () => void;
 }) {
   return (
