@@ -1,5 +1,5 @@
 // The Foreign Affairs panel: the world map first, then the tone dial, regional moves, ports, blocs,
-// the Russia line, the United Nations and the axis of upheaval.
+// the United Nations and the axis of upheaval (the Russia line sits under Russia there).
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { REGIONS } from '../engine/types';
@@ -13,21 +13,16 @@ import type { DiploSection, PartnerKey, RegionMove, RussiaStance } from '../cont
 import { L, fmt, t } from '../i18n';
 import { turnToDate } from '../engine/calendar';
 import { WorldRegions, standingColor } from './components';
+import { Collapsible } from './Collapsible';
 
 const D = () => L().diplomacy;
 const r = Math.round;
 
 function Section({ title, cn, note, open = false, children }: { title: string; cn: string; note?: string; open?: boolean; children: ReactNode }) {
   return (
-    <details className="sc-block dip-section" open={open}>
-      <summary>
-        <h4>
-          {title} <span lang="zh">{cn}</span>
-        </h4>
-      </summary>
-      {note && <p className="small muted">{note}</p>}
+    <Collapsible id={`foreign:${cn}`} title={title} cn={cn} note={note} defaultOpen={open}>
       {children}
-    </details>
+    </Collapsible>
   );
 }
 
@@ -333,9 +328,6 @@ export function ForeignPanel({ state, onAct }: { state: GameState; onAct: (op: F
       <Section title={D().blocsTitle} cn="多边" note={D().blocsNote}>
         <SectionMoves state={state} section="blocs" onAct={onAct} />
       </Section>
-      <Section title={D().russiaTitle} cn="中俄" note={fmt(D().russiaNote, { cost: DIPLO.russiaCost, n: DIPLO.russiaCooldown })}>
-        <RussiaChoice state={state} onChange={(stance) => onAct({ kind: 'russia', stance })} />
-      </Section>
       <Section title={D().unTitle} cn="联合国" note={D().unNote}>
         <p className="small">
           <strong>{fmt(D().unVotes, { n: unVotes(state) })}</strong>
@@ -348,6 +340,15 @@ export function ForeignPanel({ state, onAct }: { state: GameState; onAct: (op: F
             <PartnerRow state={state} p={p} />
             <p className="small muted">{D().partnerPayoffs[p]}</p>
             <SectionMoves state={state} section={p} onAct={onAct} />
+            {p === 'russia' && (
+              <div className="dip-sub">
+                <h5>
+                  {D().russiaTitle} <span lang="zh">中俄</span>
+                </h5>
+                <p className="small muted">{fmt(D().russiaNote, { cost: DIPLO.russiaCost, n: DIPLO.russiaCooldown })}</p>
+                <RussiaChoice state={state} onChange={(stance) => onAct({ kind: 'russia', stance })} />
+              </div>
+            )}
           </div>
         ))}
       </Section>
