@@ -22,6 +22,9 @@ import { L, dateLabel, eventText, fmt, t } from '../i18n';
 import { Portrait } from './Portrait';
 import { doctrineOf } from './doctrine';
 import { Presenter, SourceDoc, TableScene } from './scene';
+import { BravoCard } from './bravo';
+import { CardStyleSwitch } from './CardStyleSwitch';
+import { useCardStyle } from './cardStyle';
 import { sourceOf } from '../content/sources';
 import { diplomacyNewsText } from './diplomacy';
 import { provinceNewsText } from './provinces';
@@ -64,7 +67,7 @@ export function meetingOf(ev: EventDef): MeetingKind {
   return ev.meeting ?? 'politburo';
 }
 
-function docNumber(ev: EventDef, turn: number): string {
+export function docNumber(ev: EventDef, turn: number): string {
   let h = 0;
   for (const c of ev.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   const year = turn < 0 ? 2012 : turnToDate(turn).year;
@@ -202,7 +205,7 @@ export function SayingBlock({ id }: { id?: string }) {
 
 // ------------------------------------------------------------------ the meeting table
 
-function choiceMeters(c: Choice): MeterKey[] {
+export function choiceMeters(c: Choice): MeterKey[] {
   return METERS.filter((k) => c.effects?.[k] !== undefined || c.gamble?.success.effects?.[k] !== undefined || c.gamble?.failure.effects?.[k] !== undefined);
 }
 
@@ -256,6 +259,28 @@ export function EventCard({
   onChoose: (choiceId: string) => void;
   onNext: () => void;
 }) {
+  const style = useCardStyle();
+  if (style === 'bravo') return <BravoCard ev={ev} state={state} index={index} total={total} result={result} onChoose={onChoose} onNext={onNext} />;
+  return <AlphaCard ev={ev} state={state} index={index} total={total} result={result} onChoose={onChoose} onNext={onNext} />;
+}
+
+function AlphaCard({
+  ev,
+  state,
+  index,
+  total,
+  result,
+  onChoose,
+  onNext,
+}: {
+  ev: EventDef;
+  state: GameState;
+  index: number;
+  total: number;
+  result: { choiceId: string; deltas?: Effects; outcome?: string; passage?: string } | null;
+  onChoose: (choiceId: string) => void;
+  onNext: () => void;
+}) {
   const text = eventText(ev);
   const choices = availableChoices(ev, state);
   const [hover, setHover] = useState<string | null>(null);
@@ -274,7 +299,10 @@ export function EventCard({
         <span>
           <strong>{mtext.name}</strong> <span lang="zh">{mtext.cn}</span> · {mtext.place}
         </span>
-        <span className="card-count">{t('cardOf', { n: index + 1, total })}</span>
+        <span className="scene-head-right">
+          <CardStyleSwitch />
+          <span className="card-count">{t('cardOf', { n: index + 1, total })}</span>
+        </span>
       </header>
       <Presenter ev={ev} format={format} done={!!result} />
       <SourceDoc ev={ev} state={state} format={format} title={text.title} text={text.text} docNo={docNumber(ev, state.turn)} />

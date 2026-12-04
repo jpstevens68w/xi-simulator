@@ -48,6 +48,26 @@ export const scene = {
     pla: ['The army must not be an afterthought.', 'Our officers will ask why they were not consulted.', 'This leaves our flank exposed.'],
     elders: ['The old comrades will hear of this at Beidaihe.'],
   },
+  /** Prototype Bravo: the room seen from your chair (src/ui/bravo.tsx). */
+  bravo: {
+    switchLabel: 'Event card prototype',
+    names: { alpha: 'Alpha', bravo: 'Bravo' },
+    alt: 'Qinzheng Hall, seen from your chair at the head of the table: six members of the Standing Committee around a lacquered table, tea cups, a microphone, and the briefing paper under your hands.',
+    slip: 'Your instruction',
+    hint: 'Tap an option to hear the room. Tap it again, or press the microphone, to sign.',
+    sign: 'Sign it',
+    announce: 'Announce',
+    micIdle: 'Choose first',
+    sealed: 'Circled and read',
+    minutes: 'Minutes of the meeting',
+    prologueQuiet: 'The room waits for you.',
+    stance: {
+      idle: 'Waiting to hear what you decide.',
+      support: 'Nods. They will back this.',
+      oppose: 'Frowns. They will vote against this.',
+      silent: 'Looks at the papers. They will not fight it.',
+    },
+  },
   /** Objections tied to the meter an option hurts most. */
   meterObjections: {
     mood: 'The people will feel this. Petitions will double.',
