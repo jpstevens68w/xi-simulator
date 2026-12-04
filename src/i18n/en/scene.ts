@@ -60,7 +60,25 @@ export const scene = {
     micIdle: 'Choose first',
     sealed: 'Circled and read',
     minutes: 'Minutes of the meeting',
-    prologueQuiet: 'The room waits for you.',
+    /** 2012, before you take office: you advise from a side seat; the chair decides. */
+    advise: {
+      alt: 'Qinzheng Hall in 2012, seen from a seat partway down the table: the outgoing General Secretary in the chair at the head, Standing Committee members on both sides, tea cups and red folders.',
+      slip: 'Your view',
+      hint: 'You are not in the chair yet. Tap an option to weigh it, then pass your note up the table.',
+      sign: 'Pass the note',
+      mic: 'Not your chair yet',
+      quiet: 'Nobody looks your way. Not yet.',
+      chair: 'The chair',
+      chairRole: 'General Secretary, until November',
+      chairLine: 'Noted. Your view goes into the minutes.',
+      minutes: 'Minutes, as the chair summed up',
+    },
+    /** The move to the head of the table on the first card after you take office. */
+    seat: {
+      date: '15 November 2012',
+      line: 'You leave your old seat and walk to the head of the table. The room stands until you sit down.',
+      skip: 'Skip to your new chair',
+    },
     stance: {
       idle: 'Waiting to hear what you decide.',
       support: 'Nods. They will back this.',
