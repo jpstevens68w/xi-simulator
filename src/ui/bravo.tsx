@@ -1,7 +1,7 @@
 // Prototype Bravo: the event card seen from your chair at the head of the Standing Committee table.
 // The illustration is the whole card. The item arrives as the briefing paper under your hands, the
 // options are drafted on an instruction slip and ink in when you sign one, and the six seated members
-// are hotspots: whoever is speaking gets the spotlight and a speech bubble, the others react.
+// are hotspots: whoever is speaking gets a warm light and a speech bubble, the others react.
 // Presentation only: effects and votes come from the same engine calls as Prototype Alpha.
 import { useEffect, useRef, useState } from 'react';
 import type { BlocKey, Effects, EventDef, GameState, PendingVote } from '../engine/types';

@@ -3469,7 +3469,9 @@ button:disabled {
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.35s ease;
-  background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255, 236, 180, 0.12) 0, rgba(255, 236, 180, 0.04) 9cqw, rgba(15, 4, 2, 0.5) 17cqw);
+  /* a warm light on whoever is speaking; the rest of the room keeps its own light */
+  background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255, 230, 170, 0.28) 0, rgba(255, 230, 170, 0.1) 7cqw, transparent 13cqw);
+  mix-blend-mode: screen;
 }
 .bravo-room.lit .bravo-spot {
   opacity: 1;
