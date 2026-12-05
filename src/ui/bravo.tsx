@@ -13,7 +13,7 @@ import { BLOC_COLOR, Deltas, METER_COLOR, METER_GLYPH, SayingBlock, choiceMeters
 import { SourceDoc, hash, interjections } from './scene';
 import { CardStyleSwitch } from './CardStyleSwitch';
 
-type Seat = { bloc: BlocKey; x: number; y: number; plateUp?: boolean };
+type Seat = { bloc: BlocKey; x: number; y: number; plateUp?: boolean; plateLow?: boolean };
 type Room = { military?: boolean; art: string; seats: Seat[]; mic: { x: number; y: number }; window: { x: number; y: number; w: number; h: number }; speaker: number };
 
 /** From 15 November 2012: your chair at the head of the table. Seat positions are where heads are, in percent of the image. */
@@ -61,6 +61,22 @@ const CMC: Room = {
   ],
   mic: { x: 50, y: 70 },
   window: { x: 0, y: 0, w: 0, h: 0 },
+  speaker: 0,
+};
+
+/** The Jingxi Hotel: plenums and the Central Economic Work Conference, a working room in a Beijing winter. */
+const JINGXI: Room = {
+  art: './scene/jingxi.webp',
+  seats: [
+    { bloc: 'tuanpai', x: 11, y: 36 }, // mid-sentence
+    { bloc: 'princelings', x: 23, y: 39, plateLow: true }, // chin on hand
+    { bloc: 'pla', x: 31, y: 40 }, // in uniform
+    { bloc: 'jiang', x: 70, y: 41 }, // grey-haired
+    { bloc: 'xi', x: 81, y: 40, plateLow: true }, // writing
+    { bloc: 'security', x: 92, y: 37 }, // hands clasped
+  ],
+  mic: { x: 49.5, y: 73 },
+  window: { x: 79, y: 2, w: 21, h: 40 },
   speaker: 0,
 };
 
@@ -132,7 +148,7 @@ export function BravoCard({
   const b = L().scene.bravo;
   // Before you take office you advise from a side seat; afterwards the chair is yours.
   const advising = state.phase === 'prologue' || ev.meeting === 'prologue';
-  const room = advising ? SIDE_SEAT : phone ? RED_PHONE : meeting === 'cmc' ? CMC : HEAD_OF_TABLE;
+  const room = advising ? SIDE_SEAT : phone ? RED_PHONE : meeting === 'cmc' ? CMC : meeting === 'plenum' || meeting === 'cewc' ? JINGXI : HEAD_OF_TABLE;
   const SEATS = room.seats;
   const [moving, setMoving] = useState(() => !advising && !phone && !seated && state.turn === 0 && index === 0 && !result);
   useEffect(() => {
@@ -196,7 +212,7 @@ export function BravoCard({
       </header>
 
       <div className={`bravo-room ${phone ? 'office' : ''} ${spot ? 'lit' : ''} ${advising ? 'advising' : ''} ${moving ? 'moving' : ''}`} aria-label={t('aroundTable')}>
-        <img className="bravo-art" src={room.art} alt={advising ? b.advise.alt : phone ? b.phone.alt : meeting === 'cmc' ? b.cmcAlt : b.alt} draggable={false} />
+        <img className="bravo-art" src={room.art} alt={advising ? b.advise.alt : phone ? b.phone.alt : meeting === 'cmc' ? b.cmcAlt : meeting === 'plenum' || meeting === 'cewc' ? b.jingxiAlt : b.alt} draggable={false} />
         <div
           className={`bravo-window ${smog ? 'smog' : ''}`}
           aria-hidden
@@ -215,7 +231,7 @@ export function BravoCard({
             return (
               <button
                 key={s.bloc}
-                className={`bravo-seat ${st} ${talking ? 'talking' : ''} ${inspect === s.bloc ? 'open' : ''} ${s.plateUp ? 'plate-up' : ''} ${s.x > 92 ? 'edge-r' : ''}`}
+                className={`bravo-seat ${st} ${talking ? 'talking' : ''} ${inspect === s.bloc ? 'open' : ''} ${s.plateUp ? 'plate-up' : ''} ${s.plateLow ? 'plate-low' : ''} ${s.x > 92 ? 'edge-r' : ''}`}
                 style={{ ['--x' as string]: `${s.x}%`, ['--y' as string]: `${s.y}%`, ['--tint' as string]: BLOC_COLOR[s.bloc] }}
                 onClick={() => setInspect((cur) => (cur === s.bloc ? null : s.bloc))}
                 aria-label={`${L().blocs[s.bloc].name}, ${Math.round(state.blocs[s.bloc].strength)}%`}

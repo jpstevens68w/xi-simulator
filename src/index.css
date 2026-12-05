@@ -4103,3 +4103,6 @@ button:disabled {
 .bravo-bubble.free::after {
   display: none;
 }
+.bravo-seat.plate-low .plate {
+  bottom: -9%;
+}
