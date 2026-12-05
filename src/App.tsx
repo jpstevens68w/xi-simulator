@@ -239,43 +239,50 @@ export default function App() {
     force((n) => n + 1);
   };
 
+  const brand = (
+    <div className="brand">
+      <span className="brand-star" aria-hidden>
+        ★
+      </span>
+      <span className="brand-name">{t('gameTitle')}</span>
+    </div>
+  );
+  const dateBlock = game && (
+    <div className="date">
+      <strong>{game.turn < 0 ? '2012' : dateLabel(turnToDate(Math.min(game.turn, FINAL_TURN)).year, turnToDate(Math.min(game.turn, FINAL_TURN)).quarter)}</strong>
+      <div className="progress" aria-hidden>
+        <div style={{ width: `${Math.max(0, Math.min(100, (game.turn / FINAL_TURN) * 100))}%` }} />
+      </div>
+      <small>
+        {START_YEAR} → 2035
+      </small>
+    </div>
+  );
+  const tools = (
+    <nav className="tools">
+      {game && game.phase !== 'ended' && (
+        <>
+          <button className="btn small" onClick={doSave}>
+            {t('save')}
+          </button>
+          <button className="btn small" onClick={doLoad}>
+            {t('load')}
+          </button>
+          <button className="btn small" onClick={() => setConfirmNew(true)}>
+            {t('menu')}
+          </button>
+        </>
+      )}
+      <button className="btn small icon" onClick={toggleMute} aria-label={muted ? t('unmute') : t('mute')} title={muted ? t('unmute') : t('mute')}>
+        {muted ? '🔇' : '🔊'}
+      </button>
+    </nav>
+  );
   const header = (
     <header className="topbar">
-      <div className="brand">
-        <span className="brand-star" aria-hidden>
-          ★
-        </span>
-        <span className="brand-name">{t('gameTitle')}</span>
-      </div>
-      {game && (
-        <div className="date">
-          <strong>{game.turn < 0 ? '2012' : dateLabel(turnToDate(Math.min(game.turn, FINAL_TURN)).year, turnToDate(Math.min(game.turn, FINAL_TURN)).quarter)}</strong>
-          <div className="progress" aria-hidden>
-            <div style={{ width: `${Math.max(0, Math.min(100, (game.turn / FINAL_TURN) * 100))}%` }} />
-          </div>
-          <small>
-            {START_YEAR} → 2035
-          </small>
-        </div>
-      )}
-      <nav className="tools">
-        {game && game.phase !== 'ended' && (
-          <>
-            <button className="btn small" onClick={doSave}>
-              {t('save')}
-            </button>
-            <button className="btn small" onClick={doLoad}>
-              {t('load')}
-            </button>
-            <button className="btn small" onClick={() => setConfirmNew(true)}>
-              {t('menu')}
-            </button>
-          </>
-        )}
-        <button className="btn small icon" onClick={toggleMute} aria-label={muted ? t('unmute') : t('mute')} title={muted ? t('unmute') : t('mute')}>
-          {muted ? '🔇' : '🔊'}
-        </button>
-      </nav>
+      {brand}
+      {dateBlock}
+      {tools}
     </header>
   );
 
@@ -308,6 +315,8 @@ export default function App() {
         }
       : null;
   const prologue = game.phase === 'prologue';
+  // The quarter board folds the header into its left column (title, tools, date), so the meters can sit at the very top.
+  const withLine = !showEnd && game.phase !== 'plan' && !prologue;
 
   if (prologue && story) {
     return (
@@ -321,7 +330,7 @@ export default function App() {
 
   return (
     <div className="app">
-      {header}
+      {!withLine && header}
       {/* In the quarter board the meters sit in the centre column (see .board > .dashboard), so both side columns start at the top. */}
       {!showEnd && (prologue || game.phase === 'plan') && (
         <div className="dashboard">
@@ -362,6 +371,11 @@ export default function App() {
           )}
           {!prologue && (
             <aside className="side-line" aria-label={t('tabLine')}>
+              <header className="side-head">
+                {brand}
+                {tools}
+              </header>
+              <div className="panel date-panel">{dateBlock}</div>
               <AxesPanel state={game} showWorld={false} />
               {current?.saying && (
                 <div className="panel line-saying">
