@@ -84,11 +84,6 @@ export const scene = {
       hint: 'Tap an option to weigh it. Tap it again, or press the handset, to give your answer.',
     },
     /** The move to the head of the table on the first card after you take office. */
-    seat: {
-      date: '15 November 2012',
-      line: 'You leave your old seat and walk to the head of the table. The room stands until you sit down.',
-      skip: 'Skip to your new chair',
-    },
     stance: {
       idle: 'Waiting to hear what you decide.',
       support: 'Nods. They will back this.',

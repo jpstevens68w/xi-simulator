@@ -1,9 +1,9 @@
-// Prototype Bravo: the event card seen from your chair at the head of the Standing Committee table.
+// The event card (Prototype Bravo): seen from your chair at the head of the Standing Committee table.
 // The illustration is the whole card. The item arrives as the briefing paper under your hands, the
 // options are drafted on an instruction slip and ink in when you sign one, and the six seated members
-// are hotspots: a bloc that objects gets a warm light and a speech bubble, the others react. The presenter's
+// are hotspots: hovering an option dims the room around the blocs that speak to it, the others react. The presenter's
 // words come on a routing slip clipped to the paper, so no named person is pinned on a generic figure.
-// Presentation only: effects and votes come from the same engine calls as Prototype Alpha.
+// Presentation only: effects and votes come from the engine.
 import { useEffect, useRef, useState } from 'react';
 import type { BlocKey, Effects, EventDef, GameState, PendingVote } from '../engine/types';
 import { analyzeChoice, availableChoices } from '../engine/game';
@@ -33,6 +33,8 @@ const HEAD_OF_TABLE: Room = {
 };
 
 /** 2012, before you take office: a seat partway down the table, with the outgoing General Secretary in the chair. */
+const CAN_HOVER = typeof window !== 'undefined' && !!window.matchMedia?.('(hover: hover)').matches;
+
 const SIDE_SEAT: Room = {
   art: './scene/qinzheng-hall-2012.webp',
   seats: [
@@ -109,7 +111,6 @@ const RED_PHONE: Room = {
 const CHAIR = { x: 46, y: 34 };
 
 /** Play the take-your-seat move once per page load, on the first card after you take office. */
-let seated = false;
 
 type Stance = 'idle' | 'support' | 'oppose' | 'silent';
 const stanceOf = (b: BlocKey, vote: PendingVote | null): Stance =>
@@ -179,14 +180,6 @@ export function BravoCard({
   const advising = state.phase === 'prologue' || ev.meeting === 'prologue';
   const room = advising ? SIDE_SEAT : phone ? RED_PHONE : meeting === 'cmc' ? CMC : meeting === 'plenum' || meeting === 'cewc' ? JINGXI : meeting === 'congress' || meeting === 'two_sessions' ? GREAT_HALL : HEAD_OF_TABLE;
   const SEATS = room.seats;
-  const [moving, setMoving] = useState(() => !advising && !phone && !seated && state.turn === 0 && index === 0 && !result);
-  useEffect(() => {
-    if (!moving) return;
-    seated = true;
-    const id = window.setTimeout(() => setMoving(false), 3400);
-    return () => window.clearTimeout(id);
-  }, [moving]);
-
   // Tap (or hover, or focus) an option to hear the room; tap it again, press Sign, or press the microphone to decide.
   const [picked, setPicked] = useState<string | null>(null);
   const [hover, setHover] = useState<string | null>(null);
@@ -213,7 +206,11 @@ export function BravoCard({
   const who = L().characters[ev.character as keyof ReturnType<typeof L>['characters']] ?? { name: ev.character, role: '' };
     // Only blocs speak in the room; the presenter's words travel on the routing slip clipped to the paper.
   const speaking = result || phone ? null : voices.length ? voices[0].seat : null;
-  const spot = speaking !== null ? SEATS[speaking] : advising && result ? CHAIR : phone && live ? { x: room.mic.x, y: room.mic.y - 20 } : null;
+  const spot = advising && result ? CHAIR : phone && live ? { x: room.mic.x, y: room.mic.y - 20 } : null;
+  // Hovering an option dims the room and lights every bloc that has something to say about it.
+  // Touch screens cannot hover, so there the tapped option does the same.
+  const dimOn = live && !phone && voices.length > 0 && (hover !== null || !CAN_HOVER);
+  const holes = voices.map((v) => `radial-gradient(circle at ${SEATS[v.seat].x}% ${SEATS[v.seat].y + 6}%, transparent 0, transparent 6cqw, #000 11cqw)`).join(', ');
   const intro = L().scene.intro[format][hash(ev.id) % L().scene.intro[format].length];
 
   // The window shows the country: smog when the public mood sours or the item is about the air, night for the red phone.
@@ -237,12 +234,17 @@ export function BravoCard({
         <span className="card-count">{t('cardOf', { n: index + 1, total })}</span>
       </header>
 
-      <div className={`bravo-room ${phone ? 'office' : ''} ${spot ? 'lit' : ''} ${advising ? 'advising' : ''} ${moving ? 'moving' : ''} ${room.crowd ? 'crowd' : ''}`} aria-label={t('aroundTable')}>
+      <div className={`bravo-room ${phone ? 'office' : ''} ${spot ? 'lit' : ''} ${advising ? 'advising' : ''} ${room.crowd ? 'crowd' : ''}`} aria-label={t('aroundTable')}>
         <img className="bravo-art" src={room.art} alt={advising ? b.advise.alt : phone ? b.phone.alt : meeting === 'cmc' ? b.cmcAlt : meeting === 'plenum' || meeting === 'cewc' ? b.jingxiAlt : meeting === 'congress' || meeting === 'two_sessions' ? b.hallAlt : b.alt} draggable={false} />
         <div
           className={`bravo-window ${smog ? 'smog' : ''}`}
           aria-hidden
           style={{ left: `${room.window.x}%`, top: `${room.window.y}%`, width: `${room.window.w}%`, height: `${room.window.h}%` }}
+        />
+        <div
+          className={`bravo-dim ${dimOn ? 'on' : ''}`}
+          aria-hidden
+          style={holes ? { maskImage: holes, WebkitMaskImage: holes } : undefined}
         />
         <div
           className="bravo-spot"
@@ -304,15 +306,6 @@ export function BravoCard({
           </button>
         )}
 
-        {moving && (
-          <button className="bravo-take-seat" onClick={() => setMoving(false)} aria-label={b.seat.skip}>
-            <img src={SIDE_SEAT.art} alt="" draggable={false} />
-            <span className="take-seat-caption">
-              <b>{b.seat.date}</b>
-              {b.seat.line}
-            </span>
-          </button>
-        )}
       </div>
 
       {caption && (

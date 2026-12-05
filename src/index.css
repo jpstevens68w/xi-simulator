@@ -3197,6 +3197,20 @@ button:disabled {
   background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255, 230, 170, 0.28) 0, rgba(255, 230, 170, 0.1) 7cqw, transparent 13cqw);
   mix-blend-mode: screen;
 }
+/* hovering an option: the room dims except around the blocs that speak to it (holes cut by a mask per seat) */
+.bravo-dim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: rgba(15, 4, 2, 0.5);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+.bravo-dim.on {
+  opacity: 1;
+}
 .bravo-room.lit .bravo-spot {
   opacity: 1;
 }
@@ -3731,88 +3745,6 @@ button:disabled {
   background: #5a5a5a;
 }
 
-/* the move to the head of the table: the 2012 view pushes in towards the chair and dissolves into yours */
-.bravo-take-seat {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  border: 0;
-  padding: 0;
-  background: transparent;
-  cursor: pointer;
-  animation: seat-out 3.4s ease-in-out forwards;
-}
-.bravo-take-seat img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform-origin: 46% 38%;
-  animation: seat-push 3.4s ease-in-out forwards;
-}
-.bravo-room.moving .bravo-art {
-  animation: seat-settle 3.4s ease-out;
-}
-.take-seat-caption {
-  position: absolute;
-  left: 50%;
-  bottom: 8%;
-  transform: translateX(-50%);
-  width: min(80%, 560px);
-  background: rgba(20, 6, 4, 0.78);
-  color: #fff5dc;
-  border-radius: 6px;
-  padding: 0.6em 1em;
-  font-size: clamp(12px, 1.8cqw, 17px);
-  font-style: italic;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.take-seat-caption b {
-  font: 600 0.8em/1 var(--display);
-  font-style: normal;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
-@keyframes seat-push {
-  0%,
-  25% {
-    transform: scale(1);
-    filter: blur(0);
-  }
-  100% {
-    transform: scale(2.1);
-    filter: blur(3px);
-  }
-}
-@keyframes seat-out {
-  0%,
-  60% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes seat-settle {
-  0%,
-  55% {
-    transform: scale(1.12) translateY(-2%);
-  }
-  100% {
-    transform: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bravo-take-seat,
-.bravo-take-seat img,
-.bravo-room.moving .bravo-art {
-    animation-duration: 0.01s;
-  }
-}
 .bravo-seat.plate-up .plate {
   bottom: auto;
   top: 30%;
