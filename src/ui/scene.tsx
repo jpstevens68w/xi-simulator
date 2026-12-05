@@ -1,8 +1,7 @@
 // Shared pieces of the event card (src/ui/bravo.tsx): the paper an item arrives on (red-header
-// document, internal reference, cable, Weibo screenshot, red phone transcript) and the objections
-// blocs raise against an option. Presentation only: nothing here changes an effect or a vote.
-import { METERS } from '../engine/types';
-import type { Choice, EventDef, GameState, MeterKey, PendingVote } from '../engine/types';
+// document, internal reference, cable, Weibo screenshot, red phone transcript) and what the blocs
+// around the table say about an option. Presentation only: nothing here changes an effect or a vote.
+import type { BlocKey, Choice, EventDef, GameState, PendingVote } from '../engine/types';
 import { turnToDate } from '../engine/calendar';
 import type { SourceFormat } from '../content/sources';
 import { L, fmt } from '../i18n';
@@ -15,29 +14,30 @@ export function hash(s: string): number {
 
 const pick = <T,>(list: readonly T[], seed: string): T => list[hash(seed) % list.length];
 
-/** The meter an option hurts most, if any. */
-function worstMeter(c: Choice): MeterKey | null {
-  let worst: MeterKey | null = null;
-  let low = 0;
-  for (const k of METERS) {
-    const v = c.effects?.[k] ?? 0;
-    if (v < low) {
-      low = v;
-      worst = k;
-    }
-  }
-  return worst;
-}
+export type VoiceStance = 'support' | 'oppose' | 'aside';
+export type Voice = { bloc: BlocKey; line: string; stance: VoiceStance };
 
-/** Up to two objections, strongest bloc first: the first names the meter at risk, the second speaks in the bloc's voice. */
-export function interjections(state: GameState, ev: EventDef, c: Choice, vote: PendingVote) {
-  const loud = [...vote.opponents].sort((a, b) => state.blocs[b].strength - state.blocs[a].strength).slice(0, 2);
-  const meter = worstMeter(c);
-  return loud.map((b, i) => {
-    const seed = `${ev.id}:${c.id}:${b}`;
-    const line = i === 0 && meter ? L().scene.meterObjections[meter] : pick(L().scene.objections[b], seed);
-    return { bloc: b, line };
-  });
+/**
+ * Everyone in the room with something to say about an option: every bloc that opposes it, then every
+ * bloc that supports it (strongest first), then any wry asides written for blocs that do not care.
+ * Lines come from src/i18n/en/quips.ts; a bloc that takes a side with no line written falls back on
+ * a stock line in its own voice, so a bloc that moves never moves in silence.
+ */
+export function roomVoices(state: GameState, ev: EventDef, c: Choice, vote: PendingVote): Voice[] {
+  const written = L().quips[ev.textKey ?? ev.id]?.[c.id] ?? {};
+  const own = written as Partial<Record<BlocKey, string>>;
+  const asides = (written.aside ?? {}) as Partial<Record<BlocKey, string>>;
+  const loudest = (list: BlocKey[]) => [...list].sort((a, b) => state.blocs[b].strength - state.blocs[a].strength);
+  const say = (b: BlocKey, stance: 'support' | 'oppose'): Voice => {
+    const stock = L().stanceLines[stance][b as keyof ReturnType<typeof L>['stanceLines']['support']] ?? [];
+    return { bloc: b, stance, line: own[b] ?? pick(stock, `${ev.id}:${c.id}:${b}`) ?? '' };
+  };
+  const taken = new Set<BlocKey>([...vote.supporters, ...vote.opponents]);
+  return [
+    ...loudest(vote.opponents).map((b) => say(b, 'oppose')),
+    ...loudest(vote.supporters).map((b) => say(b, 'support')),
+    ...(Object.keys(asides) as BlocKey[]).filter((b) => !taken.has(b) && asides[b]).map((b) => ({ bloc: b, stance: 'aside' as const, line: asides[b] as string })),
+  ].filter((v) => v.line);
 }
 
 // ------------------------------------------------------------------ the paper the item arrives on

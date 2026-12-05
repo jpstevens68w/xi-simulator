@@ -1,5 +1,5 @@
 // Strings for the meeting scene around the event card (src/ui/scene.tsx):
-// the presenter's opening line, the source formats and the objections members raise.
+// the presenter's opening line and the source formats. What the blocs say is in ./quips.ts.
 
 export const scene = {
   ui: {
@@ -38,16 +38,8 @@ export const scene = {
     chief_of_staff: '@热心市民小王',
     default: '@用户7731905',
   } as Record<string, string>,
-  /** Objections a bloc raises, in its own voice. */
-  objections: {
-    xi: ['With respect, this is not the line we agreed on.', 'This will be read as weakness.'],
-    tuanpai: ['The provinces cannot carry this.', 'Ordinary people will pay for this. We should hear from the grassroots first.', 'Collective leadership means we discuss before we decide.'],
-    jiang: ['Shanghai will not like this. Neither will the markets.', 'Business confidence is fragile enough already.', 'Let us not throw away what reform has built.'],
-    princelings: ['Our fathers did not build this country to see it done by halves.', 'This lacks resolve.'],
-    security: ['Stability comes first. This opens a door we cannot close.', 'Public security cannot guarantee order if we do this.'],
-    pla: ['The army must not be an afterthought.', 'Our officers will ask why they were not consulted.', 'This leaves our flank exposed.'],
-    elders: ['The old comrades will hear of this at Beidaihe.'],
-  },
+  /** The tag after a bloc's name when it speaks on an option. */
+  voice: { support: 'for', oppose: 'against', aside: 'aside' },
   /** The event card: the room seen from your chair (src/ui/bravo.tsx). */
   bravo: {
     alt: 'Qinzheng Hall, seen from your chair at the head of the table: six members of the Standing Committee around a lacquered table, tea cups, a microphone, and the briefing paper under your hands.',
@@ -90,13 +82,5 @@ export const scene = {
       oppose: 'Frowns. They will vote against this.',
       silent: 'Looks at the papers. They will not fight it.',
     },
-  },
-  /** Objections tied to the meter an option hurts most. */
-  meterObjections: {
-    mood: 'The people will feel this. Petitions will double.',
-    economy: 'Growth will pay for this, and growth is what keeps us here.',
-    military: 'The generals will take this badly.',
-    international: 'The world will read this the wrong way.',
-    power: 'This weakens the centre. Others will notice.',
   },
 };
