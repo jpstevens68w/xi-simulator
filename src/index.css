@@ -3926,3 +3926,10 @@ button:disabled {
   font-style: italic;
   font-size: 15px;
 }
+
+/* painted portraits keep the drawn portrait's 120:140 frame */
+img.portrait.painted {
+  object-fit: cover;
+  object-position: 50% 20%;
+  background: #5a1a12;
+}

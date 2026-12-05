@@ -1,4 +1,4 @@
-import type { PortraitTraits } from '../content/characters';
+import { CHARACTERS, type PortraitTraits } from '../content/characters';
 
 /** Facial expression, used by the meeting scene to show how a seat reacts to the option under the cursor. */
 export type PortraitMood = 'neutral' | 'pleased' | 'frown' | 'away' | 'listen';
@@ -132,4 +132,49 @@ export function Portrait({
       <rect x="1.5" y="1.5" width="117" height="137" fill="none" stroke="#f2c14e" strokeWidth="3" />
     </svg>
   );
+}
+
+/**
+ * Characters with a painted portrait in public/portraits/<id>.webp (Joe's art).
+ * Add an id here when its file lands; everyone else keeps the drawn portrait.
+ */
+export const PAINTED = new Set([
+  'chief_of_staff',
+  'wang_yi',
+  'general_zhao',
+  'director_bai',
+  'wang_qishan',
+  'zhou_xiaochuan',
+  'secretary_ma',
+  'liu_he',
+  'dr_qian',
+  'li_keqiang',
+  'aunt_zhang',
+  'ambassador',
+  'madam_su',
+  'lucy_hou',
+  'speechwriter',
+  'li_zhanshu',
+  'zhao_leji',
+  'wang_yang',
+  'zhang_dejiang',
+  'liu_yunshan',
+]);
+
+/** A character's face: the painted portrait where there is one, otherwise the drawn one. */
+export function CharacterFace({ id, size = 120, label }: { id: string; size?: number; label: string }) {
+  const c = CHARACTERS[id] ?? CHARACTERS.chief_of_staff;
+  if (PAINTED.has(id)) {
+    return (
+      <img
+        className="portrait painted"
+        src={`./portraits/${id}.webp`}
+        alt={label}
+        width={size}
+        height={Math.round((size * 140) / 120)}
+        loading="lazy"
+      />
+    );
+  }
+  return <Portrait traits={c.portrait} size={size} label={label} />;
 }

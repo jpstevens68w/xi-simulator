@@ -17,7 +17,7 @@ import { SAYINGS } from '../content/sayings';
 import { formulation } from '../content/speeches';
 import { REGION_LABELS, WORLD_PATHS, WORLD_VIEWBOX } from '../content/worldmap';
 import { L, dateLabel, eventText, fmt, t } from '../i18n';
-import { Portrait } from './Portrait';
+import { CharacterFace } from './Portrait';
 import { doctrineOf } from './doctrine';
 import { BravoCard } from './bravo';
 import { diplomacyNewsText } from './diplomacy';
@@ -168,11 +168,10 @@ export function Deltas({ deltas }: { deltas?: Effects }) {
 }
 
 export function CharacterBadge({ id, size = 120 }: { id: string; size?: number }) {
-  const c = CHARACTERS[id] ?? CHARACTERS.chief_of_staff;
   const text = L().characters[id as keyof Loc['characters']] ?? { name: id, role: '' };
   return (
     <div className="character">
-      <Portrait traits={c.portrait} size={size} label={text.name} />
+      <CharacterFace id={id} size={size} label={text.name} />
       <div className="character-text">
         <strong>{text.name}</strong>
         <small>{text.role}</small>
@@ -217,7 +216,7 @@ export function MeetingTable({ state, stance }: { state: GameState; stance: Pend
           return (
             <div key={b} className={`seat ${s}`} title={`${blocName(b)}${word ? `: ${word}` : ''}`}>
               {member && CHARACTERS[member] ? (
-                <Portrait traits={CHARACTERS[member].portrait} size={40} label={blocName(b)} />
+                <CharacterFace id={member} size={40} label={blocName(b)} />
               ) : (
                 <span className="seat-glyph" style={{ background: BLOC_COLOR[b] }} aria-hidden>
                   {L().blocs[b].cn.slice(0, 1)}

@@ -11,8 +11,7 @@ import { sourceOf } from '../content/sources';
 import { L, eventText, t } from '../i18n';
 import { BLOC_COLOR, Deltas, METER_COLOR, METER_GLYPH, SayingBlock, choiceMeters, docNumber, meetingOf } from './components';
 import { SourceDoc, hash, interjections } from './scene';
-import { CHARACTERS } from '../content/characters';
-import { Portrait } from './Portrait';
+import { CharacterFace } from './Portrait';
 
 type Seat = { bloc: BlocKey; x: number; y: number; plateUp?: boolean; plateLow?: boolean };
 type Room = { military?: boolean; crowd?: boolean; art: string; seats: Seat[]; mic: { x: number; y: number }; window: { x: number; y: number; w: number; h: number }; speaker: number };
@@ -118,18 +117,11 @@ const stanceOf = (b: BlocKey, vote: PendingVote | null): Stance =>
 
 /** The cover note (呈批件) clipped to the briefing paper: who sent the item up, and what they said as they did. */
 function RoutingSlip({ id, name, role, line }: { id: string; name: string; role: string; line: string }) {
-  const c = CHARACTERS[id] ?? CHARACTERS.chief_of_staff;
-  const [art, setArt] = useState(true);
   return (
     <aside className="bravo-routing">
       <span className="clip" aria-hidden />
       <div className="routing-face">
-        {art ? (
-          // Painted portraits drop in as public/portraits/<character id>.webp; until then the drawn portrait stands in.
-          <img src={`./portraits/${id}.webp`} alt={name} onError={() => setArt(false)} />
-        ) : (
-          <Portrait traits={c.portrait} size={64} label={name} />
-        )}
+        <CharacterFace id={id} size={64} label={name} />
       </div>
       <div className="routing-text">
         <header>
