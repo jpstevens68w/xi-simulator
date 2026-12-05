@@ -1,24 +1,14 @@
 import { useState } from 'react';
 import { AXES } from '../engine/types';
-import type { Axes, AxisKey, BlocKey, GameState, Posture, RegionKey } from '../engine/types';
-import { dip } from '../engine/diplomacy';
-import type { RussiaStance } from '../content/diplomacy';
-import { ForeignLine } from './diplomacy';
+import type { GameState } from '../engine/types';
 import { turnToDate, FINAL_TURN } from '../engine/calendar';
 import { defaultContent } from '../engine/content';
 import { scoreBreakdown } from '../engine/scoring';
 import { ACHIEVEMENTS } from '../engine/achievements';
-import { planAxisRange, planCensorshipRange } from '../engine/game';
-import type { PlanOptions } from '../engine/game';
 import { verdict } from '../engine/verdict';
-import { speechForPlan } from '../content/speeches';
-import { DossierPanel, InfoControl, SpeechPicker, SuccessionControl } from './statecraft';
-import { TaiwanUsPanel } from './taiwan';
 import { L, dateLabel, t } from '../i18n';
-import { AxesPanel, AxisRow, DoctrineTag, MeterChart, SayingBlock } from './components';
-import { ProvincesPanel } from './provinces';
+import { AxisRow, DoctrineTag, MeterChart, SayingBlock } from './components';
 import { ComicPanel } from './Comic';
-import { NdrcPanel } from './economy';
 
 type Loc = ReturnType<typeof L>;
 
@@ -116,68 +106,6 @@ export function PrologueStory({ onDone, onSkip }: { onDone: () => void; onSkip: 
         </div>
       </section>
     </main>
-  );
-}
-
-export function PlanScreen({
-  state,
-  onExecute,
-  onFocus,
-  onStrike,
-  onNameHeir,
-  onRemoveHeir,
-  onStrait,
-  onNdrc,
-  onProvince,
-}: {
-  state: GameState;
-  onExecute: (axes: Axes, options: PlanOptions) => void;
-  onFocus: (b: BlocKey | null) => void;
-  onStrike: (b: BlocKey) => void;
-  onNameHeir: (id: string) => void;
-  onRemoveHeir: () => void;
-  onStrait: (id: string) => void;
-  onNdrc: (next: GameState, announce?: boolean) => void;
-  onProvince: (next: GameState, quiet?: boolean) => void;
-}) {
-  const plan = defaultContent.plans[state.planIndex];
-  const text = L().plans[plan.id as keyof Loc['plans']];
-  const yearsLeft = turnToDate(FINAL_TURN).year - turnToDate(state.turn).year + 1;
-  const [axes, setAxes] = useState<Axes>({ ...state.axes });
-  const occasion = speechForPlan(plan.id);
-  const [speech, setSpeech] = useState(occasion?.options[0].id ?? '');
-  const [posture, setPosture] = useState<Posture>(state.strait.posture);
-  const [censorship, setCensorship] = useState(state.censorship);
-  const [tone, setTone] = useState(dip(state).tone);
-  const [russia, setRussia] = useState<RussiaStance>(dip(state).russia);
-  const [focus, setFocus] = useState<RegionKey | null>(dip(state).focus);
-  const ranges = Object.fromEntries(AXES.map((a) => [a, planAxisRange(state, a)])) as Record<AxisKey, [number, number]>;
-  return (
-    <section className="plan">
-      <div className="panel plan-intro">
-        <span className="eyebrow">
-          {t('planTitle')} · <span lang="zh">五年规划</span>
-        </span>
-        <h2>{text.name}</h2>
-        <p>{text.blurb}</p>
-        <p className="small">{t('planIntro')}</p>
-        <p className="small">{t('yearsLeft', { n: yearsLeft })}</p>
-        {occasion && <SpeechPicker occasion={occasion} value={speech} onChange={setSpeech} />}
-        <button className="btn primary big" onClick={() => onExecute(axes, { speech, posture, censorship, tone, russia, focus })}>
-          {t('executePlan')}
-        </button>
-      </div>
-      <AxesPanel state={state} axes={axes} ranges={ranges} onChange={(a, v) => setAxes((x) => ({ ...x, [a]: v }))} />
-      <section className="panel statecraft">
-        <InfoControl state={state} value={censorship} range={planCensorshipRange(state)} step={40} onChange={setCensorship} />
-        <ForeignLine state={state} tone={tone} russia={russia} focus={focus} onTone={setTone} onRussia={setRussia} onFocus={setFocus} />
-        <SuccessionControl state={state} onName={onNameHeir} onRemove={onRemoveHeir} />
-      </section>
-      <TaiwanUsPanel state={state} posture={posture} onPosture={setPosture} onAct={onStrait} />
-      <DossierPanel state={state} onFocus={onFocus} onStrike={onStrike} />
-      <NdrcPanel state={state} onUpdate={onNdrc} />
-      <ProvincesPanel state={state} onAct={(s) => onProvince(s)} onSet={(s) => onProvince(s, true)} />
-    </section>
   );
 }
 

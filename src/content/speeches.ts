@@ -15,9 +15,8 @@ export interface Formulation extends Outcome {
 
 export interface SpeechOccasion {
   id: string;
-  /** Turn of a meeting in the 2012–2017 card phase, or a Five-Year Plan id for the plan phase. */
-  turn?: number;
-  plan?: string;
+  /** Turn of the meeting where the speech is given. */
+  turn: number;
   meeting: 'politburo' | 'plenum' | 'congress' | 'work_conference';
   options: Formulation[];
 }
@@ -101,7 +100,7 @@ export const SPEECHES: SpeechOccasion[] = [
   },
   {
     id: 'speech_plan13',
-    plan: 'plan13',
+    turn: dateToTurn(2018, 4),
     meeting: 'work_conference',
     options: [
       {
@@ -120,7 +119,7 @@ export const SPEECHES: SpeechOccasion[] = [
   },
   {
     id: 'speech_plan14',
-    plan: 'plan14',
+    turn: dateToTurn(2021, 3),
     meeting: 'work_conference',
     options: [
       {
@@ -139,8 +138,8 @@ export const SPEECHES: SpeechOccasion[] = [
   },
   {
     id: 'speech_plan15',
-    plan: 'plan15',
-    meeting: 'work_conference',
+    turn: dateToTurn(2022, 4),
+    meeting: 'congress',
     options: [
       {
         id: 'new_productive', cn: '新质生产力', en: 'New quality productive forces', year: 2023, occasion: 'Inspection tour of Heilongjiang, September',
@@ -158,8 +157,8 @@ export const SPEECHES: SpeechOccasion[] = [
   },
   {
     id: 'speech_plan16',
-    plan: 'plan16',
-    meeting: 'work_conference',
+    turn: dateToTurn(2027, 4),
+    meeting: 'congress',
     options: [
       {
         id: 'self_revolution', cn: '自我革命', en: 'The Party\'s self-revolution', year: 2022, occasion: 'Plenary session of the discipline commission, January',
@@ -178,19 +177,15 @@ export const SPEECHES: SpeechOccasion[] = [
 ];
 
 /** The card-phase occasions as events. Text comes from the locale (i18n/en/speeches.ts). */
-export const SPEECH_EVENTS: EventDef[] = SPEECHES.filter((o) => o.turn !== undefined).map((o) => ({
+export const SPEECH_EVENTS: EventDef[] = SPEECHES.map((o) => ({
   id: o.id,
   character: 'speechwriter',
-  from: o.turn as number,
-  to: o.turn as number,
+  from: o.turn,
+  to: o.turn,
   priority: 'must',
   meeting: o.meeting,
   choices: o.options.map(({ cn: _cn, en: _en, year: _y, occasion: _o, ...rest }) => rest),
 }));
-
-export function speechForPlan(planId: string): SpeechOccasion | undefined {
-  return SPEECHES.find((o) => o.plan === planId);
-}
 
 export function formulation(occasionId: string, id: string): Formulation | undefined {
   return SPEECHES.find((o) => o.id === occasionId)?.options.find((f) => f.id === id);

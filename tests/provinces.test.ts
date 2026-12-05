@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chooseOption, coupRisk, endTurn, findEvent, finishPrologue, newGame, runPlan } from '../src/engine/game';
+import { chooseOption, coupRisk, endTurn, findEvent, finishPrologue, newGame } from '../src/engine/game';
 import {
   addProvincialDebt, appointSecretary, canAppointSecretary, inspect, localDebt, provincesCoupTerm, provincialHeirs, reserveCadres, resolveIssue,
   setFiscal, setHongKong, setShowcase, canSetShowcase, standingResponse,
@@ -141,10 +141,9 @@ describe('provinces: flashpoints and strongmen', () => {
     expect(coupRisk(t)).toBeGreaterThanOrEqual(calm);
   });
 
-  it('plays through the Five-Year Plans with provinces in place', () => {
+  it('plays through to 2035 with provinces in place', () => {
     let s = start(7);
     while (s.phase === 'turn') s = quarter(s);
-    while (s.phase === 'plan') s = runPlan(s);
     expect(s.phase).toBe('ended');
     for (const p of PROVINCES) {
       const pr = s.provinces.map[p];

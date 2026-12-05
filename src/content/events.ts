@@ -1,4 +1,5 @@
 import type { EventDef } from '../engine/types';
+import { FINAL_TURN } from '../engine/calendar';
 
 // Event mechanics. Text (titles, flavor, choice labels, results) lives in src/i18n/en/events.ts under the same id.
 // Turn windows: 0 = Q4 2012, 1 = Q1 2013 ... 20 = Q4 2017.  See README "Adding events".
@@ -434,14 +435,14 @@ export const EVENTS_V1: EventDef[] = [
 
   // ---------------------------------------------------------------- recurring
   {
-    id: 'round_numbers', character: 'secretary_ma', from: 1, to: 20, repeatable: { cooldown: 7 },
+    id: 'round_numbers', character: 'secretary_ma', from: 1, to: FINAL_TURN, repeatable: { cooldown: 7 },
     choices: [
       { id: 'accept', effects: { economy: 2, international: -2 }, blocs: { others: 4 } },
       { id: 'auditors', effects: { economy: -3, power: 3 }, blocs: { others: -4 } },
     ],
   },
   {
-    id: 'square_dance', character: 'aunt_zhang', from: 1, to: 20, repeatable: { cooldown: 9 },
+    id: 'square_dance', character: 'aunt_zhang', from: 1, to: FINAL_TURN, repeatable: { cooldown: 9 },
     choices: [
       { id: 'aunties', effects: { mood: 4, international: -1 } },
       { id: 'decibels', effects: { mood: -3, economy: 2 } },
@@ -449,28 +450,28 @@ export const EVENTS_V1: EventDef[] = [
     ],
   },
   {
-    id: 'petitioner', character: 'aunt_zhang', from: 2, to: 20, repeatable: { cooldown: 6 },
+    id: 'petitioner', character: 'aunt_zhang', from: 2, to: FINAL_TURN, repeatable: { cooldown: 6 },
     choices: [
       { id: 'reverse', effects: { mood: 5, economy: -2 }, blocs: { others: -6 } },
       { id: 'promise', effects: { mood: -3 }, blocs: { others: 3 } },
     ],
   },
   {
-    id: 'tech_founder', character: 'lucy_hou', from: 3, to: 20, repeatable: { cooldown: 8 },
+    id: 'tech_founder', character: 'lucy_hou', from: 3, to: FINAL_TURN, repeatable: { cooldown: 8 },
     choices: [
       { id: 'applaud', effects: { economy: 4, power: -4 } },
       { id: 'tea', effects: { power: 4, economy: -4, international: -2 } },
     ],
   },
   {
-    id: 'pandas', character: 'wang_yi', from: 2, to: 20, repeatable: { cooldown: 7 },
+    id: 'pandas', character: 'wang_yi', from: 2, to: FINAL_TURN, repeatable: { cooldown: 7 },
     choices: [
       { id: 'lend', effects: { international: 5, economy: -1 } },
       { id: 'leverage', effects: { economy: 3, international: -2 } },
     ],
   },
   {
-    id: 'boycott', character: 'director_bai', from: 9, to: 20, repeatable: { cooldown: 8 },
+    id: 'boycott', character: 'director_bai', from: 9, to: FINAL_TURN, repeatable: { cooldown: 8 },
     choices: [
       { id: 'encourage', effects: { mood: 4, international: -5, economy: -2 } },
       { id: 'discourage', effects: { mood: -3, international: 3 } },

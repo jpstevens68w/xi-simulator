@@ -10,7 +10,6 @@
 import type { Rng } from './rng';
 import { BLOCS } from './types';
 import type { BlocKey, GameState, NewsItem, RegionKey } from './types';
-import { CONTENT_END_TURN } from './calendar';
 import {
   CADRES, FIXED_ISSUES, PARTY_CONGRESS_TURNS, PROV, PROVINCES, PROVINCE_DEFS, RESPONSES, SHOWCASES, WEST, cadre,
 } from '../content/provinces';
@@ -205,7 +204,6 @@ function region(s: GameState, ps: ProvincesState, r: RegionKey, d: number) {
 }
 
 function allowance(nextTurn: number) {
-  if (nextTurn > CONTENT_END_TURN) return { appointments: PROV.planAppointments, inspections: PROV.planInspections };
   return {
     appointments: PARTY_CONGRESS_TURNS.includes(nextTurn) ? PROV.congressAppointments : PROV.appointments,
     inspections: PROV.inspections,
@@ -486,13 +484,8 @@ export function provincesQuarter(s: GameState, rng: Rng): NewsItem[] {
   // Next quarter: new trouble, fresh appointments and inspections.
   const next = s.turn + 1;
   const fresh = newIssues(s, ps, rng, next);
-  if (next > CONTENT_END_TURN) {
-    // Five-Year Plan years: officials act on standing orders as trouble comes.
-    for (const issue of fresh) news.push(respond(s, ps, issue, standingResponse(s, issue.kind), true));
-  } else {
-    ps.issues = fresh;
-    for (const issue of fresh) news.push({ kind: 'shock', key: 'prov_issue', turn: s.turn, data: { issue: issue.id, kind: issue.kind, province: issue.province } });
-  }
+  ps.issues = fresh;
+  for (const issue of fresh) news.push({ kind: 'shock', key: 'prov_issue', turn: s.turn, data: { issue: issue.id, kind: issue.kind, province: issue.province } });
   const a = allowance(next);
   ps.appointments = a.appointments;
   ps.inspections = a.inspections;

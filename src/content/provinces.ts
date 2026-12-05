@@ -201,12 +201,10 @@ export const FIXED_ISSUES: { turn: number; kind: IssueKind; province: ProvinceKe
 export const PARTY_CONGRESS_TURNS = [0, dateToTurn(2017, 4), dateToTurn(2022, 4), dateToTurn(2027, 4), dateToTurn(2032, 4)];
 
 export const PROV = {
-  /** Posts you can fill each quarter, in a Party Congress quarter, and on each Five-Year Plan screen. */
+  /** Posts you can fill each quarter and in a Party Congress quarter. */
   appointments: 1,
   congressAppointments: 4,
-  planAppointments: 4,
   inspections: 1,
-  planInspections: 2,
   appointCost: 6,
   /** Removing a strongman costs more and frightens the Party. */
   strongmanCost: 14,

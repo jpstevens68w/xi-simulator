@@ -44,6 +44,22 @@ const speechTitles: Record<string, { title: string; text: string }> = {
     title: 'The Fifth Plenum Speech',
     text: 'The next Five-Year Plan is being written. Growth is slowing and debts are rising. Your speechwriter wants to know which theme leads.',
   },
+  speech_plan13: {
+    title: 'Forty Years of Reform',
+    text: 'December 2018. The Great Hall marks forty years since reform and opening up began. Tariffs are flying across the Pacific. Your speechwriter asks which note the anniversary speech should strike.',
+  },
+  speech_plan14: {
+    title: 'The Centenary Speech',
+    text: 'July 2021. The Party turns one hundred. You will speak from the Tiananmen rostrum, in a grey Mao suit, to seventy thousand people in the square. One line will carry the day.',
+  },
+  speech_plan15: {
+    title: 'The 20th Congress Report',
+    text: 'October 2022. A third term is all but settled. Your report runs to seventy-two pages. Which formulation should carry the headlines?',
+  },
+  speech_plan16: {
+    title: 'The 21st Congress Report',
+    text: 'October 2027. The army turns one hundred this year and the Party\'s second centenary goal is twenty-two years away. Your speechwriter has three openings for the report.',
+  },
   speech_2017: {
     title: 'The 19th Congress Report',
     text: 'You will speak for three and a half hours. Most of it is settled. One formulation will define the report and your second term.',
@@ -55,7 +71,7 @@ export function speechLabel(cn: string, en: string, year: number): string {
 }
 
 const speechEvents: Record<string, EventText> = Object.fromEntries(
-  SPEECHES.filter((o) => o.turn !== undefined).map((o) => [
+  SPEECHES.map((o) => [
     o.id,
     {
       title: speechTitles[o.id]?.title ?? 'Your Speech',

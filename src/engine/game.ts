@@ -3,7 +3,7 @@ import { Rng, seedFrom } from './rng';
 import { CONTENT_END_TURN, FINAL_TURN, turnToDate } from './calendar';
 import { AXES, BLOCS, METERS, ORGANS, REGIONS } from './types';
 import type {
-  Axes, AxisKey, BlocKey, Choice, Effects, EventDef, GameState, Meters, NewsItem, OrganKey, Outcome, PendingVote, Posture,
+  Axes, BlocKey, Choice, Effects, EventDef, GameState, Meters, NewsItem, OrganKey, Outcome, PendingVote,
 } from './types';
 import {
   applyHeir, dossierQuarter, newNotesNews, notesOpen, infoQuarter, statecraftDefaults, straitQuarter, strikeRisks, successionCoupTerm, successionQuarter,
@@ -11,16 +11,13 @@ import {
 import { cushionShock, taiwanQuarter } from './taiwan';
 import { cushionShock as economyCushion, economyDefaults, economyQuarter } from './economy';
 import { newProvinces, provincesCoupTerm, provincesQuarter } from './provinces';
-import { DOSSIER, INFO } from '../content/statecraft';
-import { applyPlanDiplomacy, diplomacyDefaults, diplomacyQuarter, resetDiplomacyQuarter } from './diplomacy';
-import type { RegionKey } from './types';
-import type { RussiaStance } from '../content/diplomacy';
-import { formulation, speechForPlan } from '../content/speeches';
+import { DOSSIER } from '../content/statecraft';
+import { diplomacyDefaults, diplomacyQuarter, resetDiplomacyQuarter } from './diplomacy';
 import type { ContentPack } from './content';
 import { defaultContent } from './content';
 import { chineseDreamScore, pickWinEnding } from './scoring';
 import {
-  APPOINTMENTS_PER_TURN, AXIS_PUSH, BEIDAIHE_QUARTER, BLOC_DEFS, CALLS_PER_TURN, CAPITAL, COUP, PLAN_AXIS_STEP, PURGES_PER_TURN,
+  APPOINTMENTS_PER_TURN, AXIS_PUSH, BEIDAIHE_QUARTER, BLOC_DEFS, CALLS_PER_TURN, CAPITAL, COUP, PURGES_PER_TURN,
   START_AXES, START_BLOCS, START_ORGANS, START_REGIONS,
 } from '../content/politics';
 
@@ -192,7 +189,6 @@ export function newGame(seedInput: string | number = Date.now(), content: Conten
     pending: [],
     report: null,
     history: [],
-    planIndex: 0,
     choicesMade: 0,
     calls: CALLS_PER_TURN,
     appointments: APPOINTMENTS_PER_TURN,
@@ -504,7 +500,7 @@ export function equilibrium(state: GameState, content: ContentPack = defaultCont
 
 /** Per-quarter push from the ideology axes, base drift and world alignment. */
 export function axisPush(state: GameState, content: ContentPack = defaultContent): Effects {
-  let total: Effects = { ...content.baseDrift };
+  let total: Effects = state.turn > CONTENT_END_TURN ? addEffects(content.baseDrift, content.lateDrift) : { ...content.baseDrift };
   for (const a of AXES) {
     const scaled: Effects = {};
     for (const k of METERS) {
@@ -578,6 +574,11 @@ export function endTurn(state: GameState, content: ContentPack = defaultContent)
   const startOfTurn = s.history[s.history.length - 1].meters;
   const beforeDrift = s.meters;
   const quarterNews = simulateQuarter(s, rng, content);
+  if (s.turn > CONTENT_END_TURN) {
+    const shock = lateShock(s, rng, content);
+    if (shock) quarterNews.push(shock);
+  }
+  if (content.congressTurns.includes(s.turn)) quarterNews.push(congressReshuffle(s));
   s.rng = rng.state;
 
   const news: NewsItem[] = [...s.pending, { kind: 'axes', key: 'axes_summary', turn: s.turn, deltas: diffMeters(beforeDrift, s.meters) }, ...quarterNews];
@@ -592,15 +593,7 @@ export function endTurn(state: GameState, content: ContentPack = defaultContent)
   const lost = checkLoss(s, content);
   if (lost.phase === 'ended') return lost;
 
-  if (s.turn > CONTENT_END_TURN) {
-    s.phase = 'plan';
-    s.purges = PURGES_PER_TURN;
-    s.censorshipSet = false;
-    s.planIndex = Math.max(0, content.plans.findIndex((p) => s.turn >= p.from && s.turn <= p.to));
-    resetDiplomacyQuarter(s);
-    s.report.news.push({ kind: 'milestone', key: 'content_end', turn: s.turn });
-    return s;
-  }
+  if (s.turn > FINAL_TURN) return finishGame(s, content);
   return dealHand(s, content);
 }
 
@@ -609,96 +602,25 @@ export function acknowledgeReport(state: GameState): GameState {
   return { ...state, report: null };
 }
 
-/** In the plan phase, each axis may move up to PLAN_AXIS_STEP from where the plan began. */
-export function planAxisRange(state: GameState, axis: AxisKey): [number, number] {
-  const anchor = state.axes[axis];
-  return [Math.max(-100, anchor - PLAN_AXIS_STEP), Math.min(100, anchor + PLAN_AXIS_STEP)];
+/** A random shock from 2018 on, between the scheduled events: harvests, floods, sanctions and the like. */
+function lateShock(s: GameState, rng: Rng, content: ContentPack): NewsItem | null {
+  if (!rng.chance(content.shockChance)) return null;
+  const options = content.shocks.filter((sh) => (sh.from ?? 0) <= s.turn && (sh.to ?? FINAL_TURN) >= s.turn);
+  const shock = rng.weighted(options, (sh) => sh.weight ?? 1);
+  if (!shock) return null;
+  const pre = s.meters;
+  const effects = cushionShock(s, shock.id, shock.effects);
+  applyOutcome(s, { effects, blocs: shock.blocs });
+  economyCushion(s, shock.id, effects);
+  return { kind: 'shock', key: shock.id, turn: s.turn, deltas: diffMeters(pre, s.meters) };
 }
 
-/** Choices made on the plan screen besides the axes. */
-export interface PlanOptions {
-  censorship?: number;
-  posture?: Posture;
-  /** Formulation id for this plan's speech. */
-  speech?: string;
-  /** Foreign Affairs: diplomatic tone, Russia line and a focus region for the plan. */
-  tone?: number;
-  russia?: RussiaStance;
-  focus?: RegionKey | null;
-}
-
-export function planCensorshipRange(state: GameState): [number, number] {
-  return [Math.max(0, state.censorship - INFO.step * 2), Math.min(100, state.censorship + INFO.step * 2)];
-}
-
-/** Run the current Five-Year Plan with the given axes, quarter by quarter, with random shocks. */
-export function runPlan(state: GameState, axes: Axes = state.axes, content: ContentPack = defaultContent, options: PlanOptions = {}): GameState {
-  if (state.phase !== 'plan') throw new Error('Not in plan phase');
-  const plan = content.plans[state.planIndex];
-  let s = clone(state);
-  for (const a of AXES) {
-    const [lo, hi] = planAxisRange(state, a);
-    s.axes[a] = Math.round(clamp(axes[a], lo, hi));
-  }
-  applyPlanDiplomacy(s, options);
-  const before = { ...s.meters };
-  let news: NewsItem[] = [...s.pending];
-  s.pending = [];
-  if (options.censorship !== undefined) {
-    const [lo, hi] = planCensorshipRange(state);
-    s.censorship = Math.round(clamp(options.censorship, lo, hi));
-  }
-  if (options.posture) s.strait.posture = options.posture;
-  const occasion = speechForPlan(plan.id);
-  if (occasion) {
-    const f = formulation(occasion.id, options.speech ?? occasion.options[0].id) ?? occasion.options[0];
-    applyOutcome(s, f);
-    s.speeches[occasion.id] = f.id;
-    news.push({ kind: 'action', key: 'speech', turn: s.turn, data: { occasion: occasion.id, choice: f.id } });
-  }
-  const rng = new Rng(s.rng);
-  const fromTurn = s.turn;
-
-  while (s.turn <= plan.to) {
-    news.push(...simulateQuarter(s, rng, content));
-    if (rng.chance(content.shockChance)) {
-      const options = content.shocks.filter((sh) => (sh.from ?? 0) <= s.turn);
-      const shock = rng.weighted(options, (sh) => sh.weight ?? 1);
-      if (shock) {
-        const pre = s.meters;
-        const effects = cushionShock(s, shock.id, shock.effects);
-        applyOutcome(s, { effects, blocs: shock.blocs });
-        economyCushion(s, shock.id, effects);
-        news.push({ kind: 'shock', key: shock.id, turn: s.turn, deltas: diffMeters(pre, s.meters) });
-      }
-    }
-    if (content.congressTurns.includes(s.turn)) {
-      // Congress reshuffle: your network gains seats in proportion to your power.
-      const gain = Math.max(-4, Math.round((s.meters.power - 50) / 8));
-      s.blocs.xi.strength = Math.max(1, s.blocs.xi.strength + gain);
-      normalizeStrength(s);
-      news.push({ kind: 'milestone', key: 'congress', turn: s.turn, data: { gain } });
-    }
-    if (turnToDate(s.turn).quarter === BEIDAIHE_QUARTER) beidaihe(s);
-    s.turn += 1;
-    s.history.push({ turn: s.turn, meters: { ...s.meters }, coup: coupRisk(s) });
-    if (lossCause(s)) break;
-  }
-  s.rng = rng.state;
-  // Across a whole plan, new inspectors' notes come as one line rather than one per quarter.
-  const noteCount = news.filter((n) => n.key === 'dossier_note').reduce((sum, n) => sum + Number(n.data?.n ?? 0), 0);
-  news = news.filter((n) => n.key !== 'dossier_note');
-  if (noteCount) news.push({ kind: 'action', key: 'dossier_notes_plan', turn: s.turn, data: { n: noteCount } });
-  s.report = { fromTurn, toTurn: s.turn, before, after: { ...s.meters }, news };
-
-  s = checkLoss(s, content);
-  if (s.phase === 'ended') return s;
-  if (s.turn > FINAL_TURN || s.planIndex >= content.plans.length - 1) return finishGame(s, content);
-  s.planIndex += 1;
-  s.purges = PURGES_PER_TURN;
-  s.censorshipSet = false;
-  resetDiplomacyQuarter(s);
-  return s;
+/** Party Congress reshuffle: your network gains seats in proportion to your power. */
+function congressReshuffle(s: GameState): NewsItem {
+  const gain = Math.max(-4, Math.round((s.meters.power - 50) / 8));
+  s.blocs.xi.strength = Math.max(1, s.blocs.xi.strength + gain);
+  normalizeStrength(s);
+  return { kind: 'milestone', key: 'congress', turn: s.turn, data: { gain } };
 }
 
 // ------------------------------------------------------------------ endings
