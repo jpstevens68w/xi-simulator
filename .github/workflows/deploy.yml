@@ -11,8 +11,9 @@ permissions:
   pages: write
   id-token: write
 
+# Deploys from main share one queue; each pull request gets its own, so a deploy never cancels PR checks.
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'pages' }}
   cancel-in-progress: true
 
 jobs:

@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { AXES, BLOCS, METERS, ORGANS, REGIONS } from '../engine/types';
 import type { Axes, AxisKey, BlocKey, Choice, Effects, EventDef, GameState, MeetingKind, MeterKey, Meters, OrganKey, PendingVote, Report } from '../engine/types';
 import {
-  analyzeChoice,
-  availableChoices,
   canAppoint,
   canCall,
   coupRisk,
@@ -19,8 +17,9 @@ import { SAYINGS } from '../content/sayings';
 import { formulation } from '../content/speeches';
 import { REGION_LABELS, WORLD_PATHS, WORLD_VIEWBOX } from '../content/worldmap';
 import { L, dateLabel, eventText, fmt, t } from '../i18n';
-import { Portrait } from './Portrait';
+import { CharacterFace } from './Portrait';
 import { doctrineOf } from './doctrine';
+import { BravoCard } from './bravo';
 import { diplomacyNewsText } from './diplomacy';
 import { provinceNewsText } from './provinces';
 export { doctrineOf };
@@ -62,7 +61,7 @@ export function meetingOf(ev: EventDef): MeetingKind {
   return ev.meeting ?? 'politburo';
 }
 
-function docNumber(ev: EventDef, turn: number): string {
+export function docNumber(ev: EventDef, turn: number): string {
   let h = 0;
   for (const c of ev.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   const year = turn < 0 ? 2012 : turnToDate(turn).year;
@@ -169,11 +168,10 @@ export function Deltas({ deltas }: { deltas?: Effects }) {
 }
 
 export function CharacterBadge({ id, size = 120 }: { id: string; size?: number }) {
-  const c = CHARACTERS[id] ?? CHARACTERS.chief_of_staff;
   const text = L().characters[id as keyof Loc['characters']] ?? { name: id, role: '' };
   return (
     <div className="character">
-      <Portrait traits={c.portrait} size={size} label={text.name} />
+      <CharacterFace id={id} size={size} label={text.name} />
       <div className="character-text">
         <strong>{text.name}</strong>
         <small>{text.role}</small>
@@ -200,7 +198,7 @@ export function SayingBlock({ id }: { id?: string }) {
 
 // ------------------------------------------------------------------ the meeting table
 
-function choiceMeters(c: Choice): MeterKey[] {
+export function choiceMeters(c: Choice): MeterKey[] {
   return METERS.filter((k) => c.effects?.[k] !== undefined || c.gamble?.success.effects?.[k] !== undefined || c.gamble?.failure.effects?.[k] !== undefined);
 }
 
@@ -218,7 +216,7 @@ export function MeetingTable({ state, stance }: { state: GameState; stance: Pend
           return (
             <div key={b} className={`seat ${s}`} title={`${blocName(b)}${word ? `: ${word}` : ''}`}>
               {member && CHARACTERS[member] ? (
-                <Portrait traits={CHARACTERS[member].portrait} size={40} label={blocName(b)} />
+                <CharacterFace id={member} size={40} label={blocName(b)} />
               ) : (
                 <span className="seat-glyph" style={{ background: BLOC_COLOR[b] }} aria-hidden>
                   {L().blocs[b].cn.slice(0, 1)}
@@ -235,7 +233,7 @@ export function MeetingTable({ state, stance }: { state: GameState; stance: Pend
   );
 }
 
-// ------------------------------------------------------------------ event card (a red-header document)
+// ------------------------------------------------------------------ event card (the room seen from your chair: see bravo.tsx)
 
 export function EventCard({
   ev,
@@ -254,98 +252,7 @@ export function EventCard({
   onChoose: (choiceId: string) => void;
   onNext: () => void;
 }) {
-  const text = eventText(ev);
-  const choices = availableChoices(ev, state);
-  const [hover, setHover] = useState<string | null>(null);
-  const chosen = result ? text.choices[result.choiceId] : null;
-  const meeting = meetingOf(ev);
-  const mtext = L().meetings[meeting];
-  const hovered = hover ? choices.find((c) => c.id === hover) : undefined;
-  const stance = state.phase === 'turn' && hovered ? analyzeChoice(state, ev.id, hovered) : null;
-  const phone = meeting === 'red_phone';
-  return (
-    <article className={`card doc ${phone ? 'phone' : ''}`} aria-live="polite">
-      <header className="doc-head">
-        {phone ? (
-          <div className="phone-head">
-            <span className="phone-icon" aria-hidden>
-              ☎
-            </span>
-            <span className="doc-title" lang="zh">
-              {t('redPhoneCn')}
-            </span>
-          </div>
-        ) : (
-          <span className="doc-title" lang="zh">
-            中共中央文件
-          </span>
-        )}
-        <div className="doc-meta">
-          <span>{phone ? t('offRecord') : docNumber(ev, state.turn)}</span>
-          <span className="card-count">{t('cardOf', { n: index + 1, total })}</span>
-        </div>
-        <div className="doc-rule" aria-hidden>
-          <span>★</span>
-        </div>
-        <div className="doc-meeting">
-          <strong>{mtext.name}</strong> <span lang="zh">{mtext.cn}</span> · <span>{mtext.place}</span>
-        </div>
-      </header>
-      <div className="card-top">
-        <CharacterBadge id={ev.character} />
-        <div className="card-head">
-          <h2>{text.title}</h2>
-          <p className="flavor">{text.text}</p>
-        </div>
-      </div>
-      <SayingBlock id={ev.saying} />
-      {!result ? (
-        <>
-          <div className="choices">
-            {choices.map((c) => {
-              const touched = choiceMeters(c);
-              return (
-                <button
-                  key={c.id}
-                  className="choice"
-                  onClick={() => onChoose(c.id)}
-                  onMouseEnter={() => setHover(c.id)}
-                  onMouseLeave={() => setHover(null)}
-                  onFocus={() => setHover(c.id)}
-                  onBlur={() => setHover(null)}
-                >
-                  <span>{text.choices[c.id]?.label ?? c.id}</span>
-                  <span className={`hint ${hover === c.id ? 'show' : ''}`} aria-label={t('affects')}>
-                    {c.gamble && <i className="gamble">?</i>}
-                    {touched.map((k) => (
-                      <b key={k} style={{ background: METER_COLOR[k] }} title={L().meters[k].name}>
-                        {METER_GLYPH[k]}
-                      </b>
-                    ))}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          {state.phase === 'turn' && <MeetingTable state={state} stance={stance} />}
-        </>
-      ) : (
-        <div className="result">
-          {result.passage && (
-            <span className={`stamp ${result.passage}`}>
-              {result.passage === 'forced' ? t('passedForced') : result.passage === 'consensus' ? t('passedConsensus') : t('passedUnopposed')}
-            </span>
-          )}
-          <p className="result-choice">“{chosen?.label}”</p>
-          <p>{result.outcome === 'failure' ? chosen?.failResult ?? chosen?.result : chosen?.result}</p>
-          <Deltas deltas={result.deltas} />
-          <button className="btn primary" onClick={onNext} autoFocus>
-            {t('next')}
-          </button>
-        </div>
-      )}
-    </article>
-  );
+  return <BravoCard ev={ev} state={state} index={index} total={total} result={result} onChoose={onChoose} onNext={onNext} />;
 }
 
 // ------------------------------------------------------------------ vote modal
