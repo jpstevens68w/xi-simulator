@@ -14,7 +14,7 @@ import { SourceDoc, hash, interjections } from './scene';
 import { CardStyleSwitch } from './CardStyleSwitch';
 
 type Seat = { bloc: BlocKey; x: number; y: number; plateUp?: boolean };
-type Room = { art: string; seats: Seat[]; mic: { x: number; y: number }; window: { x: number; y: number; w: number; h: number }; speaker: number };
+type Room = { military?: boolean; art: string; seats: Seat[]; mic: { x: number; y: number }; window: { x: number; y: number; w: number; h: number }; speaker: number };
 
 /** From 15 November 2012: your chair at the head of the table. Seat positions are where heads are, in percent of the image. */
 const HEAD_OF_TABLE: Room = {
@@ -47,6 +47,23 @@ const SIDE_SEAT: Room = {
   window: { x: 87, y: 2, w: 13, h: 46 },
   speaker: 3,
 };
+/** The Central Military Commission, August 1st Building: six officers, the speaker already on his feet in spirit. */
+const CMC: Room = {
+  military: true,
+  art: './scene/cmc.webp',
+  seats: [
+    { bloc: 'pla', x: 12.5, y: 35 }, // army, mid-argument
+    { bloc: 'princelings', x: 21.5, y: 38 }, // grey-haired, arms folded
+    { bloc: 'xi', x: 31, y: 37 }, // navy
+    { bloc: 'security', x: 69, y: 42 }, // grey-haired, chin on hand
+    { bloc: 'jiang', x: 81, y: 39 }, // air force
+    { bloc: 'tuanpai', x: 93, y: 37 }, // army, writing
+  ],
+  mic: { x: 50, y: 70 },
+  window: { x: 0, y: 0, w: 0, h: 0 },
+  speaker: 0,
+};
+
 /** The red phone: your office after midnight. Nobody else is in the room; the handset is where you answer. */
 const RED_PHONE: Room = {
   art: './scene/red-phone.webp',
@@ -68,15 +85,17 @@ const stanceOf = (b: BlocKey, vote: PendingVote | null): Stance =>
 /** The seat the presenter speaks from: their own bloc's chair if they sit on the committee, otherwise the room's usual speaker. */
 function presenterSeat(room: Room, ev: EventDef): number {
   const i = room.seats.findIndex((s) => BLOC_DEFS[s.bloc].members.includes(ev.character));
+  // Around the military table every seat is an officer: a civilian presenter speaks from the doorway, not from a chair.
+  if (room.military && (i < 0 || room.seats[i].bloc !== 'pla')) return -1;
   return i >= 0 ? i : room.speaker;
 }
 
-function Bubble({ at, tone, who, sub, line, small }: { at: { x: number; y: number }; tone?: string; who: string; sub?: string; line: string; small?: boolean }) {
+function Bubble({ at, tone, who, sub, line, small, free }: { at: { x: number; y: number }; tone?: string; who: string; sub?: string; line: string; small?: boolean; free?: boolean }) {
   const s = at;
   const side = s.x < 30 ? 'left' : s.x > 70 ? 'right' : 'mid';
   return (
     <div
-      className={`bravo-bubble ${side} ${small ? 'second' : ''}`}
+      className={`bravo-bubble ${side} ${small ? 'second' : ''} ${free ? 'free' : ''}`}
       style={{ ['--x' as string]: `${s.x}%`, ['--y' as string]: `${s.y}%` }}
       role="note"
     >
@@ -113,7 +132,7 @@ export function BravoCard({
   const b = L().scene.bravo;
   // Before you take office you advise from a side seat; afterwards the chair is yours.
   const advising = state.phase === 'prologue' || ev.meeting === 'prologue';
-  const room = advising ? SIDE_SEAT : phone ? RED_PHONE : HEAD_OF_TABLE;
+  const room = advising ? SIDE_SEAT : phone ? RED_PHONE : meeting === 'cmc' ? CMC : HEAD_OF_TABLE;
   const SEATS = room.seats;
   const [moving, setMoving] = useState(() => !advising && !phone && !seated && state.turn === 0 && index === 0 && !result);
   useEffect(() => {
@@ -148,7 +167,7 @@ export function BravoCard({
 
   const who = L().characters[ev.character as keyof ReturnType<typeof L>['characters']] ?? { name: ev.character, role: '' };
   const pSeat = presenterSeat(room, ev);
-  const speaking = result || phone ? null : voices.length ? voices[0].seat : focused ? null : pSeat;
+  const speaking = result || phone ? null : voices.length ? voices[0].seat : focused || pSeat < 0 ? null : pSeat;
   const spot = speaking !== null ? SEATS[speaking] : advising && result ? CHAIR : phone && live ? { x: room.mic.x, y: room.mic.y - 20 } : null;
   const intro = L().scene.intro[format][hash(ev.id) % L().scene.intro[format].length];
 
@@ -177,7 +196,7 @@ export function BravoCard({
       </header>
 
       <div className={`bravo-room ${phone ? 'office' : ''} ${spot ? 'lit' : ''} ${advising ? 'advising' : ''} ${moving ? 'moving' : ''}`} aria-label={t('aroundTable')}>
-        <img className="bravo-art" src={room.art} alt={advising ? b.advise.alt : phone ? b.phone.alt : b.alt} draggable={false} />
+        <img className="bravo-art" src={room.art} alt={advising ? b.advise.alt : phone ? b.phone.alt : meeting === 'cmc' ? b.cmcAlt : b.alt} draggable={false} />
         <div
           className={`bravo-window ${smog ? 'smog' : ''}`}
           aria-hidden
@@ -218,7 +237,8 @@ export function BravoCard({
             );
           })}
 
-        {live && !phone && speaking === pSeat && !focused && <Bubble at={SEATS[pSeat]} who={who.name} sub={who.role} line={intro} />}
+        {live && !phone && pSeat >= 0 && speaking === pSeat && !focused && <Bubble at={SEATS[pSeat]} who={who.name} sub={who.role} line={intro} />}
+        {live && !phone && pSeat < 0 && !focused && <Bubble at={{ x: 50, y: 20 }} free who={who.name} sub={who.role} line={intro} />}
         {advising && result && <Bubble at={CHAIR} who={b.advise.chair} sub={b.advise.chairRole} line={b.advise.chairLine} />}
         {live && !phone && voices.map((v, i) => <Bubble key={`${focusId}:${v.bloc}`} at={SEATS[v.seat]} tone={BLOC_COLOR[v.bloc]} who={L().blocs[v.bloc].name} line={v.line} small={i > 0} />)}
         {phone && live && (

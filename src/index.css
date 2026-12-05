@@ -4100,3 +4100,6 @@ button:disabled {
 .bravo-card.phone .scene-head strong {
   color: #ffdcd0;
 }
+.bravo-bubble.free::after {
+  display: none;
+}

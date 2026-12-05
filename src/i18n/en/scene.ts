@@ -53,6 +53,7 @@ export const scene = {
     switchLabel: 'Event card prototype',
     names: { alpha: 'Alpha', bravo: 'Bravo' },
     alt: 'Qinzheng Hall, seen from your chair at the head of the table: six members of the Standing Committee around a lacquered table, tea cups, a microphone, and the briefing paper under your hands.',
+    cmcAlt: 'The Central Military Commission meeting room: the red Bayi star above a Great Wall painting, red flags, and six officers in army, navy and air force uniform around a long table.',
     slip: 'Your instruction',
     hint: 'Tap an option to hear the room. Tap it again, or press the microphone, to sign.',
     sign: 'Sign it',
