@@ -3966,3 +3966,13 @@ img.portrait.painted {
   object-position: 50% 20%;
   background: #5a1a12;
 }
+
+/* the red header always fits on one line of the briefing paper, however narrow the card column */
+.src.directive {
+  container-type: inline-size;
+}
+.src.directive .doc-title {
+  white-space: nowrap;
+  font-size: clamp(20px, 11cqw, 44px);
+  letter-spacing: 0.08em;
+}
