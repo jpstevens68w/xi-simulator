@@ -1,0 +1,55 @@
+// The historian's verdict: two judgments of your rule, assembled from what actually happened in the game.
+// Returns locale keys (i18n verdict.daily / verdict.scholar), so the engine stays free of text.
+import type { GameState } from './types';
+import type { ContentPack } from './content';
+import { defaultContent } from './content';
+
+export interface Verdict {
+  daily: string[];
+  scholar: string[];
+}
+
+export function averageCensorship(state: GameState): number {
+  const c = state.chronicle;
+  return c.quarters ? c.censorshipSum / c.quarters : state.censorship;
+}
+
+export function verdict(state: GameState, content: ContentPack = defaultContent): Verdict {
+  const won = content.endings.find((e) => e.id === state.ending?.id)?.kind === 'win';
+  const score = state.ending?.score ?? 0;
+  const { politics, economics } = state.axes;
+  const c = state.chronicle;
+  const censor = averageCensorship(state);
+  const sc = state.succession;
+
+  const daily: string[] = [won ? 'open_win' : 'open_loss'];
+  if (politics >= 40) daily.push('discipline');
+  else if (politics <= -20) daily.push('democracy');
+  if (economics >= 30) daily.push('common');
+  else if (economics <= -20) daily.push('reform');
+  if (state.purgeCount >= 3) daily.push('tigers');
+  if (c.standoffsWon > 0) daily.push('strait_won');
+  else if (state.strait.posture === 'patience') daily.push('strait_peace');
+  else daily.push('strait_firm');
+  if (c.bursts > 0) daily.push('hostile_forces');
+  else if (censor >= 55) daily.push('positive_energy');
+  daily.push(sc.status === 'named' ? 'successor' : 'core');
+  daily.push('close');
+
+  const scholar: string[] = [won ? (score >= 74 ? 'open_high' : score >= 45 ? 'open_mid' : 'open_low') : 'open_loss'];
+  if (politics >= 40) scholar.push('leninist');
+  else if (politics <= -20) scholar.push('opening');
+  if (economics >= 30) scholar.push('state');
+  else if (economics <= -20) scholar.push('market');
+  if (c.prematureStrikes > 0) scholar.push('vendetta');
+  else if (state.purgeCount >= 3) scholar.push('purges');
+  if (censor >= 55) scholar.push(c.bursts > 0 ? 'bursts' : 'censorship');
+  else if (censor < 30) scholar.push('open_info');
+  if (c.standoffsLost > 0) scholar.push('strait_lost');
+  else if (c.standoffsWon > 0) scholar.push('strait_won');
+  else if (state.strait.tension >= 60) scholar.push('strait_tense');
+  else if (state.strait.tension <= 30) scholar.push('strait_calm');
+  scholar.push(sc.status === 'named' ? 'heir_named' : sc.status === 'removed' ? 'heir_removed' : 'heir_open');
+  scholar.push('close');
+  return { daily, scholar };
+}

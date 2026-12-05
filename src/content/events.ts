@@ -5,21 +5,21 @@ import type { EventDef } from '../engine/types';
 //
 // Meter keys: loyalty, mood, economy, military, international, power.
 
-export const EVENTS: EventDef[] = [
+export const EVENTS_V1: EventDef[] = [
   // ---------------------------------------------------------------- 2012 Q4 / 2013
   {
     id: 'eight_points', character: 'chief_of_staff', from: 0, to: 0, priority: 'must',
     choices: [
-      { id: 'ban', effects: { loyalty: -6, mood: 8, power: 4, economy: -2 }, setFlags: ['frugality'] },
-      { id: 'remind', effects: { loyalty: 4, mood: -4, power: -2 } },
+      { id: 'ban', effects: { mood: 8, power: 4, economy: -2 }, blocs: { others: -9 }, setFlags: ['frugality'] },
+      { id: 'remind', effects: { mood: -4, power: -2 }, blocs: { others: 6 } },
     ],
   },
   {
     id: 'tigers_flies', character: 'wang_qishan', from: 0, to: 1, priority: 'must',
     choices: [
-      { id: 'both', effects: { loyalty: -10, mood: 10, power: 8 }, setFlags: ['anticorruption'] },
-      { id: 'flies', effects: { loyalty: -3, mood: 4, power: 2 }, setFlags: ['anticorruption_lite'] },
-      { id: 'committee', effects: { loyalty: 6, mood: -6, power: -4 } },
+      { id: 'both', effects: { mood: 10, power: 8 }, blocs: { others: -15 }, setFlags: ['anticorruption'] },
+      { id: 'flies', effects: { mood: 4, power: 2 }, blocs: { others: -4 }, setFlags: ['anticorruption_lite'] },
+      { id: 'committee', effects: { mood: -6, power: -4 }, blocs: { others: 9 } },
     ],
   },
   {
@@ -29,7 +29,7 @@ export const EVENTS: EventDef[] = [
       { id: 'prosperity', effects: { mood: 3, economy: 2, international: 2 }, setFlags: ['chinese_dream'] },
       {
         id: 'committee', effects: {},
-        gamble: { chance: 0.5, success: { mood: 5, power: 2 }, failure: { mood: -3, power: -1 }, successFlags: ['chinese_dream'] },
+        gamble: { chance: 0.5, success: { effects: { mood: 5, power: 2 }, setFlags: ['chinese_dream'] }, failure: { effects: { mood: -3, power: -1 } } },
       },
     ],
   },
@@ -59,22 +59,22 @@ export const EVENTS: EventDef[] = [
   {
     id: 'cash_crunch', character: 'zhou_xiaochuan', from: 2, to: 3,
     choices: [
-      { id: 'hold', effects: { economy: -8, loyalty: -3, power: 3 }, setFlags: ['deleveraged'] },
-      { id: 'inject', effects: { economy: 5, loyalty: 2 }, setFlags: ['debt_up'] },
+      { id: 'hold', effects: { economy: -8, power: 3 }, blocs: { others: -4 }, setFlags: ['deleveraged'] },
+      { id: 'inject', effects: { economy: 5 }, blocs: { others: 3 }, setFlags: ['debt_up'] },
       { id: 'blame', effects: { mood: 3, international: -3, economy: -2 } },
     ],
   },
   {
     id: 'trial', character: 'director_bai', from: 3, to: 3,
     choices: [
-      { id: 'liveblog', effects: { mood: 5, loyalty: -3, power: 3, international: 1 } },
-      { id: 'closed', effects: { mood: -3, loyalty: 3 } },
+      { id: 'liveblog', effects: { mood: 5, power: 3, international: 1 }, blocs: { others: -4 } },
+      { id: 'closed', effects: { mood: -3 }, blocs: { others: 4 } },
     ],
   },
   {
     id: 'new_silk_road', character: 'wang_yi', from: 3, to: 4, priority: 'must',
     choices: [
-      { id: 'grand', effects: { economy: 4, international: 8, loyalty: 2, military: 1 }, setFlags: ['bri'] },
+      { id: 'grand', effects: { economy: 4, international: 8, military: 1 }, blocs: { others: 3 }, setFlags: ['bri'] },
       { id: 'pilot', effects: { economy: 2, international: 3 }, setFlags: ['bri'] },
       { id: 'domestic', effects: { economy: 3, mood: 2, international: -2 } },
     ],
@@ -82,9 +82,9 @@ export const EVENTS: EventDef[] = [
   {
     id: 'third_plenum', character: 'liu_he', from: 4, to: 4, priority: 'must',
     choices: [
-      { id: 'decisive', effects: { economy: 6, loyalty: -6, international: 3 }, setFlags: ['market_reform'] },
-      { id: 'characteristics', effects: { economy: 2, loyalty: 2, power: 2 } },
-      { id: 'small_group', effects: { power: 8, loyalty: -3, economy: -1 }, setFlags: ['leading_groups'] },
+      { id: 'decisive', effects: { economy: 6, international: 3 }, blocs: { others: -9 }, setFlags: ['market_reform'] },
+      { id: 'characteristics', effects: { economy: 2, power: 2 }, blocs: { others: 3 } },
+      { id: 'small_group', effects: { power: 8, economy: -1 }, blocs: { others: -4 }, setFlags: ['leading_groups'] },
     ],
   },
   {
@@ -98,23 +98,23 @@ export const EVENTS: EventDef[] = [
   {
     id: 'demographics', character: 'dr_qian', from: 4, to: 6, priority: 'must',
     choices: [
-      { id: 'relax', effects: { mood: 5, economy: 2, loyalty: -2 }, setFlags: ['one_child_relaxed'] },
-      { id: 'keep', effects: { mood: -3, economy: -2, loyalty: 1 } },
+      { id: 'relax', effects: { mood: 5, economy: 2 }, blocs: { others: -3 }, setFlags: ['one_child_relaxed'] },
+      { id: 'keep', effects: { mood: -3, economy: -2 }, blocs: { others: 2 } },
     ],
   },
   {
     id: 'ghost_city', character: 'secretary_ma', from: 1, to: 8,
     choices: [
-      { id: 'praise', effects: { economy: 3, loyalty: 4, mood: -3 }, setFlags: ['ghost_city'] },
-      { id: 'audit', effects: { economy: -4, loyalty: -4, power: 3 }, setFlags: ['audit'] },
-      { id: 'university', effects: { mood: 2, economy: 1, loyalty: -1 } },
+      { id: 'praise', effects: { economy: 3, mood: -3 }, blocs: { others: 6 }, setFlags: ['ghost_city'] },
+      { id: 'audit', effects: { economy: -4, power: 3 }, blocs: { others: -6 }, setFlags: ['audit'] },
+      { id: 'university', effects: { mood: 2, economy: 1 }, blocs: { others: -2 } },
     ],
   },
   {
     id: 'eiffel', character: 'secretary_ma', from: 2, to: 12,
     choices: [
       { id: 'celebrate', effects: { mood: 2, economy: -2, international: 1 } },
-      { id: 'ban', effects: { power: 3, mood: -1, loyalty: -1 }, setFlags: ['weird_arch'] },
+      { id: 'ban', effects: { power: 3, mood: -1 }, blocs: { others: -2 }, setFlags: ['weird_arch'] },
     ],
   },
 
@@ -130,15 +130,15 @@ export const EVENTS: EventDef[] = [
   {
     id: 'biggest_tiger', character: 'wang_qishan', from: 6, to: 8, priority: 'must', requires: ['anticorruption'],
     choices: [
-      { id: 'investigate', effects: { loyalty: -12, mood: 8, power: 12 }, setFlags: ['big_tiger'] },
-      { id: 'sleep', effects: { loyalty: 5, power: -6, mood: -4 } },
+      { id: 'investigate', effects: { mood: 8, power: 12 }, blocs: { others: -18 }, setFlags: ['big_tiger'] },
+      { id: 'sleep', effects: { power: -6, mood: -4 }, blocs: { others: 8 } },
     ],
   },
   {
     id: 'flies_upgrade', character: 'wang_qishan', from: 5, to: 9, requires: ['anticorruption_lite'], weight: 3,
     choices: [
-      { id: 'tigers_too', effects: { loyalty: -8, mood: 6, power: 6 }, setFlags: ['anticorruption'], clearFlags: ['anticorruption_lite'] },
-      { id: 'more_flies', effects: { mood: 2, loyalty: -1 } },
+      { id: 'tigers_too', effects: { mood: 6, power: 6 }, blocs: { others: -12 }, setFlags: ['anticorruption'], clearFlags: ['anticorruption_lite'] },
+      { id: 'more_flies', effects: { mood: 2 }, blocs: { others: -2 } },
     ],
   },
   {
@@ -159,8 +159,8 @@ export const EVENTS: EventDef[] = [
   {
     id: 'hk_decision', character: 'chief_of_staff', from: 7, to: 8, priority: 'must',
     choices: [
-      { id: 'screened', effects: { power: 6, loyalty: 4, international: -6, mood: -2 }, setFlags: ['hk_hardline'] },
-      { id: 'broader', effects: { international: 6, power: -8, loyalty: -5 }, setFlags: ['hk_soft'] },
+      { id: 'screened', effects: { power: 6, international: -6, mood: -2 }, blocs: { others: 6 }, setFlags: ['hk_hardline'] },
+      { id: 'broader', effects: { international: 6, power: -8 }, blocs: { others: -8 }, setFlags: ['hk_soft'] },
       { id: 'delay', effects: { international: -1, power: -2, mood: -1 } },
     ],
   },
@@ -177,7 +177,7 @@ export const EVENTS: EventDef[] = [
       { id: 'shut', effects: { economy: -5, international: 5, mood: 4 } },
       {
         id: 'wind', effects: {},
-        gamble: { chance: 0.4, success: { international: 4, economy: 1 }, failure: { international: -4, mood: -3 } },
+        gamble: { chance: 0.4, success: { effects: { international: 4, economy: 1 } }, failure: { effects: { international: -4, mood: -3 } } },
       },
     ],
   },
@@ -218,7 +218,7 @@ export const EVENTS: EventDef[] = [
     choices: [
       { id: 'fanfare', effects: { economy: 6, international: -6, mood: 2 }, setFlags: ['mic2025'] },
       { id: 'quiet', effects: { economy: 3, international: -1 }, setFlags: ['mic2025'] },
-      { id: 'market', effects: { economy: 1, loyalty: -2, international: 3 } },
+      { id: 'market', effects: { economy: 1, international: 3 }, blocs: { others: -3 } },
     ],
   },
   {
@@ -231,7 +231,7 @@ export const EVENTS: EventDef[] = [
   {
     id: 'stock_crash', character: 'zhou_xiaochuan', from: 10, to: 11, priority: 'must', requires: ['bubble'],
     choices: [
-      { id: 'national_team', effects: { economy: 2, power: 3, international: -4, loyalty: 2 }, setFlags: ['national_team'] },
+      { id: 'national_team', effects: { economy: 2, power: 3, international: -4 }, blocs: { others: 3 }, setFlags: ['national_team'] },
       { id: 'floor', effects: { economy: -10, mood: -8, international: 4 } },
       { id: 'arrest', effects: { mood: -3, power: 4, international: -6, economy: -3 } },
     ],
@@ -261,7 +261,7 @@ export const EVENTS: EventDef[] = [
   {
     id: 'pla_reform', character: 'general_zhao', from: 12, to: 13, priority: 'must',
     choices: [
-      { id: 'sweeping', effects: { military: -6, power: 10, loyalty: -4 }, setFlags: ['pla_reform'] },
+      { id: 'sweeping', effects: { military: -6, power: 10 }, blocs: { others: -6 }, setFlags: ['pla_reform'] },
       { id: 'incremental', effects: { military: 2, power: -2 } },
     ],
   },
@@ -282,8 +282,8 @@ export const EVENTS: EventDef[] = [
   {
     id: 'lazy_cadres', character: 'chief_of_staff', from: 10, to: 16, requires: ['big_tiger'], weight: 3,
     choices: [
-      { id: 'campaign', effects: { economy: 3, loyalty: -4, power: 2 } },
-      { id: 'ease', effects: { loyalty: 5, mood: -4, power: -3 } },
+      { id: 'campaign', effects: { economy: 3, power: 2 }, blocs: { others: -6 } },
+      { id: 'ease', effects: { mood: -4, power: -3 }, blocs: { others: 8 } },
     ],
   },
 
@@ -299,14 +299,14 @@ export const EVENTS: EventDef[] = [
     id: 'generals_cellar', character: 'general_zhao', from: 13, to: 16, requires: ['pla_reform', 'anticorruption'], priority: 'must',
     choices: [
       { id: 'example', effects: { military: -6, power: 6, mood: 5 } },
-      { id: 'internal', effects: { military: 3, loyalty: 2, mood: -3 } },
+      { id: 'internal', effects: { military: 3, mood: -3 }, blocs: { others: 3 } },
     ],
   },
   {
     id: 'supply_side', character: 'liu_he', from: 13, to: 14, priority: 'must',
     choices: [
-      { id: 'close', effects: { economy: 3, mood: -6, loyalty: -3, international: 3 }, setFlags: ['capacity_cut'] },
-      { id: 'merge', effects: { economy: -2, loyalty: 3, mood: 1 } },
+      { id: 'close', effects: { economy: 3, mood: -6, international: 3 }, blocs: { others: -4 }, setFlags: ['capacity_cut'] },
+      { id: 'merge', effects: { economy: -2, mood: 1 }, blocs: { others: 4 } },
     ],
   },
   {
@@ -316,7 +316,7 @@ export const EVENTS: EventDef[] = [
       { id: 'ignore', effects: { power: -3, mood: 3 } },
       {
         id: 'lean_in', effects: {},
-        gamble: { chance: 0.5, success: { mood: 8, international: 3 }, failure: { power: -6, mood: 2 } },
+        gamble: { chance: 0.5, success: { effects: { mood: 8, international: 3 } }, failure: { effects: { power: -6, mood: 2 } } },
       },
     ],
   },
@@ -345,8 +345,8 @@ export const EVENTS: EventDef[] = [
   {
     id: 'the_core', character: 'chief_of_staff', from: 16, to: 16, priority: 'must',
     choices: [
-      { id: 'accept', effects: { power: 12, loyalty: -4, international: -2 }, setFlags: ['core'] },
-      { id: 'decline', effects: { power: -6, loyalty: 6 } },
+      { id: 'accept', effects: { power: 12, international: -2 }, blocs: { others: -6 }, setFlags: ['core'] },
+      { id: 'decline', effects: { power: -6 }, blocs: { others: 9 } },
     ],
   },
   {
@@ -369,7 +369,7 @@ export const EVENTS: EventDef[] = [
   {
     id: 'davos', character: 'liu_he', from: 17, to: 17,
     choices: [
-      { id: 'defend', effects: { international: 8, loyalty: -2, mood: 1 } },
+      { id: 'defend', effects: { international: 8, mood: 1 }, blocs: { others: -3 } },
       { id: 'premier', effects: { international: 2, power: -1 } },
     ],
   },
@@ -411,7 +411,7 @@ export const EVENTS: EventDef[] = [
   {
     id: 'rockets', character: 'wang_yi', from: 19, to: 19,
     choices: [
-      { id: 'sanctions', effects: { international: 6, military: -2, loyalty: -1 } },
+      { id: 'sanctions', effects: { international: 6, military: -2 }, blocs: { others: -2 } },
       { id: 'shield', effects: { international: -6, military: 2 } },
       { id: 'coal', effects: { international: 3, economy: -2 } },
     ],
@@ -419,16 +419,16 @@ export const EVENTS: EventDef[] = [
   {
     id: 'congress19', character: 'chief_of_staff', from: 20, to: 20, priority: 'must',
     choices: [
-      { id: 'thought', effects: { power: 12, loyalty: -5, international: -3 }, setFlags: ['xi_thought'] },
-      { id: 'addendum', effects: { power: 4, loyalty: 3 } },
-      { id: 'successor', effects: { power: -10, loyalty: 8, international: 4 }, setFlags: ['successor'] },
+      { id: 'thought', effects: { power: 12, international: -3 }, blocs: { others: -8 }, setFlags: ['xi_thought'] },
+      { id: 'addendum', effects: { power: 4 }, blocs: { others: 4 } },
+      { id: 'successor', effects: { power: -10, international: 4 }, blocs: { others: 12 }, setFlags: ['successor'] },
     ],
   },
   {
     id: 'term_limits', character: 'chief_of_staff', from: 20, to: 20, priority: 'must', excludes: ['successor'],
     choices: [
       { id: 'draft', effects: { power: 8, international: -5, mood: -2 }, setFlags: ['term_limits_gone'] },
-      { id: 'leave', effects: { power: -4, international: 3, loyalty: 3 } },
+      { id: 'leave', effects: { power: -4, international: 3 }, blocs: { others: 4 } },
     ],
   },
 
@@ -436,8 +436,8 @@ export const EVENTS: EventDef[] = [
   {
     id: 'round_numbers', character: 'secretary_ma', from: 1, to: 20, repeatable: { cooldown: 7 },
     choices: [
-      { id: 'accept', effects: { economy: 2, loyalty: 3, international: -2 } },
-      { id: 'auditors', effects: { economy: -3, loyalty: -3, power: 3 } },
+      { id: 'accept', effects: { economy: 2, international: -2 }, blocs: { others: 4 } },
+      { id: 'auditors', effects: { economy: -3, power: 3 }, blocs: { others: -4 } },
     ],
   },
   {
@@ -451,8 +451,8 @@ export const EVENTS: EventDef[] = [
   {
     id: 'petitioner', character: 'aunt_zhang', from: 2, to: 20, repeatable: { cooldown: 6 },
     choices: [
-      { id: 'reverse', effects: { mood: 5, loyalty: -4, economy: -2 } },
-      { id: 'promise', effects: { mood: -3, loyalty: 2 } },
+      { id: 'reverse', effects: { mood: 5, economy: -2 }, blocs: { others: -6 } },
+      { id: 'promise', effects: { mood: -3 }, blocs: { others: 3 } },
     ],
   },
   {

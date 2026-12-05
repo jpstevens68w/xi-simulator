@@ -1,14 +1,35 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { Effects, GameState } from './engine/types';
-import { acknowledgeReport, chooseOption, endTurn, findEvent, handComplete, newGame, runPlan, setPolicy } from './engine/game';
+import type { Axes, BlocKey, Effects, GameState, OrganKey, Posture } from './engine/types';
+import {
+  acknowledgeReport,
+  appoint,
+  cancelVote,
+  chooseOption,
+  endTurn,
+  findEvent,
+  finishPrologue,
+  handComplete,
+  newGame,
+  phoneCall,
+  purge,
+  resolveVote,
+  runPlan,
+} from './engine/game';
+import type { PlanOptions } from './engine/game';
+import { nameHeir, removeHeir, setCensorship, setDossierFocus, setPosture } from './engine/statecraft';
+import { Sidebar } from './ui/sidebar';
+import { foreignAction } from './engine/diplomacy';
+import type { ForeignOp } from './engine/diplomacy';
+import { takeStraitAction } from './engine/taiwan';
 import { turnToDate, FINAL_TURN, START_YEAR } from './engine/calendar';
 import { earnedAchievements } from './engine/achievements';
 import { AUTOSAVE_KEY, SAVE_KEY, clearSave, loadAchievements, loadGame, saveGame, storeAchievements } from './engine/save';
 import type { KeyValueStore } from './engine/save';
-import { dateLabel, t } from './i18n';
+import { L, dateLabel, t } from './i18n';
 import { audio } from './audio/audio';
-import { EventCard, MeterBar, PolicyPanel, ReportModal, Ticker, Toast, newsText } from './ui/components';
-import { EndScreen, PlanScreen, TitleScreen } from './ui/screens';
+import { EventCard, MeterBar, ReportModal, StatusStrip, Ticker, Toast, VoteModal, newsText } from './ui/components';
+import { EndScreen, PlanScreen, PrologueStory, TitleScreen } from './ui/screens';
+import { ComicPanel } from './ui/Comic';
 
 // localStorage can throw (private mode, blocked storage); every access goes through this wrapper.
 const storage: KeyValueStore = {
@@ -47,6 +68,7 @@ export default function App() {
   const [newly, setNewly] = useState<string[]>([]);
   const [confirmNew, setConfirmNew] = useState(false);
   const [ticker, setTicker] = useState<string[]>([]);
+  const [story, setStory] = useState(false);
   const [, force] = useState(0);
 
   // Audio: unlock on first gesture, keep mute in sync.
@@ -56,13 +78,19 @@ export default function App() {
   }, [muted]);
   useEffect(() => {
     const unlock = () => audio.unlock();
-    window.addEventListener('pointerdown', unlock, { once: true });
-    window.addEventListener('keydown', unlock, { once: true });
+    window.addEventListener('pointerdown', unlock);
+    window.addEventListener('keydown', unlock);
     return () => {
       window.removeEventListener('pointerdown', unlock);
       window.removeEventListener('keydown', unlock);
     };
   }, []);
+
+  // Music follows the scene: anthem-like on the title, the Internationale at congresses, guzheng in meetings.
+  const scene = !game || game.phase === 'ended' || game.phase === 'prologue' ? 'title' : game.phase === 'plan' ? 'congress' : 'meeting';
+  useEffect(() => {
+    audio.setScene(scene);
+  }, [scene]);
 
   // Autosave after every change; clear it when a game ends.
   useEffect(() => {
@@ -83,6 +111,7 @@ export default function App() {
   const start = (seed: string) => {
     audio.play('turn');
     setGame(newGame(seed || Date.now()));
+    setStory(true);
     setAcked([]);
     setFlash(undefined);
     setTicker([]);
@@ -95,6 +124,7 @@ export default function App() {
       return;
     }
     setGame(g);
+    setStory(false);
     // Results for cards already answered do not need to be shown again.
     setAcked(Object.keys(g.resolved));
     setFlash(undefined);
@@ -102,7 +132,7 @@ export default function App() {
   };
 
   const current = useMemo(() => {
-    if (!game || game.phase !== 'turn' && game.phase !== 'ended') return null;
+    if (!game || game.phase === 'plan') return null;
     const id = game.hand.find((h) => !acked.includes(h));
     return id ? findEvent(id) ?? null : null;
   }, [game, acked]);
@@ -110,12 +140,60 @@ export default function App() {
   const choose = (choiceId: string) => {
     if (!game || !current) return;
     const next = chooseOption(game, current.id, choiceId);
+    if (next.vote) {
+      audio.play('click');
+      setGame(next);
+      return;
+    }
+    settle(next);
+  };
+
+  const settle = (next: GameState) => {
     const item = next.pending[next.pending.length - 1];
     setFlash(item?.deltas);
     const total = Object.values(item?.deltas ?? {}).reduce((a, b) => a + (b ?? 0), 0);
     audio.play(next.phase === 'ended' ? 'end' : total >= 0 ? 'choose' : 'bad');
     setGame(next);
   };
+
+  const vote = (mode: 'consensus' | 'force') => {
+    if (!game?.vote) return;
+    settle(resolveVote(game, mode));
+  };
+
+  const takeOffice = () => {
+    if (!game) return;
+    audio.play('turn');
+    setAcked([]);
+    setFlash(undefined);
+    setGame(finishPrologue(game));
+  };
+
+  const act = (next: GameState) => {
+    if (!game || next === game) return;
+    const item = next.pending[next.pending.length - 1];
+    if (item) setToast(newsText(item));
+    if (item?.deltas) setFlash(item.deltas);
+    audio.play(item?.key.includes('fail') || item?.key.includes('backfire') ? 'bad' : 'choose');
+    setGame(next);
+  };
+  const call = (b: BlocKey, kind: 'deal' | 'warn') => game && act(phoneCall(game, b, kind));
+  const install = (o: OrganKey) => game && act(appoint(game, o));
+  const investigate = (b: BlocKey) => game && act(purge(game, b));
+  const censor = (v: number) => game && setGame(setCensorship(game, v));
+  const posture = (p: Posture) => game && setGame(setPosture(game, p));
+  const focus = (b: BlocKey | null) => game && setGame(setDossierFocus(game, b));
+  const appointHeir = (id: string) => game && act(nameHeir(game, id));
+  const dropHeir = () => game && act(removeHeir(game));
+  const foreign = (op: ForeignOp) => {
+    if (!game) return;
+    const next = foreignAction(game, op);
+    if (op.kind === 'tone') setGame(next);
+    else act(next);
+  };
+  const straitAct = (id: string) => game && act(takeStraitAction(game, id));
+  const ndrc = (next: GameState, announce?: boolean) => game && (announce ? act(next) : next !== game && setGame(next));
+  const province = (next: GameState, quiet?: boolean) => game && (quiet ? next !== game && setGame(next) : act(next));
 
   const nextCard = () => {
     if (!current) return;
@@ -128,26 +206,20 @@ export default function App() {
     audio.play('turn');
     const next = endTurn(game);
     setFlash(next.report ? diff(next.report.before, next.report.after) : undefined);
-    if (next.report) setTicker(next.report.news.filter((n) => n.kind !== 'policy').map(newsText));
+    if (next.report) setTicker(next.report.news.filter((n) => n.kind !== 'axes').map(newsText));
     setAcked([]);
     setGame(next);
     if (next.phase === 'ended') audio.play('end');
   };
 
-  const executePlan = () => {
+  const executePlan = (axes: Axes, options: PlanOptions) => {
     if (!game) return;
     audio.play('turn');
-    const next = runPlan(game);
+    const next = runPlan(game, axes, undefined, options);
     setFlash(next.report ? diff(next.report.before, next.report.after) : undefined);
     if (next.report) setTicker(next.report.news.map(newsText));
     setGame(next);
     if (next.phase === 'ended') audio.play(next.ending && next.turn > FINAL_TURN ? 'good' : 'end');
-  };
-
-  const changePolicy = (id: string, level: number) => {
-    if (!game) return;
-    audio.play('click');
-    setGame(setPolicy(game, id, level));
   };
 
   const closeReport = useCallback(() => {
@@ -177,9 +249,9 @@ export default function App() {
       </div>
       {game && (
         <div className="date">
-          <strong>{dateLabel(turnToDate(Math.min(game.turn, FINAL_TURN)).year, turnToDate(Math.min(game.turn, FINAL_TURN)).quarter)}</strong>
+          <strong>{game.turn < 0 ? '2012' : dateLabel(turnToDate(Math.min(game.turn, FINAL_TURN)).year, turnToDate(Math.min(game.turn, FINAL_TURN)).quarter)}</strong>
           <div className="progress" aria-hidden>
-            <div style={{ width: `${Math.min(100, (game.turn / FINAL_TURN) * 100)}%` }} />
+            <div style={{ width: `${Math.max(0, Math.min(100, (game.turn / FINAL_TURN) * 100))}%` }} />
           </div>
           <small>
             {START_YEAR} → 2035
@@ -226,12 +298,36 @@ export default function App() {
 
   const showEnd = game.phase === 'ended' && !current && !game.report;
   const cardIndex = current ? game.hand.indexOf(current.id) : 0;
-  const result = current && game.resolved[current.id] ? { choiceId: game.resolved[current.id], deltas: game.pending.find((p) => p.key === current.id)?.deltas, outcome: game.outcomes[current.id] } : null;
+  const result =
+    current && game.resolved[current.id]
+      ? {
+          choiceId: game.resolved[current.id],
+          deltas: game.pending.find((p) => p.key === current.id)?.deltas,
+          outcome: game.outcomes[current.id],
+          passage: game.phase === 'prologue' ? undefined : game.passage[current.id],
+        }
+      : null;
+  const prologue = game.phase === 'prologue';
+
+  if (prologue && story) {
+    return (
+      <div className="app">
+        {header}
+        <PrologueStory onDone={() => setStory(false)} />
+        <Toast message={toast} onDone={() => setToast(null)} />
+      </div>
+    );
+  }
 
   return (
     <div className="app">
       {header}
-      {!showEnd && <MeterBar meters={game.meters} flash={flash} />}
+      {!showEnd && (
+        <div className="dashboard">
+          <MeterBar meters={game.meters} flash={flash} />
+          {!prologue && <StatusStrip state={game} />}
+        </div>
+      )}
       {showEnd ? (
         <EndScreen
           state={game}
@@ -243,12 +339,45 @@ export default function App() {
           }}
         />
       ) : game.phase === 'plan' ? (
-        <PlanScreen state={game} onPolicy={changePolicy} onExecute={executePlan} />
+        <PlanScreen
+          key={game.planIndex}
+          state={game}
+          onExecute={executePlan}
+          onFocus={focus}
+          onStrike={investigate}
+          onNameHeir={appointHeir}
+          onRemoveHeir={dropHeir}
+          onStrait={straitAct}
+          onNdrc={ndrc}
+          onProvince={province}
+        />
       ) : (
-        <main className="board">
+        <main className={`board ${prologue ? 'prologue' : ''}`}>
           <div className="stage">
+            {prologue && (
+              <div className="panel prologue-intro">
+                <span className="eyebrow">
+                  {L().meetings.prologue.name} · <span lang="zh">{L().meetings.prologue.cn}</span>
+                </span>
+                <h2>{t('prologueTitle')}</h2>
+                <p className="small">{t('prologueIntro')}</p>
+              </div>
+            )}
             {current ? (
               <EventCard key={current.id} ev={current} state={game} index={cardIndex} total={game.hand.length} result={result} onChoose={choose} onNext={nextCard} />
+            ) : prologue ? (
+              <div className="panel quarter-done">
+                <ComicPanel
+                  index={L().prologue.length - 1}
+                  label={`${L().prologue[L().prologue.length - 1].year}: ${L().prologue[L().prologue.length - 1].title}`}
+                  caption={L().prologue[L().prologue.length - 1].caption}
+                />
+                <h2>{L().prologue[L().prologue.length - 1].year}</h2>
+                <p>{L().prologue[L().prologue.length - 1].text}</p>
+                <button className="btn primary big" onClick={takeOffice} autoFocus>
+                  {t('beginTerm')}
+                </button>
+              </div>
             ) : (
               <div className="panel quarter-done">
                 <h2>{dateLabel(turnToDate(game.turn).year, turnToDate(game.turn).quarter)}</h2>
@@ -259,16 +388,35 @@ export default function App() {
               </div>
             )}
           </div>
-          <aside className="side">
-            <PolicyPanel state={game} onChange={changePolicy} />
-            <button className="btn primary wide" onClick={finishQuarter} disabled={!handComplete(game) || !!current}>
-              {handComplete(game) && !current ? t('endQuarter') : t('resolveFirst')}
-            </button>
-          </aside>
+          {!prologue && (
+            <aside className="side">
+              <button className="btn primary wide" onClick={finishQuarter} disabled={!handComplete(game) || !!current}>
+                {handComplete(game) && !current ? t('endQuarter') : t('resolveFirst')}
+              </button>
+              <Sidebar
+                state={game}
+                onCall={call}
+                onCensorship={censor}
+                onPosture={posture}
+                onName={appointHeir}
+                onRemove={dropHeir}
+                onFocus={focus}
+                onStrike={investigate}
+                onAppoint={install}
+                onForeign={foreign}
+                onStrait={straitAct}
+                onNdrc={ndrc}
+                onProvince={province}
+              />
+            </aside>
+          )}
         </main>
       )}
       {!showEnd && <Ticker items={ticker} />}
-      {game.report && <ReportModal report={game.report} title={game.report.toTurn - game.report.fromTurn > 1 ? t('planReport') : t('quarterReport')} onClose={closeReport} />}
+      {game.report && <ReportModal report={game.report} title={game.report.toTurn - game.report.fromTurn > 1 ? t('planReport') : t('communique')} onClose={closeReport} />}
+      {game.vote && game.phase === 'turn' && (
+        <VoteModal state={game} onConsensus={() => vote('consensus')} onForce={() => vote('force')} onCancel={() => setGame(cancelVote(game))} />
+      )}
       {confirmNew && (
         <div className="modal-backdrop" role="dialog" aria-modal="true">
           <div className="modal confirm">

@@ -1,16 +1,18 @@
 // A ContentPack bundles all data the engine reads. The engine never imports UI or locale code.
 // Swapping or extending the pack (e.g. with AI-generated events later) needs no engine change.
-import type { EndingDef, Effects, EventDef, PlanDef, PolicyDef, ShockDef } from './types';
-import { EVENTS } from '../content/events';
-import { BASE_DRIFT, PLANS, POLICIES, POLICY_CHANGES_PER_TURN, SHOCKS, SHOCK_CHANCE } from '../content/policies';
+import type { Choice, EndingDef, Effects, EventDef, PlanDef, ShockDef } from './types';
+import { EVENTS_V1 } from '../content/events';
+import { EVENTS_V2 } from '../content/events2';
+import { EVENTS_V3 } from '../content/events3';
+import { OVERLAY } from '../content/overlay';
+import { BASE_DRIFT, CONGRESS_TURNS, PLANS, SHOCKS, SHOCK_CHANCE } from '../content/policies';
 import { ENDINGS, LEGACY, MILESTONES } from '../content/endings';
 
 export interface ContentPack {
   events: EventDef[];
-  policies: PolicyDef[];
   baseDrift: Effects;
-  policyChangesPerTurn: number;
   plans: PlanDef[];
+  congressTurns: number[];
   shocks: ShockDef[];
   shockChance: number;
   endings: EndingDef[];
@@ -19,12 +21,27 @@ export interface ContentPack {
   legacy: Record<string, Effects>;
 }
 
+/** Merge v2 overlay data (meeting, quotation, axes, specific blocs…) into a v1 event. */
+export function applyOverlay(ev: EventDef): EventDef {
+  const o = OVERLAY[ev.id];
+  if (!o) return ev;
+  const choices: Choice[] = ev.choices.map((c) => {
+    const extra = o.choices?.[c.id];
+    if (!extra) return c;
+    const merged: Choice = { ...c, ...extra };
+    // Specific bloc effects replace the generic one converted from v1 "Party loyalty".
+    if (extra.blocs) merged.blocs = { ...extra.blocs };
+    if (extra.setFlags || c.setFlags) merged.setFlags = [...(c.setFlags ?? []), ...(extra.setFlags ?? [])];
+    return merged;
+  });
+  return { ...ev, meeting: o.meeting ?? ev.meeting, saying: o.saying ?? ev.saying, choices };
+}
+
 export const defaultContent: ContentPack = {
-  events: EVENTS,
-  policies: POLICIES,
+  events: [...EVENTS_V1.map(applyOverlay), ...EVENTS_V2, ...EVENTS_V3],
   baseDrift: BASE_DRIFT,
-  policyChangesPerTurn: POLICY_CHANGES_PER_TURN,
   plans: PLANS,
+  congressTurns: CONGRESS_TURNS,
   shocks: SHOCKS,
   shockChance: SHOCK_CHANCE,
   endings: ENDINGS,

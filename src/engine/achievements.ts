@@ -1,6 +1,7 @@
-import { METERS } from './types';
+import { AXES, METERS } from './types';
 import type { GameState } from './types';
 import { dateToTurn, FINAL_TURN } from './calendar';
+import { RUDD_MARKER } from '../content/politics';
 
 export interface AchievementDef {
   id: string;
@@ -9,6 +10,7 @@ export interface AchievementDef {
 
 const minEver = (s: GameState) => Math.min(...s.history.flatMap((p) => METERS.map((k) => p.meters[k])));
 const maxOf = (s: GameState, k: (typeof METERS)[number]) => Math.max(...s.history.map((p) => p.meters[k]), s.meters[k]);
+const maxCoup = (s: GameState) => Math.max(0, ...s.history.map((p) => p.coup));
 const won = (s: GameState) => s.phase === 'ended' && s.turn > FINAL_TURN;
 
 // Checked when a game ends. Text lives under `achievements` in the locale file.
@@ -18,9 +20,11 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'tigers_and_flies', test: (s) => s.flags.includes('big_tiger') && s.flags.includes('anticorruption') },
   { id: 'all_roads', test: (s) => ['bri', 'aiib', 'brf'].every((f) => s.flags.includes(f)) },
   { id: 'steady_hand', test: (s) => won(s) && minEver(s) >= 20 },
-  { id: 'brinkmanship', test: (s) => won(s) && minEver(s) <= 8 },
   { id: 'the_core', test: (s) => maxOf(s, 'power') >= 90 },
-  { id: 'panda_diplomacy', test: (s) => maxOf(s, 'international') >= 85 },
+  { id: 'gun_and_knife', test: (s) => Object.values(s.organs).every(Boolean) },
+  { id: 'night_of_long_knives', test: (s) => s.purgeCount >= 5 },
+  { id: 'close_shave', test: (s) => won(s) && maxCoup(s) >= 80 },
+  { id: 'rudds_xi', test: (s) => AXES.every((a) => Math.abs(s.axes[a] - RUDD_MARKER[a]) <= 20) },
   { id: 'blue_skies', test: (s) => s.flags.includes('war_on_pollution') && s.flags.includes('climate_pledge') },
   { id: 'rejuvenated', test: (s) => s.ending?.id === 'rejuvenation' },
 ];

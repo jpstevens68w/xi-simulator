@@ -1,4 +1,8 @@
 import type { GameState } from './types';
+import { statecraftDefaults } from './statecraft';
+import { diplomacyDefaults } from './diplomacy';
+import { economyDefaults } from './economy';
+import { newProvinces } from './provinces';
 
 // Save/load is pure apart from the storage passed in, so tests can use an in-memory store.
 export interface KeyValueStore {
@@ -7,8 +11,8 @@ export interface KeyValueStore {
   removeItem(key: string): void;
 }
 
-export const SAVE_KEY = 'xi-sim/save';
-export const AUTOSAVE_KEY = 'xi-sim/autosave';
+export const SAVE_KEY = 'xi-sim/v2/save';
+export const AUTOSAVE_KEY = 'xi-sim/v2/autosave';
 export const ACHIEVEMENTS_KEY = 'xi-sim/achievements';
 
 export function serialize(state: GameState): string {
@@ -18,8 +22,11 @@ export function serialize(state: GameState): string {
 export function deserialize(raw: string): GameState | null {
   try {
     const data = JSON.parse(raw);
-    if (!data || data.version !== 1 || !data.meters || !Array.isArray(data.history)) return null;
-    return data as GameState;
+    if (!data || data.version !== 2 || !data.meters || !Array.isArray(data.history)) return null;
+    // Saves from before the v3 systems get their starting values.
+    const state = { ...statecraftDefaults(), provinces: newProvinces(), ...data, diplomacy: { ...diplomacyDefaults(), ...data.diplomacy } } as GameState;
+    state.economy = { ...economyDefaults(), ...data.economy };
+    return state;
   } catch {
     return null;
   }
