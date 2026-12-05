@@ -4219,7 +4219,7 @@ img.portrait.painted {
 }
 
 /* ---------------------------------------------------------------- rumor mill (src/ui/bravo.tsx, statecraft.tsx) */
-.intrigue-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 6px; }
+.intrigue-tags { position: relative; z-index: 3; margin-top: 18px !important; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 6px; }
 .unverified-stamp {
   display: inline-block; transform: rotate(-3deg); padding: 2px 8px; border: 2px solid #8f1d14; border-radius: 4px;
   color: #8f1d14; font-weight: 700; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; background: rgba(255, 248, 235, 0.85);
