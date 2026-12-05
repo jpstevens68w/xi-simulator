@@ -132,6 +132,16 @@ button:disabled {
   display: flex;
   gap: 6px;
 }
+/* Save / Load / Menu / sound wear the panels' colours: paper, gold border, red lettering. */
+.tools .btn {
+  background: var(--paper);
+  border: 2px solid var(--gold-deep);
+  color: var(--red);
+  box-shadow: var(--shadow);
+}
+.tools .btn:hover:not(:disabled) {
+  background: var(--paper-2);
+}
 
 /* ------------------------------------------------------------ buttons */
 .btn {
