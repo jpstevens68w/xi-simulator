@@ -152,6 +152,9 @@ function Bubble({ at, tone, who, sub, line, small, free }: { at: { x: number; y:
   );
 }
 
+/** Circled numbers for the options on the instruction slip, as on a typed draft. */
+const NOTE_NUMS = ['①', '②', '③', '④', '⑤', '⑥'];
+
 export function BravoCard({
   ev,
   state,
@@ -338,7 +341,7 @@ export function BravoCard({
           </header>
           {!result && <p className="bravo-slip-hint">{advising ? b.advise.hint : phone ? b.phone.hint : b.hint}</p>}
           <ol>
-            {(result ? ev.choices.filter((c) => choices.some((x) => x.id === c.id) || c.id === result.choiceId) : choices).map((c) => {
+            {(result ? ev.choices.filter((c) => choices.some((x) => x.id === c.id) || c.id === result.choiceId) : choices).map((c, i) => {
               const mine = result ? c.id === result.choiceId : picked === c.id;
               const cls = `${mine ? 'mine' : ''} ${inking === c.id || (result && mine) ? 'inked' : ''} ${result && !mine ? 'struck' : ''}`;
               const label = text.choices[c.id]?.label ?? c.id;
@@ -353,7 +356,12 @@ export function BravoCard({
                     onFocus={() => setHover(c.id)}
                     onBlur={() => setHover(null)}
                   >
-                    <span className="note-text">{label}</span>
+                    <span className="note-line">
+                      <span className="note-num" aria-hidden>
+                        {NOTE_NUMS[i] ?? `${i + 1}.`}
+                      </span>
+                      <span className="note-text">{label}</span>
+                    </span>
                     {!advising && ((result && mine) || inking === c.id) ? (
                       <svg className="ring" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden>
                         <path d="M52 4 C 84 3, 98 11, 97 21 C 96 33, 72 38, 48 37 C 20 36, 3 29, 4 19 C 5 9, 28 3, 62 6" />

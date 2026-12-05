@@ -57,7 +57,7 @@ export const scene = {
     routing: 'Submitted by',
     roomHint: 'Tap an option to hear how the room reacts.',
     slip: 'Your instruction',
-    hint: 'Tap an option to hear the room. Tap it again, or press the microphone, to sign.',
+    hint: 'Tap to hear the room · tap again to sign.',
     sign: 'Sign it',
     announce: 'Announce',
     micIdle: 'Choose first',
@@ -67,7 +67,7 @@ export const scene = {
     advise: {
       alt: 'Qinzheng Hall in 2012, seen from a seat partway down the table: the outgoing General Secretary in the chair at the head, Standing Committee members on both sides, tea cups and red folders.',
       slip: 'Your view',
-      hint: 'You are not in the chair yet. Tap an option to weigh it, then pass your note up the table.',
+      hint: 'Not your chair yet · tap to weigh, tap again to pass your note.',
       sign: 'Pass the note',
       mic: 'Not your chair yet',
       quiet: 'Nobody looks your way. Not yet.',
@@ -81,7 +81,7 @@ export const scene = {
       alt: 'Your office after midnight: a green desk lamp, the red phone with its handset off the cradle, tea, folders and reading glasses on the desk, and Zhongnanhai dark outside the window.',
       answer: 'Give your answer',
       idle: 'Listen',
-      hint: 'Tap an option to weigh it. Tap it again, or press the handset, to give your answer.',
+      hint: 'Tap to weigh it · tap again to answer.',
     },
     /** The move to the head of the table on the first card after you take office. */
     stance: {
