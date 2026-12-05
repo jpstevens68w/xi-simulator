@@ -119,20 +119,19 @@ export function ToneDial({
   range = toneRange(state),
   step = DIPLO.toneStep,
   onChange,
+  foldId,
 }: {
   state: GameState;
   value?: number;
   range?: [number, number];
   step?: number;
   onChange?: (v: number) => void;
+  /** When set, the dial folds (starts closed) and remembers its state under this id. */
+  foldId?: string;
 }) {
   const [lo, hi] = range;
-  return (
-    <div className="dip-tone">
-      <h4>
-        {D().toneTitle} <span lang="zh">外交风格</span> <strong className="sc-num">{value}</strong>
-      </h4>
-      <p className="small muted">{fmt(D().toneNote, { step })}</p>
+  const body = (
+    <>
       <div className="sc-slider">
         <input
           type="range"
@@ -151,16 +150,28 @@ export function ToneDial({
         <span>{D().toneWolf}</span>
       </div>
       <p className="small">{fmt(D().toneNow, { word: toneWord(value) })}</p>
+    </>
+  );
+  if (foldId)
+    return (
+      <Collapsible id={foldId} className="dip-tone" title={D().toneTitle} cn="外交风格" aside={<strong className="sc-num">{value}</strong>} note={fmt(D().toneNote, { step })}>
+        {body}
+      </Collapsible>
+    );
+  return (
+    <div className="dip-tone">
+      <h4>
+        {D().toneTitle} <span lang="zh">外交风格</span> <strong className="sc-num">{value}</strong>
+      </h4>
+      <p className="small muted">{fmt(D().toneNote, { step })}</p>
+      {body}
     </div>
   );
 }
 
 function Payoffs({ state }: { state: GameState }) {
   return (
-    <div className="dip-payoffs">
-      <p className="small">
-        <strong>{D().payoffsTitle}</strong> (≥{DIPLO.strong})
-      </p>
+    <Collapsible id="foreign:payoffs" className="dip-payoffs" title={`${D().payoffsTitle} (≥${DIPLO.strong})`}>
       <ul className="small">
         {REGIONS.map((g) => {
           const v = state.regions[g];
@@ -175,7 +186,7 @@ function Payoffs({ state }: { state: GameState }) {
           );
         })}
       </ul>
-    </div>
+    </Collapsible>
   );
 }
 
@@ -318,8 +329,8 @@ export function ForeignPanel({ state, onAct }: { state: GameState; onAct: (op: F
       </h3>
       <WorldRegions state={state} />
       <Payoffs state={state} />
-      <ToneDial state={state} onChange={(v) => onAct({ kind: 'tone', value: v })} />
-      <Section title={D().regionalTitle} cn="周边与全球" note={D().regionalNote} open>
+      <ToneDial state={state} onChange={(v) => onAct({ kind: 'tone', value: v })} foldId="foreign:tone" />
+      <Section title={D().regionalTitle} cn="周边与全球" note={D().regionalNote}>
         <RegionalMoves state={state} onAct={onAct} />
       </Section>
       <Section title={D().leasesTitle} cn="港口" note={D().leasesNote}>

@@ -118,7 +118,7 @@ export function StatusStrip({ state }: { state: GameState }) {
         <span className="chip-glyph" aria-hidden>
           资
         </span>
-        <span>{t('capital')}</span>
+        <span className="chip-label">{t('capital')}</span>
         <strong>{state.capital}</strong>
       </div>
       <div className={`chip coup ${risk >= 75 ? 'critical' : risk >= 50 ? 'high' : ''}`} title={t('coupRisk')}>
@@ -137,14 +137,14 @@ export function StatusStrip({ state }: { state: GameState }) {
         <span className="chip-glyph" aria-hidden>
           言
         </span>
-        <span>{t('censorship')}</span>
+        <span className="chip-label">{t('censorship')}</span>
         <strong>{state.censorship}</strong>
       </div>
       <div className={`chip strait ${state.strait.tension >= 70 ? 'critical' : state.strait.tension >= 55 ? 'high' : ''}`} title={t('straitTitle')}>
         <span className="chip-glyph" aria-hidden>
           台
         </span>
-        <span>{t('tension')}</span>
+        <span className="chip-label">{t('tension')}</span>
         <strong>{Math.round(state.strait.tension)}</strong>
       </div>
     </div>
@@ -243,6 +243,7 @@ export function EventCard({
   result,
   onChoose,
   onNext,
+  showSaying = true,
 }: {
   ev: EventDef;
   state: GameState;
@@ -251,8 +252,10 @@ export function EventCard({
   result: { choiceId: string; deltas?: Effects; outcome?: string; passage?: string } | null;
   onChoose: (choiceId: string) => void;
   onNext: () => void;
+  /** False when the saying is shown in its own box in the left column instead. */
+  showSaying?: boolean;
 }) {
-  return <BravoCard ev={ev} state={state} index={index} total={total} result={result} onChoose={onChoose} onNext={onNext} />;
+  return <BravoCard ev={ev} state={state} index={index} total={total} result={result} onChoose={onChoose} onNext={onNext} showSaying={showSaying} />;
 }
 
 // ------------------------------------------------------------------ vote modal
@@ -530,12 +533,6 @@ export function AxesPanel({
       {AXES.map((a) => (
         <AxisRow key={a} axis={a} value={values[a]} range={ranges?.[a]} onChange={onChange ? (v) => onChange(a, v) : undefined} />
       ))}
-      <p className="small muted rudd-legend" title={t('ruddMarker')}>
-        <span className="axis-rudd static" lang="zh" aria-hidden>
-          陆
-        </span>{' '}
-        {t('ruddKey')}
-      </p>
       <div className="forecast">
         <span className="small">{t('forecast')}</span>
         <div className="forecast-row">

@@ -315,15 +315,51 @@ button:disabled {
 }
 .board.with-line {
   grid-template-columns: 260px minmax(0, 1fr) 340px;
+  grid-template-rows: auto 1fr;
+}
+/* The meters sit in the centre column over the card; both side columns start at the top. */
+.board.with-line > .dashboard {
+  grid-column: 2;
+  grid-row: 1;
+  margin-bottom: 0;
+}
+.board.with-line > .stage {
+  grid-column: 2;
+  grid-row: 2;
+}
+.board.with-line > .side-line {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+.board.with-line > .side {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+/* Narrow centre column: chip labels may wrap to two lines. */
+.board.with-line > .dashboard .chip-label {
+  line-height: 1.1;
 }
 .side-line {
   position: sticky;
   top: 12px;
   max-height: calc(100vh - 24px);
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 .side-line .axes-panel {
   padding: 12px;
+}
+/* The meeting's saying, lifted off the event card so the card fits the screen. */
+.line-saying {
+  padding: 4px 12px;
+}
+.line-saying .saying {
+  margin: 8px 0;
+}
+.line-saying .saying-cn {
+  font-size: 16px;
 }
 @media (max-width: 1200px) {
   /* Too narrow for three columns: Your Line sits above the card in the main column. */
@@ -333,14 +369,36 @@ button:disabled {
   .board.with-line > .stage {
     grid-column: 1;
   }
+  /* The left column's pieces join the main column: Your Line above the card, the saying and the agenda button below it. */
+  .board.with-line {
+    grid-template-rows: auto auto auto auto 1fr;
+  }
+  .board.with-line > .side-line {
+    display: contents;
+  }
+  .board.with-line > .dashboard {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .side-line > * {
+    grid-column: 1;
+  }
+  .side-line > .axes-panel {
+    grid-row: 2;
+  }
+  .board.with-line > .stage {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .side-line > .line-saying {
+    grid-row: 4;
+  }
+  .side-line > .line-advance {
+    grid-row: 5;
+  }
   .board.with-line > .side {
     grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-  .side-line {
-    position: static;
-    max-height: none;
-    overflow: visible;
+    grid-row: 1 / span 5;
   }
   /* Compact strip: the three axes side by side so the card stays near the top. */
   .side-line .axes-panel {
@@ -354,8 +412,7 @@ button:disabled {
   .side-line .axes-panel > .forecast {
     grid-column: 1 / -1;
   }
-  .side-line .axes-panel > .doctrine p,
-  .side-line .axes-panel > .rudd-legend {
+  .side-line .axes-panel > .doctrine p {
     display: none;
   }
 }
@@ -1013,10 +1070,18 @@ button:disabled {
   .board.with-line {
     grid-template-columns: 1fr;
   }
+  .board.with-line {
+    grid-template-rows: none;
+  }
+  .board.with-line > .dashboard,
   .board.with-line > .stage,
-  .board.with-line > .side {
+  .board.with-line > .side,
+  .board.with-line > .side-line > * {
     grid-column: 1;
     grid-row: auto;
+  }
+  .board.with-line > .dashboard {
+    order: -2;
   }
   .board.with-line > .stage {
     order: -1;
@@ -1092,8 +1157,52 @@ button:disabled {
 .dashboard {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 14px;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+/* Compact dashboard: slim meters and chips so more of the card and panels fit on screen. */
+.dashboard .meters {
+  margin-bottom: 0;
+  gap: 6px;
+}
+.dashboard .meter {
+  padding: 3px 8px;
+  gap: 6px;
+  border-width: 1.5px;
+}
+.dashboard .meter-glyph {
+  width: 22px;
+  height: 22px;
+  font-size: 12px;
+  border-width: 1.5px;
+}
+.dashboard .meter-label {
+  font-size: 12px;
+  line-height: 1.2;
+}
+.dashboard .meter-track {
+  height: 5px;
+  margin-top: 2px;
+}
+.dashboard .status-strip {
+  gap: 6px;
+}
+.dashboard .chip {
+  padding: 2px 8px;
+  gap: 6px;
+  font-size: 12px;
+  border-width: 1.5px;
+}
+.dashboard .chip strong {
+  font-size: 15px;
+}
+.dashboard .chip-glyph {
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+}
+.dashboard .gauge {
+  height: 7px;
 }
 .status-strip {
   display: grid;
@@ -1874,8 +1983,21 @@ button:disabled {
   .meters {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  /* Coup risk on its own row, then capital, censorship and tension three across. */
   .status-strip {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .status-strip .chip.coup {
+    grid-column: 1 / -1;
+  }
+  .dashboard .chip {
+    padding: 2px 6px;
+  }
+  .dashboard .chip-label {
+    font-size: 10px;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+    min-width: 0;
   }
   .seats {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3643,12 +3765,11 @@ button:disabled {
 }
 .bravo-slip {
   position: relative;
-  background: #fdf8ec repeating-linear-gradient(0deg, transparent 0 31px, rgba(178, 40, 30, 0.18) 31px 32px);
+  background: #fdf8ec;
   color: #2a1a14;
   border-left: 3px double rgba(178, 40, 30, 0.5);
   padding: 12px 12px 16px;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
-  transform: rotate(0.8deg);
   margin-top: 26px;
   animation: slide-in 0.45s 0.25s ease-out both;
 }
@@ -3668,7 +3789,7 @@ button:disabled {
 }
 .bravo-slip-hint {
   font-size: 12px;
-  color: #7a6a5c;
+  color: #6a5a4c;
   margin: 6px 0 0;
 }
 .bravo-slip ol {
@@ -3685,6 +3806,27 @@ button:disabled {
   align-items: flex-start;
   gap: 4px;
 }
+/* A ruled line between options, never through the text. */
+.bravo-slip li + li {
+  border-top: 1px solid rgba(178, 40, 30, 0.25);
+  padding-top: 6px;
+}
+.bravo-slip .note-line {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.bravo-slip .note-num {
+  flex: none;
+  font: 700 15px/1 var(--cn);
+  color: #8a1a12;
+}
+.bravo-slip li.struck .note-num {
+  opacity: 0.5;
+}
+.bravo-slip .note .hint {
+  margin-left: 21px;
+}
 .bravo-slip .note {
   position: relative;
   width: 100%;
@@ -3697,7 +3839,7 @@ button:disabled {
   font-family: 'Segoe Print', 'Bradley Hand', 'Noteworthy', 'Comic Neue', 'Kaiti SC', 'STKaiti', cursive;
   font-size: 15.5px;
   line-height: 1.3;
-  color: rgba(70, 60, 55, 0.62);
+  color: #2a2230;
   transition: color 0.2s, border-color 0.2s;
   display: flex;
   flex-direction: column;
@@ -3785,15 +3927,35 @@ button:disabled {
   background: rgba(253, 248, 236, 0.85);
   animation: pop 0.3s 0.5s ease-out both;
 }
-.bravo-minutes {
-  margin: 18px 3% 0;
+/* The minutes replace the instruction slip once you sign. */
+.bravo-slip.bravo-minutes {
+  margin-top: 26px;
+  padding-top: 12px;
+  border-top: 0;
+  gap: 8px;
 }
-.bravo-minutes header {
-  font: 600 12px/1 var(--display);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-  margin-bottom: 4px;
+.bravo-slip.bravo-minutes header {
+  align-self: stretch;
+}
+.bravo-slip.bravo-minutes p {
+  font-size: 15px;
+  line-height: 1.4;
+}
+.bravo-minutes .minutes-choice {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  color: #b3121a;
+  font-weight: 700;
+}
+.bravo-minutes .minutes-choice .note-num {
+  flex: none;
+  font: 700 15px/1 var(--cn);
+  color: #8a1a12;
+}
+.bravo-slip.bravo-minutes .btn {
+  margin-top: 4px;
+  margin-bottom: 10px;
 }
 @media (max-width: 720px) {
   .bravo-desk {
@@ -3805,8 +3967,8 @@ button:disabled {
     margin-top: 0;
     transform: none;
   }
-  .bravo-minutes {
-    margin: 14px 0 0;
+  .bravo-slip.bravo-minutes {
+    margin-top: 0;
   }
 }
 

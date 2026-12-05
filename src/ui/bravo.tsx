@@ -152,6 +152,9 @@ function Bubble({ at, tone, who, sub, line, small, free }: { at: { x: number; y:
   );
 }
 
+/** Circled numbers for the options on the instruction slip, as on a typed draft. */
+const NOTE_NUMS = ['①', '②', '③', '④', '⑤', '⑥'];
+
 export function BravoCard({
   ev,
   state,
@@ -160,6 +163,7 @@ export function BravoCard({
   result,
   onChoose,
   onNext,
+  showSaying = true,
 }: {
   ev: EventDef;
   state: GameState;
@@ -168,6 +172,7 @@ export function BravoCard({
   result: { choiceId: string; deltas?: Effects; outcome?: string; passage?: string } | null;
   onChoose: (choiceId: string) => void;
   onNext: () => void;
+  showSaying?: boolean;
 }) {
   const text = eventText(ev);
   const choices = availableChoices(ev, state);
@@ -319,85 +324,100 @@ export function BravoCard({
         <div className="bravo-brief">
           {!phone && <RoutingSlip id={ev.character} name={who.name} role={who.role} line={intro} />}
           <SourceDoc ev={ev} state={state} format={format} title={text.title} text={text.text} docNo={docNumber(ev, state.turn)} />
-          <SayingBlock id={ev.saying} />
+          {showSaying && <SayingBlock id={ev.saying} />}
         </div>
 
-        <aside className={`bravo-slip ${result ? 'signed' : ''} ${advising ? 'pencil' : ''}`}>
-          <header>
-            {advising ? (
-              <>
-                <span lang="zh">建议</span> {b.advise.slip}
-              </>
-            ) : (
-              <>
-                <span lang="zh">批示</span> {b.slip}
-              </>
+        {result ? (
+          // Once signed, the minutes take the slip's place: your instruction, the outcome, and Next.
+          <aside className={`bravo-slip signed bravo-minutes result ${advising ? 'pencil' : ''}`}>
+            <header>
+              <span lang="zh">纪要</span> {advising ? b.advise.minutes : b.minutes}
+            </header>
+            <p className="minutes-choice">
+              <span className="note-num" aria-hidden>
+                {NOTE_NUMS[choices.findIndex((c) => c.id === result.choiceId)] ?? ''}
+              </span>
+              <span className="note-text">{text.choices[result.choiceId]?.label ?? result.choiceId}</span>
+            </p>
+            {result.passage && !advising && (
+              <span className={`stamp ${result.passage}`}>
+                {result.passage === 'forced' ? t('passedForced') : result.passage === 'consensus' ? t('passedConsensus') : t('passedUnopposed')}
+              </span>
             )}
-          </header>
-          {!result && <p className="bravo-slip-hint">{advising ? b.advise.hint : phone ? b.phone.hint : b.hint}</p>}
-          <ol>
-            {(result ? ev.choices.filter((c) => choices.some((x) => x.id === c.id) || c.id === result.choiceId) : choices).map((c) => {
-              const mine = result ? c.id === result.choiceId : picked === c.id;
-              const cls = `${mine ? 'mine' : ''} ${inking === c.id || (result && mine) ? 'inked' : ''} ${result && !mine ? 'struck' : ''}`;
-              const label = text.choices[c.id]?.label ?? c.id;
-              return (
-                <li key={c.id} className={cls}>
-                  <button
-                    className="note"
-                    disabled={!!result || !!inking}
-                    onClick={() => tapNote(c.id)}
-                    onMouseEnter={() => setHover(c.id)}
-                    onMouseLeave={() => setHover(null)}
-                    onFocus={() => setHover(c.id)}
-                    onBlur={() => setHover(null)}
-                  >
-                    <span className="note-text">{label}</span>
-                    {!advising && ((result && mine) || inking === c.id) ? (
-                      <svg className="ring" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden>
-                        <path d="M52 4 C 84 3, 98 11, 97 21 C 96 33, 72 38, 48 37 C 20 36, 3 29, 4 19 C 5 9, 28 3, 62 6" />
-                      </svg>
-                    ) : null}
-                    <span className="hint show" aria-label={t('affects')}>
-                      {c.gamble && <i className="gamble">?</i>}
-                      {choiceMeters(c).map((k) => (
-                        <b key={k} style={{ background: METER_COLOR[k] }} title={L().meters[k].name}>
-                          {METER_GLYPH[k]}
-                        </b>
-                      ))}
-                    </span>
-                  </button>
-                  {!result && mine && !inking && (
-                    <button className="sign-btn" onClick={() => sign(c.id)}>
-                      {advising ? `✎ ${b.advise.sign}` : `✒ ${b.sign}`}
+            <p>{result.outcome === 'failure' ? (text.choices[result.choiceId]?.failResult ?? text.choices[result.choiceId]?.result) : text.choices[result.choiceId]?.result}</p>
+            <Deltas deltas={result.deltas} />
+            <button className="btn primary" onClick={onNext} autoFocus>
+              {t('next')}
+            </button>
+            {!advising && (
+              <span className="bravo-seal" lang="zh" aria-label={b.sealed}>
+                圈阅
+              </span>
+            )}
+          </aside>
+        ) : (
+          <aside className={`bravo-slip ${advising ? 'pencil' : ''}`}>
+            <header>
+              {advising ? (
+                <>
+                  <span lang="zh">建议</span> {b.advise.slip}
+                </>
+              ) : (
+                <>
+                  <span lang="zh">批示</span> {b.slip}
+                </>
+              )}
+            </header>
+            <p className="bravo-slip-hint">{advising ? b.advise.hint : phone ? b.phone.hint : b.hint}</p>
+            <ol>
+              {choices.map((c, i) => {
+                const mine = picked === c.id;
+                const cls = `${mine ? 'mine' : ''} ${inking === c.id ? 'inked' : ''}`;
+                const label = text.choices[c.id]?.label ?? c.id;
+                return (
+                  <li key={c.id} className={cls}>
+                    <button
+                      className="note"
+                      disabled={!!inking}
+                      onClick={() => tapNote(c.id)}
+                      onMouseEnter={() => setHover(c.id)}
+                      onMouseLeave={() => setHover(null)}
+                      onFocus={() => setHover(c.id)}
+                      onBlur={() => setHover(null)}
+                    >
+                      <span className="note-line">
+                        <span className="note-num" aria-hidden>
+                          {NOTE_NUMS[i] ?? `${i + 1}.`}
+                        </span>
+                        <span className="note-text">{label}</span>
+                      </span>
+                      {!advising && inking === c.id ? (
+                        <svg className="ring" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden>
+                          <path d="M52 4 C 84 3, 98 11, 97 21 C 96 33, 72 38, 48 37 C 20 36, 3 29, 4 19 C 5 9, 28 3, 62 6" />
+                        </svg>
+                      ) : null}
+                      <span className="hint show" aria-label={t('affects')}>
+                        {c.gamble && <i className="gamble">?</i>}
+                        {choiceMeters(c).map((k) => (
+                          <b key={k} style={{ background: METER_COLOR[k] }} title={L().meters[k].name}>
+                            {METER_GLYPH[k]}
+                          </b>
+                        ))}
+                      </span>
                     </button>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-          {result && !advising && (
-            <span className="bravo-seal" lang="zh" aria-label={b.sealed}>
-              圈阅
-            </span>
-          )}
-        </aside>
+                    {mine && !inking && (
+                      <button className="sign-btn" onClick={() => sign(c.id)}>
+                        {advising ? `✎ ${b.advise.sign}` : `✒ ${b.sign}`}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </aside>
+        )}
       </div>
 
-      {result && (
-        <div className="result bravo-minutes">
-          <header>{advising ? b.advise.minutes : b.minutes}</header>
-          {result.passage && !advising && (
-            <span className={`stamp ${result.passage}`}>
-              {result.passage === 'forced' ? t('passedForced') : result.passage === 'consensus' ? t('passedConsensus') : t('passedUnopposed')}
-            </span>
-          )}
-          <p>{result.outcome === 'failure' ? (text.choices[result.choiceId]?.failResult ?? text.choices[result.choiceId]?.result) : text.choices[result.choiceId]?.result}</p>
-          <Deltas deltas={result.deltas} />
-          <button className="btn primary" onClick={onNext} autoFocus>
-            {t('next')}
-          </button>
-        </div>
-      )}
     </article>
   );
 }
