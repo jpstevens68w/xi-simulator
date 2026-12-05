@@ -162,11 +162,30 @@ export const PAINTED = new Set([
   'zhang_gaoli',
   'han_zheng',
   'yu_zhengsheng',
+  // heirs
+  'chen_miner',
+  'ding_xuexiang',
+  'li_qiang',
+  'hu_chunhua',
+  'zhou_qiang',
+  'liu_yuan',
+  // 2018–2035 presenters (events with these presenters land in PR #17)
+  'cai_qi',
+  'wang_huning',
+  'he_lifeng',
+  'pan_gongsheng',
+  'yi_gang',
+  'li_xi',
+  'taiwan_lin',
+  'admiral_shen',
 ]);
 
-/** A character's face: the painted portrait where there is one, otherwise the drawn one. */
-export function CharacterFace({ id, size = 120, label }: { id: string; size?: number; label: string }) {
-  const c = CHARACTERS[id] ?? CHARACTERS.chief_of_staff;
+/**
+ * A character's face: the painted portrait where there is one, otherwise the drawn one.
+ * Pass `traits` for people outside CHARACTERS (heirs, provincial cadres).
+ */
+export function CharacterFace({ id, size = 120, label, traits }: { id: string; size?: number; label: string; traits?: PortraitTraits }) {
+  const c = traits ?? (CHARACTERS[id] ?? CHARACTERS.chief_of_staff).portrait;
   if (PAINTED.has(id)) {
     return (
       <img
@@ -179,5 +198,5 @@ export function CharacterFace({ id, size = 120, label }: { id: string; size?: nu
       />
     );
   }
-  return <Portrait traits={c.portrait} size={size} label={label} />;
+  return <Portrait traits={c} size={size} label={label} />;
 }

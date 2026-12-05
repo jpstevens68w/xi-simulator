@@ -4,7 +4,7 @@ import type { BlocKey, GameState, Posture } from '../engine/types';
 import { canNameHeir, canRemoveHeir, censorshipRange, dossierAccess, heirChoices, nextNoteIn, notesOpen, publicEntries, strikeRisks } from '../engine/statecraft';
 import type { DossierSection } from '../engine/statecraft';
 import { heirCandidate } from '../content/heirs';
-import { Portrait } from './Portrait';
+import { CharacterFace } from './Portrait';
 import { Collapsible } from './Collapsible';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -248,7 +248,7 @@ function HeirCard({ id, children }: { id: string; children?: ReactNode }) {
   if (!c || !text) return null;
   return (
     <div className="heir-card">
-      <Portrait traits={c.portrait} size={46} label={text.name} />
+      <CharacterFace id={id} traits={c.portrait} size={46} label={text.name} />
       <div className="heir-body">
         <div className="heir-head">
           <strong>{text.name}</strong> <span lang="zh">{text.cn}</span>
