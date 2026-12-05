@@ -309,6 +309,61 @@ button:disabled {
   flex-direction: column;
   gap: 10px;
 }
+/* Your Line: its own always-visible column on the left of the quarter board. */
+.app:has(.board.with-line) {
+  max-width: 1460px;
+}
+.board.with-line {
+  grid-template-columns: 260px minmax(0, 1fr) 340px;
+}
+.side-line {
+  position: sticky;
+  top: 12px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+}
+.side-line .axes-panel {
+  padding: 12px;
+}
+@media (max-width: 1200px) {
+  /* Too narrow for three columns: Your Line sits above the card in the main column. */
+  .board.with-line {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+  .board.with-line > .stage {
+    grid-column: 1;
+  }
+  .board.with-line > .side {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .side-line {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  /* Compact strip: the three axes side by side so the card stays near the top. */
+  .side-line .axes-panel {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 16px;
+    align-items: start;
+  }
+  .side-line .axes-panel > h3,
+  .side-line .axes-panel > .doctrine,
+  .side-line .axes-panel > .forecast {
+    grid-column: 1 / -1;
+  }
+  .side-line .axes-panel > .doctrine p,
+  .side-line .axes-panel > .rudd-legend {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  .side-line .axes-panel {
+    grid-template-columns: 1fr;
+  }
+}
 .panel,
 .card {
   background: var(--paper);
@@ -953,6 +1008,18 @@ button:disabled {
 .plan,
 .title-screen {
     grid-template-columns: 1fr;
+  }
+  /* One column: the card first, then Your Line, then the tabs. */
+  .board.with-line {
+    grid-template-columns: 1fr;
+  }
+  .board.with-line > .stage,
+  .board.with-line > .side {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .board.with-line > .stage {
+    order: -1;
   }
 }
 @media (max-width: 600px) {
