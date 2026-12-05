@@ -1,0 +1,92 @@
+/* What the blocs say about an option on the event card (src/ui/bravo.tsx, roomVoices in scene.tsx). */
+
+.bravo-bubble small {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.bravo-bubble.aside {
+  background: #f1eadb;
+  border-style: dashed;
+}
+
+/* Three or more voices: one column of bubbles per side of the table, above the heads. */
+.bravo-chorus {
+  position: absolute;
+  z-index: 3;
+  top: 2%;
+  width: 34%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6cqw;
+  pointer-events: none;
+}
+.bravo-chorus.left {
+  left: 1.5%;
+}
+.bravo-chorus.right {
+  right: 1.5%;
+  align-items: flex-end;
+}
+.chorus-line {
+  margin: 0;
+  max-width: 100%;
+  background: #fffaf0;
+  color: #2a1a14;
+  border: 2px solid #2a1a14;
+  border-radius: 12px;
+  padding: 0.35em 0.7em;
+  box-shadow: 2px 2px 0 rgba(42, 26, 20, 0.85);
+  font-size: clamp(10px, 1.25cqw, 14px);
+  line-height: 1.3;
+  animation: pop 0.3s ease-out both;
+}
+.chorus-line strong {
+  font-family: var(--display);
+  letter-spacing: 0.03em;
+}
+.chorus-line small {
+  margin: 0 0.5em;
+  color: #6d5a4c;
+  font-size: 0.78em;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.chorus-line span {
+  font-style: italic;
+}
+.chorus-line.oppose {
+  border-left-width: 5px;
+  border-left-color: #b3261e;
+}
+.chorus-line.support {
+  border-left-width: 5px;
+  border-left-color: #3d7a3a;
+}
+.chorus-line.aside {
+  background: #f1eadb;
+  border-style: dashed;
+}
+
+@container (max-width: 560px) {
+  .bravo-chorus {
+    display: none;
+  }
+}
+
+/* Small screens: every voice as a line under the picture. */
+.bravo-voices {
+  list-style: none;
+  padding: 6px 10px;
+}
+.bravo-voices li + li {
+  margin-top: 4px;
+}
+.bravo-voices small {
+  font-style: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.75;
+}
+.bravo-voices li.aside {
+  opacity: 0.85;
+}

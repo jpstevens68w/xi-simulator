@@ -10,7 +10,9 @@ import { analyzeChoice, availableChoices } from '../engine/game';
 import { sourceOf } from '../content/sources';
 import { L, eventText, t } from '../i18n';
 import { BLOC_COLOR, Deltas, METER_COLOR, METER_GLYPH, SayingBlock, choiceMeters, docNumber, meetingOf } from './components';
-import { SourceDoc, hash, interjections } from './scene';
+import { SourceDoc, hash, roomVoices } from './scene';
+import type { Voice } from './scene';
+import './quips.css';
 import { CharacterFace } from './Portrait';
 
 type Seat = { bloc: BlocKey; x: number; y: number; plateUp?: boolean; plateLow?: boolean };
@@ -136,12 +138,12 @@ function RoutingSlip({ id, name, role, line }: { id: string; name: string; role:
   );
 }
 
-function Bubble({ at, tone, who, sub, line, small, free }: { at: { x: number; y: number }; tone?: string; who: string; sub?: string; line: string; small?: boolean; free?: boolean }) {
+function Bubble({ at, tone, who, sub, line, small, free, aside }: { at: { x: number; y: number }; tone?: string; who: string; sub?: string; line: string; small?: boolean; free?: boolean; aside?: boolean }) {
   const s = at;
   const side = s.x < 30 ? 'left' : s.x > 70 ? 'right' : 'mid';
   return (
     <div
-      className={`bravo-bubble ${side} ${small ? 'second' : ''} ${free ? 'free' : ''}`}
+      className={`bravo-bubble ${side} ${small ? 'second' : ''} ${free ? 'free' : ''} ${aside ? 'aside' : ''}`}
       style={{ ['--x' as string]: `${s.x}%`, ['--y' as string]: `${s.y}%` }}
       role="note"
     >
@@ -151,6 +153,9 @@ function Bubble({ at, tone, who, sub, line, small, free }: { at: { x: number; y:
     </div>
   );
 }
+
+/** The small tag after a bloc's name: for, against, or an aside. */
+const stanceTag = (v: Voice) => L().scene.voice[v.stance];
 
 /** Circled numbers for the options on the instruction slip, as on a typed draft. */
 const NOTE_NUMS = ['①', '②', '③', '④', '⑤', '⑥'];
@@ -198,7 +203,7 @@ export function BravoCard({
   const inTurn = state.phase === 'turn';
   const vote = inTurn && focused ? analyzeChoice(state, ev.id, focused) : null;
   const live = !result && !inking;
-  const voices = live && focused && vote ? interjections(state, ev, focused, vote).map((v) => ({ ...v, seat: SEATS.findIndex((s) => s.bloc === v.bloc) })).filter((v) => v.seat >= 0) : [];
+  const voices = live && focused && vote ? roomVoices(state, ev, focused, vote).map((v) => ({ ...v, seat: SEATS.findIndex((s) => s.bloc === v.bloc) })).filter((v) => v.seat >= 0) : [];
 
   const sign = (id: string) => {
     if (result || inking) return;
@@ -220,15 +225,18 @@ export function BravoCard({
 
   // The window shows the country: smog when the public mood sours or the item is about the air, night for the red phone.
   const smog = ev.id === 'airpocalypse' || ev.id === 'under_the_dome' || state.meters.mood < 35;
+  // With three or more voices the bubbles gather in two columns, one per side of the table, so none overlap.
+  const chorus = voices.length > 2;
   const caption = !live
     ? advising && result
       ? { who: b.advise.chair, line: b.advise.chairLine, tone: undefined }
       : null
     : voices.length
-      ? { who: L().blocs[voices[0].bloc].name, line: voices[0].line, tone: BLOC_COLOR[voices[0].bloc] }
+      ? null
       : focused
         ? { who: '', line: inTurn ? t('sceneNoObjection') : b.advise.quiet, tone: undefined }
         : { who: '', line: b.roomHint, tone: undefined };
+  const sayingOf = (bloc: BlocKey) => voices.find((v) => v.bloc === bloc);
 
   return (
     <article className={`card bravo-card fmt-${format} ${phone ? 'phone' : ''}`} aria-live="polite">
@@ -279,7 +287,7 @@ export function BravoCard({
                 {inspect === s.bloc && (
                   <span className="seat-card">
                     <b style={{ color: BLOC_COLOR[s.bloc] }}>{L().blocs[s.bloc].name}</b>
-                    <span>{b.stance[st]}</span>
+                    <span>{sayingOf(s.bloc) ? `“${sayingOf(s.bloc)!.line}”` : b.stance[st]}</span>
                   </span>
                 )}
               </button>
@@ -287,7 +295,24 @@ export function BravoCard({
           })}
 
         {advising && result && <Bubble at={CHAIR} who={b.advise.chair} sub={b.advise.chairRole} line={b.advise.chairLine} />}
-        {live && !phone && voices.map((v, i) => <Bubble key={`${focusId}:${v.bloc}`} at={SEATS[v.seat]} tone={BLOC_COLOR[v.bloc]} who={L().blocs[v.bloc].name} line={v.line} small={i > 0} />)}
+        {live && !phone && !chorus && voices.map((v, i) => <Bubble key={`${focusId}:${v.bloc}`} at={SEATS[v.seat]} tone={BLOC_COLOR[v.bloc]} who={L().blocs[v.bloc].name} sub={stanceTag(v)} line={v.line} small={i > 0} aside={v.stance === 'aside'} />)}
+        {live && !phone && chorus && (
+          <>
+            {(['left', 'right'] as const).map((side) => (
+              <div key={side} className={`bravo-chorus ${side}`} role="note">
+                {voices
+                  .filter((v) => (SEATS[v.seat].x < 50) === (side === 'left'))
+                  .map((v, i) => (
+                    <p key={`${focusId}:${v.bloc}`} className={`chorus-line ${v.stance}`} style={{ animationDelay: `${i * 0.12}s` }}>
+                      <strong style={{ color: BLOC_COLOR[v.bloc] }}>{L().blocs[v.bloc].name}</strong>
+                      <small>{stanceTag(v)}</small>
+                      <span>{v.line}</span>
+                    </p>
+                  ))}
+              </div>
+            ))}
+          </>
+        )}
         {phone && live && (
           <div className="bravo-phone-call" role="note" style={{ ['--x' as string]: `${room.mic.x}%` }}>
             <span aria-hidden>☎</span> <strong>{who.name}</strong> <p>{intro}</p>
@@ -318,6 +343,15 @@ export function BravoCard({
           {caption.who && <strong style={caption.tone ? { color: caption.tone } : undefined}>{caption.who}: </strong>}
           {caption.line}
         </p>
+      )}
+      {!phone && voices.length > 0 && (
+        <ul className="bravo-caption bravo-voices">
+          {voices.map((v) => (
+            <li key={`${focusId}:${v.bloc}`} className={v.stance}>
+              <strong style={{ color: BLOC_COLOR[v.bloc] }}>{L().blocs[v.bloc].name}</strong> <small>{stanceTag(v)}</small> {v.line}
+            </li>
+          ))}
+        </ul>
       )}
 
       <div className="bravo-desk">

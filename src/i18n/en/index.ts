@@ -8,6 +8,8 @@ import { dossiers } from './dossiers';
 import { diplomacy } from './diplomacy';
 import { taiwan } from './taiwan';
 import { scene } from './scene';
+import { quips, stanceLines } from './quips';
+import { headlines } from './headlines';
 import { economy } from './economy';
 import { cadreHeirs, provinces } from './provinces';
 
@@ -359,6 +361,9 @@ export const en = {
   },
   taiwan,
   scene,
+  quips,
+  stanceLines,
+  headlines,
   heirs: { ...heirs, ...cadreHeirs },
   dossiers,
   provinces,

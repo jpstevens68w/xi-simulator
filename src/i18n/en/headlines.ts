@@ -1,0 +1,120 @@
+// Extra headlines for the Xinhua News Agency ticker at the end of each quarter (src/ui/headlines.ts).
+// They run between the quarter's real news. Wry, in the voice of an official wire that never quite
+// says what it means. No real person is named in a headline, and nothing here changes the game.
+
+export const headlines = {
+  /** Any year. */
+  always: [
+    'Meeting on reducing meetings concludes successfully; follow-up meeting scheduled.',
+    'Provincial delegation studies the spirit of last week\'s study session.',
+    'Weather in Beijing "excellent," says Beijing Meteorological Bureau, from indoors.',
+    'Statistics bureau reports figures in line with figures.',
+    'Panda gives birth; zoo officials confirm the cub is "politically reliable and very small."',
+    'Harmony achieved in six more counties; remaining counties reminded of the deadline.',
+    'County completes ten-year plan in three years; neighbouring county under review.',
+    'Netizens spontaneously praise new policy in strikingly similar words.',
+    'Banquet held to celebrate thrift campaign; menu described as "symbolic."',
+    'Retired cadre writes calligraphy for new bridge; bridge to be built later.',
+    'Scholars agree historical nihilism is wrong and that this was always true.',
+    'Factory hits annual production target in Q1; target revised upwards for "accuracy."',
+    'Officials pledge to listen to the masses; masses advised to speak during office hours.',
+    'Village elects village head unanimously; only candidate thanks voters.',
+    'Square-dancing aunties occupy third car park; city planners concede.',
+    'National Bureau of Statistics denies rounding; says it "simply prefers whole numbers."',
+    'Delegation returns from overseas study tour with suitcases full of "experience."',
+    'Leading small group on reducing leading small groups formed.',
+    'New slogan unveiled; old slogan "not retired, merely promoted to the archives."',
+    'Spring Festival travel rush moves 3 billion journeys; one man still looking for a ticket to Harbin.',
+    'Provincial TV ratings soar for 7 p.m. news; competing channels also broadcasting 7 p.m. news.',
+    'Party building strengthened in private firms; private firms report feeling stronger already.',
+    'Model worker praised for 40 years without a holiday; family not available for comment.',
+    'Pollution index "moderate," says index, which has been recalibrated to moderate.',
+    'Expert: young people should eat more bitterness; restaurants add bitter melon to set menus.',
+    'Ministry clarifies earlier clarification.',
+    'Cadres reminded that golf is "not prohibited, merely inadvisable, and everywhere visible."',
+    'City wins National Civilized City title; residents asked to stop spitting until inspectors leave.',
+    'Overseas media "misread" situation; correct reading available in tomorrow\'s People\'s Daily.',
+    'Train arrives on time; passengers unsure how to react.',
+    'Study app reaches 100 million users; average daily score "very high, as required."',
+    'Officials told to eat in canteens; canteens report sharp rise in quality.',
+    'Lantern Festival riddles approved in advance by propaganda office; answers attached.',
+    'Mooncake industry reminded that mooncakes should contain filling, not envelopes.',
+    'Scientists in Hefei achieve breakthrough; details classified, applause public.',
+  ],
+  /** By era, so the wire changes with the times. */
+  eras: [
+    {
+      from: 2012,
+      to: 2017,
+      lines: [
+        'Anti-corruption hotline so popular it needs its own anti-corruption hotline.',
+        'Luxury watch sales fall 30 percent; cadres rediscover the time on their phones.',
+        'Baijiu makers report "challenging" year; analysts blame the Eight Points.',
+        'Shared bikes outnumber residents in three districts; residents not consulted.',
+        'Provincial capital renames Avenue of Prosperity "Avenue of Moderate Prosperity" for accuracy.',
+        'Golf course closed for being a golf course; reopens as a "tree nursery with flags."',
+        'Mobile payments replace cash in Hangzhou; beggars accept QR codes.',
+        'Hairy crab season subdued: official banquets "eating their feelings instead."',
+        'Weibo celebrity apologizes for unspecified incident in carefully specified language.',
+        'Belt and Road map now has more roads than the countries it runs through.',
+      ],
+    },
+    {
+      from: 2018,
+      to: 2022,
+      lines: [
+        'Trade talks "constructive," says spokesman, describing the shouting.',
+        'Soybean prices patriotic.',
+        'Facial recognition camera identifies jaywalker; jaywalker\'s photo now a celebrity.',
+        'Village livestreams its own poverty alleviation; poverty declines live on air.',
+        'Social credit score: man\'s rating rises after he returns a library book from 1998.',
+        'Delivery riders deliver 100 million meals; one delivered to the correct address on the first try.',
+        'Electric car makers outnumber petrol stations in two provinces.',
+        'Esports officially recognized as sport; parents not consulted.',
+        'Lying flat condemned by commentators lying on sofas.',
+        'Patriotic film breaks box office record; record certified by patriotic film board.',
+      ],
+    },
+    {
+      from: 2023,
+      to: 2035,
+      lines: [
+        'Youth unemployment figures paused "for methodological improvement."',
+        'Local government pays civil servants in vouchers for local government services.',
+        'Humanoid robot passes Party history exam; refuses to comment on 1966.',
+        'High-speed rail now reaches every county, and some counties twice.',
+        'Housing developers report record sales of homes not yet built, to buyers not yet born.',
+        'AI chatbot asked about sensitive dates replies only with poems about bamboo.',
+        'Birth rate campaign offers free kindergarten; couples ask about free time.',
+        'Low-altitude economy takes off; drone delivers dumplings to the 40th floor.',
+        'Space station hosts first calligraphy exhibition in orbit; ink "unexpectedly round."',
+        'Silver economy booms: retirees outnumber square-dancing venues three to one.',
+        'Lithium price falls; electric scooters celebrate quietly.',
+        'Chip foundry announces 3-nanometre breakthrough, measured very carefully.',
+      ],
+    },
+  ],
+  /** When a meter is low (under 35) or high (over 70), the wire notices, in its own way. */
+  meters: {
+    mood: {
+      low: ['Citizens advised that happiness is a choice, and a patriotic one.', 'Public mood "fundamentally stable," say officials, pointing at the stability.', 'Petition office opens extra windows; also closes extra windows.'],
+      high: ['Survey finds 98 percent satisfaction; remaining 2 percent "still filling in the form."', 'Karaoke bookings at record high; national anthem not on the list, by law.'],
+    },
+    economy: {
+      low: ['Economy "stable and improving," say economists who wish to remain economists.', 'Analysts upgrade the word "slowdown" to "high-quality development."', 'Property market cools; developers describe their unfinished towers as "vertical parks."'],
+      high: ['GDP growth so strong that three provinces exceed the national total, again.', 'Shanghai stock index rises; taxi drivers issue buy recommendations.'],
+    },
+    military: {
+      low: ['Army to step up study of "fighting and winning"; first, study.', 'Military parade rehearsal postponed due to concerns about rehearsing.'],
+      high: ['Navy commissions new ship so quickly the band has not finished the previous anthem.', 'Defence spokesman: new carrier is "for peace, and also very large."'],
+    },
+    international: {
+      low: ['Foreign Ministry spokesperson clarifies that the world misunderstands China, as usual.', 'Wolf warrior diplomat makes three new friends, forty new enemies.'],
+      high: ['Forty heads of state attend forum; one complains about the seating chart.', 'Confucius Institutes report record enrolment in dumpling-folding.'],
+    },
+    power: {
+      low: ['Central documents now arrive in provinces with a polite cover note.', 'Rumours of disagreement at the top denied in five separate statements.'],
+      high: ['Provincial leaders pledge loyalty in increasingly long essays.', 'Every county newspaper leads with the same photo; editors cite "efficiency."'],
+    },
+  },
+};
