@@ -11,6 +11,7 @@ import {
 import { cushionShock, taiwanQuarter } from './taiwan';
 import { cushionShock as economyCushion, economyDefaults, economyQuarter } from './economy';
 import { newProvinces, provincesCoupTerm, provincesQuarter } from './provinces';
+import { applyIntrigue, inNormalPool, intrigueCoupTerm, intrigueDefaults, intrigueQuarter, pickIntrigue, resolveIntrigue, ripenChains, rollTruth } from './intrigue';
 import { DOSSIER } from '../content/statecraft';
 import { diplomacyDefaults, diplomacyQuarter, resetDiplomacyQuarter } from './diplomacy';
 import type { ContentPack } from './content';
@@ -75,7 +76,8 @@ export function coupRisk(state: GameState): number {
     organsControlled(state) * COUP.perOrgan -
     (state.meters.power - 50) * COUP.power +
     successionCoupTerm(state) +
-    provincesCoupTerm(state);
+    provincesCoupTerm(state) +
+    intrigueCoupTerm(state);
   return Math.round(clamp(risk));
 }
 
@@ -158,6 +160,7 @@ export function applyOutcome(s: GameState, o: Outcome) {
   if (o.heir) applyHeir(s, o.heir);
   if (o.censorship) s.censorship = Math.round(clamp(s.censorship + o.censorship));
   if (o.hidden) s.hidden = round1(clamp(s.hidden + o.hidden));
+  applyIntrigue(s, o);
   s.flags = s.flags.filter((f) => !(o.clearFlags ?? []).includes(f));
   for (const f of o.setFlags ?? []) if (!s.flags.includes(f)) s.flags.push(f);
 }
@@ -199,6 +202,7 @@ export function newGame(seedInput: string | number = Date.now(), content: Conten
     diplomacy: diplomacyDefaults(),
     economy: economyDefaults(),
     provinces: newProvinces(),
+    intrigue: intrigueDefaults(seed),
   };
   return dealHand(base, content);
 }
@@ -258,8 +262,13 @@ export function isEligible(ev: EventDef, state: GameState, turn = state.turn): b
 export function dealHand(state: GameState, content: ContentPack = defaultContent): GameState {
   const s = clone(state);
   const rng = new Rng(s.rng);
-  const pool = content.events.filter((e) => isEligible(e, s));
-  const must = pool.filter((e) => e.priority === 'must').sort((a, b) => a.to - b.to);
+  ripenChains(s);
+  const eligible = content.events.filter((e) => isEligible(e, s));
+  const pool = eligible.filter(inNormalPool);
+  // Intrigue follow-ups (comebacks, ultimatums, the rival's next move) have open-ended windows, but they are overdue
+  // the moment they ripen: rank them just behind items that must be settled this quarter.
+  const due = (e: EventDef) => (e.intrigue && e.to > s.turn ? s.turn + 0.5 : e.to);
+  const must = pool.filter((e) => e.priority === 'must').sort((a, b) => due(a) - due(b));
   const optional = pool.filter((e) => e.priority !== 'must');
 
   let target = 2 + (rng.chance(0.55) ? 1 : 0) + (rng.chance(0.15) ? 1 : 0);
@@ -274,6 +283,18 @@ export function dealHand(state: GameState, content: ContentPack = defaultContent
     hand.push(pick);
     bag.splice(bag.indexOf(pick), 1);
   }
+  // The rumor mill: sometimes one item of intrigue joins the agenda, taking an optional card's place in a full hand.
+  const whisper = pickIntrigue(s, rng, eligible);
+  if (whisper) {
+    if (hand.length < 4) hand.push(whisper);
+    else {
+      const i = hand.map((e) => e.priority !== 'must').lastIndexOf(true);
+      if (i >= 0) hand[i] = whisper;
+    }
+  }
+  // The Beidaihe retreat sits on top of the quarter's agenda every summer.
+  hand.push(...eligible.filter((e) => e.intrigue?.kind === 'beidaihe'));
+  for (const e of hand) rollTruth(s, e, rng);
   // Red-phone calls interrupt: they go first.
   hand.sort((a, b) => Number(b.meeting === 'red_phone') - Number(a.meeting === 'red_phone'));
 
@@ -355,6 +376,12 @@ function enact(state: GameState, eventId: string, choice: Choice, passage: 'cons
     s.rng = rng.state;
     s.outcomes[eventId] = win ? 'success' : 'failure';
     applyOutcome(s, win ? choice.gamble.success : choice.gamble.failure);
+  }
+  const ev = findEvent(eventId, content);
+  if (ev?.intrigue || choice.chain) {
+    const rng = new Rng(s.rng);
+    resolveIntrigue(s, ev!, choice, rng, applyOutcome);
+    s.rng = rng.state;
   }
   s.resolved[eventId] = choice.id;
   if (eventId.startsWith('speech_')) s.speeches[eventId] = choice.id;
@@ -552,6 +579,7 @@ function simulateQuarter(s: GameState, rng: Rng, content: ContentPack): NewsItem
   news.push(...diplomacyQuarter(s, rng));
   news.push(...economyQuarter(s, rng));
   news.push(...provincesQuarter(s, rng));
+  news.push(...intrigueQuarter(s));
   const burst = infoQuarter(s, moodBefore, rng);
   if (burst) news.push(burst);
   return news;

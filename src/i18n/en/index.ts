@@ -11,6 +11,8 @@ import { taiwan } from './taiwan';
 import { scene } from './scene';
 import { quips, stanceLines } from './quips';
 import { quips4 } from './quips4';
+import { intrigueEvents, intrigueUi } from './intrigue';
+import { quipsIntrigue } from './quipsIntrigue';
 import { headlines } from './headlines';
 import { economy } from './economy';
 import { cadreHeirs, provinces } from './provinces';
@@ -273,6 +275,7 @@ export const en = {
     cmc: { name: 'Central Military Commission', cn: '中央军委会议', place: 'August 1st Building' },
     work_conference: { name: 'Central Work Conference', cn: '中央工作会议', place: 'Beijing' },
     red_phone: { name: 'The red phone', cn: '红机', place: 'Your office, after midnight' },
+    beidaihe: intrigueUi.meeting,
     prologue: { name: 'Consultations', cn: '酝酿', place: 'Beijing, 2012' },
   },
   prologue: [
@@ -298,12 +301,14 @@ export const en = {
     strike_too_soon: 'Another investigation so soon. The factions start comparing notes.',
     dossier_note: 'The inspectors add a new note to the {bloc} file.',
     dossier_notes: 'The inspectors add {n} new notes to the {bloc} file.',
+    ...intrigueUi.news,
     dossier_notes_plan: 'The inspectors added {n} new notes to the faction files.',
     speech: 'Your speech: {quote}',
     ...taiwan.news,
   },
   characters: {
     chief_of_staff: { name: 'Liu Fang', role: 'Chief of Staff, General Office (fictional)' },
+    elder_wen: { name: 'Comrade Wen Boyuan', role: 'Retired Standing Committee member, for the elders (fictional)' },
     wang_qishan: { name: 'Wang Qishan', role: 'Secretary, Central Commission for Discipline Inspection' },
     li_keqiang: { name: 'Li Keqiang', role: 'Premier of the State Council' },
     wang_yi: { name: 'Wang Yi', role: 'Minister of Foreign Affairs' },
@@ -372,7 +377,8 @@ export const en = {
   },
   taiwan,
   scene,
-  quips: { ...quips, ...quips4 },
+  quips: { ...quips, ...quips4, ...quipsIntrigue },
+  intrigue: intrigueUi,
   stanceLines,
   headlines,
   heirs: { ...heirs, ...cadreHeirs },
@@ -450,7 +456,7 @@ export const en = {
     blue_skies: { name: 'Blue Skies', desc: 'Declare war on pollution and sign a climate pledge.' },
     rejuvenated: { name: 'Rejuvenated', desc: 'Earn the Great Rejuvenation ending.' },
   },
-  events: { ...events, ...events2, ...events3, ...events4 },
+  events: { ...events, ...events2, ...events3, ...events4, ...intrigueEvents },
   diplomacy,
   economy,
 };

@@ -8,7 +8,7 @@ import { t } from '../i18n';
 import { OrgansPanel, PowerPanel } from './components';
 import { ForeignPanel } from './diplomacy';
 import type { ForeignOp } from '../engine/diplomacy';
-import { DossierPanel, InfoControl, SuccessionControl } from './statecraft';
+import { DossierPanel, InfoControl, IntrigueReadout, SuccessionControl } from './statecraft';
 import { TaiwanUsPanel } from './taiwan';
 import { NdrcPanel } from './economy';
 import { econ } from '../engine/economy';
@@ -149,6 +149,7 @@ export function Sidebar({
               </h3>
               <SuccessionControl state={state} onName={onName} onRemove={onRemove} />
               <OrgansPanel state={state} onAppoint={onAppoint} embedded />
+              <IntrigueReadout state={state} />
               <InfoControl state={state} onChange={onCensorship} foldId="security:censorship" />
             </section>
           )}

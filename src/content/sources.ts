@@ -38,5 +38,8 @@ const BY_EVENT: Record<string, SourceFormat> = {
 export function sourceOf(ev: EventDef): SourceFormat {
   if (ev.meeting === 'red_phone') return 'phone';
   if (ev.meeting === 'prologue') return 'directive';
+  // Gossip arrives as an internal reference report; the summer retreat on red-header paper.
+  if (ev.intrigue?.kind === 'beidaihe') return 'directive';
+  if (ev.intrigue?.unverified && !BY_EVENT[ev.id] && ev.character !== 'general_zhao') return 'neican';
   return BY_EVENT[ev.id] ?? BY_CHARACTER[ev.character] ?? 'directive';
 }

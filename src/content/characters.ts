@@ -25,6 +25,11 @@ export const CHARACTERS: Record<string, CharacterDef> = {
     real: false,
     portrait: { skin: '#e8c39e', hair: 'bob', hairColor: '#1d1a19', glasses: true, outfit: 'suit', accent: '#7a0c10', bg: '#c8281e' },
   },
+  elder_wen: {
+    id: 'elder_wen',
+    real: false,
+    portrait: { skin: '#e2b68e', hair: 'swept', hairColor: '#cfcac4', glasses: true, outfit: 'mao', accent: '#3a2a20', bg: '#2a6a8a' },
+  },
   wang_qishan: {
     id: 'wang_qishan',
     real: true,
