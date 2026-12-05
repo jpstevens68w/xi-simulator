@@ -159,6 +159,9 @@ export const PAINTED = new Set([
   'wang_yang',
   'zhang_dejiang',
   'liu_yunshan',
+  'zhang_gaoli',
+  'han_zheng',
+  'yu_zhengsheng',
 ]);
 
 /** A character's face: the painted portrait where there is one, otherwise the drawn one. */
