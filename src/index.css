@@ -3927,15 +3927,35 @@ button:disabled {
   background: rgba(253, 248, 236, 0.85);
   animation: pop 0.3s 0.5s ease-out both;
 }
-.bravo-minutes {
-  margin: 18px 3% 0;
+/* The minutes replace the instruction slip once you sign. */
+.bravo-slip.bravo-minutes {
+  margin-top: 26px;
+  padding-top: 12px;
+  border-top: 0;
+  gap: 8px;
 }
-.bravo-minutes header {
-  font: 600 12px/1 var(--display);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-  margin-bottom: 4px;
+.bravo-slip.bravo-minutes header {
+  align-self: stretch;
+}
+.bravo-slip.bravo-minutes p {
+  font-size: 15px;
+  line-height: 1.4;
+}
+.bravo-minutes .minutes-choice {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  color: #b3121a;
+  font-weight: 700;
+}
+.bravo-minutes .minutes-choice .note-num {
+  flex: none;
+  font: 700 15px/1 var(--cn);
+  color: #8a1a12;
+}
+.bravo-slip.bravo-minutes .btn {
+  margin-top: 4px;
+  margin-bottom: 10px;
 }
 @media (max-width: 720px) {
   .bravo-desk {
@@ -3947,8 +3967,8 @@ button:disabled {
     margin-top: 0;
     transform: none;
   }
-  .bravo-minutes {
-    margin: 14px 0 0;
+  .bravo-slip.bravo-minutes {
+    margin-top: 0;
   }
 }
 
