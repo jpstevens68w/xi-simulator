@@ -421,9 +421,9 @@ button:disabled {
   .board.with-line > .stage {
     grid-column: 1;
   }
-  /* The left column's pieces join the main column: Your Line above the card, the saying and the agenda button below it. */
+  /* The left column's pieces join the main column: Your Line above the card, the saying below it. */
   .board.with-line {
-    grid-template-rows: auto auto auto auto auto auto 1fr;
+    grid-template-rows: auto auto auto auto auto 1fr;
   }
   .board.with-line > .side-line {
     display: contents;
@@ -453,12 +453,9 @@ button:disabled {
   .side-line > .line-saying {
     grid-row: 6;
   }
-  .side-line > .line-advance {
-    grid-row: 7;
-  }
   .board.with-line > .side {
     grid-column: 2;
-    grid-row: 2 / span 6;
+    grid-row: 2 / span 5;
   }
   /* Compact strip: the three axes side by side so the card stays near the top. */
   .side-line .axes-panel {

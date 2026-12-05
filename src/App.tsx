@@ -369,9 +369,6 @@ export default function App() {
                   <SayingBlock id={current.saying} />
                 </div>
               )}
-              <button className="btn primary wide line-advance" onClick={finishQuarter} disabled={!handComplete(game) || !!current}>
-                {handComplete(game) && !current ? t('endQuarter') : t('resolveFirst')}
-              </button>
             </aside>
           )}
           <div className="stage">
