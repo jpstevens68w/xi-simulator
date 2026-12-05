@@ -752,6 +752,436 @@ export const EVENTS_V4: EventDef[] = [
     ],
   },
 
+  // ================================================================== more real events, 2018–2026 (optional)
+  {
+    id: 'e4_swine_fever', character: 'secretary_ma', from: T(2018, 4), to: T(2019, 3), meeting: 'politburo', weight: 3,
+    choices: [
+      { id: 'cull', effects: { economy: -3, mood: 1 }, blocs: { tuanpai: 2 } },
+      { id: 'reserves', effects: { economy: -1, mood: 3, international: 1 }, regions: { americas: 2, europe: 2 } },
+      { id: 'hide', effects: { mood: -1 }, censorship: 4, hidden: 6, blocs: { security: 2 } },
+    ],
+  },
+  {
+    id: 'e4_brf_2019', character: 'wang_yi', from: T(2019, 2), to: T(2019, 2), meeting: 'psc', weight: 4, requires: ['bri'],
+    choices: [
+      { id: 'green', effects: { international: 3, economy: -1 }, regions: { europe: 3, africa: 2 } },
+      { id: 'grand', effects: { international: 2, economy: -2, power: 1 }, regions: { africa: 4, seasia: 3, centralasia: 3 }, blocs: { pla: 2 } },
+    ],
+  },
+  {
+    id: 'e4_hk_district', character: 'chief_of_staff', from: T(2019, 4), to: T(2019, 4), meeting: 'psc', weight: 4,
+    choices: [
+      { id: 'accept', effects: { international: 2, power: -1 }, blocs: { security: -3, tuanpai: 3 } },
+      { id: 'blame', effects: { mood: 1, international: -2, power: 1 }, axes: { foreign: 3 }, blocs: { security: 3 } },
+    ],
+  },
+  {
+    id: 'e4_clean_plate', character: 'director_bai', from: T(2020, 3), to: T(2020, 3), meeting: 'politburo', weight: 3,
+    choices: [
+      { id: 'campaign', effects: { power: 1, mood: -1 }, axes: { politics: 2 }, blocs: { jiang: -2 } },
+      { id: 'quiet', effects: {} },
+    ],
+  },
+  {
+    id: 'e4_yangtze', character: 'dr_qian', from: T(2020, 1), to: T(2020, 4), meeting: 'politburo', weight: 2,
+    choices: [
+      { id: 'ban', effects: { mood: 1, economy: -1, international: 2 }, setFlags: ['war_on_pollution'] },
+      { id: 'partial', effects: { economy: 1 } },
+    ],
+  },
+  {
+    id: 'e4_vaccines', character: 'wang_yi', from: T(2021, 1), to: T(2021, 2), meeting: 'psc', weight: 4,
+    choices: [
+      { id: 'donate', effects: { international: 4, economy: -2 }, regions: { africa: 4, seasia: 4, americas: 2 } },
+      { id: 'sell', effects: { economy: 2, international: 1 }, regions: { seasia: 2 } },
+      { id: 'mrna', effects: { mood: 2, international: 1, power: -1 }, axes: { foreign: -2 }, blocs: { security: -3, pla: -2 } },
+    ],
+  },
+  {
+    id: 'e4_didi', character: 'director_bai', from: T(2021, 3), to: T(2021, 3), meeting: 'psc', weight: 4,
+    choices: [
+      { id: 'probe', effects: { power: 2, economy: -3 }, axes: { economics: 3 }, blocs: { jiang: -4, security: 3 }, setFlags: ['tech_crackdown'] },
+      { id: 'allow', effects: { economy: 2, power: -1 }, blocs: { jiang: 3, security: -3 } },
+    ],
+  },
+  {
+    id: 'e4_gaming', character: 'director_bai', from: T(2021, 3), to: T(2021, 4), meeting: 'politburo', weight: 2,
+    choices: [
+      { id: 'limit', effects: { mood: -1, economy: -1 }, axes: { politics: 2 }, blocs: { princelings: 3, jiang: -2 } },
+      { id: 'leave', effects: { economy: 1 }, blocs: { jiang: 2 } },
+    ],
+  },
+  {
+    id: 'e4_power_cuts', character: 'he_lifeng', from: T(2021, 3), to: T(2021, 4), meeting: 'psc', weight: 3,
+    choices: [
+      { id: 'coal', effects: { economy: 3, international: -2 }, blocs: { jiang: 2 } },
+      { id: 'ration', effects: { economy: -3, mood: -2, international: 1 } },
+    ],
+  },
+  {
+    id: 'e4_lithuania', character: 'wang_yi', from: T(2021, 3), to: T(2022, 1), meeting: 'psc', weight: 3,
+    choices: [
+      { id: 'punish', effects: { international: -2, mood: 1 }, regions: { europe: -4 }, strait: { deterrence: 2 }, blocs: { pla: 2 } },
+      { id: 'ignore', effects: { international: 1 }, strait: { deterrence: -1 } },
+    ],
+  },
+  {
+    id: 'e4_solomons', character: 'wang_yi', from: T(2022, 2), to: T(2022, 2), meeting: 'psc', weight: 3,
+    choices: [
+      { id: 'sign', effects: { military: 2, international: -1 }, regions: { americas: -2, seasia: 2 }, blocs: { pla: 3 } },
+      { id: 'quiet', effects: { international: 1 } },
+    ],
+  },
+  {
+    id: 'e4_chip_controls', character: 'lucy_hou', from: T(2022, 4), to: T(2023, 1), meeting: 'psc', weight: 4,
+    choices: [
+      { id: 'big_fund', effects: { economy: -2, military: 1 }, axes: { economics: 3 }, blocs: { pla: 3 }, setFlags: ['chip_push'] },
+      { id: 'smuggle', effects: { economy: 2, international: -2 }, blocs: { security: 2 } },
+      { id: 'accept', effects: { economy: -1, international: 1 }, blocs: { pla: -2 } },
+    ],
+  },
+  {
+    id: 'e4_population_peak', character: 'dr_qian', from: T(2023, 1), to: T(2023, 1), meeting: 'politburo', weight: 4,
+    choices: [
+      { id: 'publish', effects: { mood: -1, international: 1 } },
+      { id: 'reframe', effects: { power: 1 }, censorship: 3 },
+    ],
+  },
+  {
+    id: 'e4_spy_law', character: 'chief_of_staff', from: T(2023, 2), to: T(2023, 3), meeting: 'psc', weight: 3,
+    choices: [
+      { id: 'enforce', effects: { power: 2, international: -3, economy: -2 }, axes: { politics: 3 }, blocs: { security: 5, jiang: -3 } },
+      { id: 'reassure', effects: { economy: 2, international: 1 }, blocs: { security: -3, jiang: 3 } },
+    ],
+  },
+  {
+    id: 'e4_fukushima', character: 'wang_yi', from: T(2023, 3), to: T(2023, 3), meeting: 'psc', weight: 3,
+    choices: [
+      { id: 'ban', effects: { mood: 2, international: -1, economy: -1 }, axes: { foreign: 2 } },
+      { id: 'monitor', effects: { international: 1 } },
+    ],
+  },
+  {
+    id: 'e4_brics', character: 'wang_yi', from: T(2023, 3), to: T(2023, 3), meeting: 'psc', weight: 3,
+    choices: [
+      { id: 'expand', effects: { international: 3 }, regions: { africa: 3, centralasia: 2, americas: 1 }, axes: { foreign: 2 } },
+      { id: 'slow', effects: { international: 1 } },
+    ],
+  },
+  {
+    id: 'e4_bri_10', character: 'wang_yi', from: T(2023, 4), to: T(2023, 4), meeting: 'psc', weight: 3, requires: ['bri'],
+    choices: [
+      { id: 'small', effects: { economy: 1, international: 2 }, regions: { africa: 2 } },
+      { id: 'grand', effects: { international: 3, economy: -3 }, regions: { africa: 4, seasia: 3 } },
+    ],
+  },
+  {
+    id: 'e4_myanmar_scams', character: 'wang_yi', from: T(2023, 4), to: T(2024, 1), meeting: 'psc', weight: 3,
+    choices: [
+      { id: 'crackdown', effects: { mood: 3, international: 2 }, blocs: { security: 2 }, regions: { seasia: 2 } },
+      { id: 'tolerate', effects: { mood: -2 }, regions: { seasia: -1 } },
+    ],
+  },
+  {
+    id: 'e4_ev_tariffs', character: 'he_lifeng', from: T(2024, 2), to: T(2024, 4), meeting: 'psc', weight: 3,
+    choices: [
+      { id: 'brandy', effects: { mood: 1, international: -1 }, regions: { europe: -2 }, axes: { foreign: 2 } },
+      { id: 'factories', effects: { economy: 2, international: 2 }, regions: { europe: 3 }, blocs: { jiang: 2 } },
+      { id: 'price_floor', effects: { economy: -1, international: 2 }, regions: { europe: 2 } },
+    ],
+  },
+  {
+    id: 'e4_tiktok', character: 'lucy_hou', from: T(2024, 2), to: T(2025, 1), meeting: 'psc', weight: 2,
+    choices: [
+      { id: 'refuse', effects: { power: 1, international: -1 }, blocs: { security: 3 } },
+      { id: 'sell', effects: { economy: 2, international: 1, power: -1 }, blocs: { security: -3, jiang: 2 } },
+    ],
+  },
+  {
+    id: 'e4_gaza', character: 'wang_yi', from: T(2023, 4), to: T(2024, 3), meeting: 'psc', weight: 2,
+    choices: [
+      { id: 'host', effects: { international: 2 }, regions: { africa: 2, centralasia: 1, americas: -1 } },
+      { id: 'stay_out', effects: {} },
+    ],
+  },
+  {
+    id: 'e4_low_altitude', character: 'lucy_hou', from: T(2024, 1), to: T(2025, 4), meeting: 'two_sessions', weight: 2,
+    choices: [
+      { id: 'boost', effects: { economy: 2, mood: 1 }, blocs: { jiang: 2 } },
+      { id: 'regulate', effects: { power: 1 }, blocs: { security: 2 } },
+    ],
+  },
+  {
+    id: 'e4_kashmir', character: 'general_zhao', from: T(2025, 2), to: T(2025, 2), meeting: 'cmc', weight: 3,
+    choices: [
+      { id: 'showcase', effects: { military: 2, economy: 1, international: -1 }, blocs: { pla: 4 } },
+      { id: 'mediate', effects: { international: 2 }, blocs: { pla: -2 } },
+    ],
+  },
+  {
+    id: 'e4_sco_tianjin', character: 'wang_yi', from: T(2025, 3), to: T(2025, 3), meeting: 'psc', weight: 3,
+    choices: [
+      { id: 'india', effects: { international: 3 }, regions: { centralasia: 3 }, blocs: { pla: -2 } },
+      { id: 'bloc', effects: { military: 1, international: -1 }, axes: { foreign: 3 }, blocs: { pla: 2 } },
+    ],
+  },
+  {
+    id: 'e4_childcare_subsidy', character: 'aunt_zhang', from: T(2025, 3), to: T(2025, 3), meeting: 'politburo', weight: 3,
+    choices: [
+      { id: 'subsidy', effects: { mood: 3, economy: -2 }, blocs: { tuanpai: 3 }, setFlags: ['family_support'] },
+      { id: 'skip', effects: { economy: 1, mood: -1 } },
+    ],
+  },
+  {
+    id: 'e4_nexperia', character: 'he_lifeng', from: T(2025, 4), to: T(2025, 4), meeting: 'psc', weight: 3,
+    choices: [
+      { id: 'block', effects: { power: 1, international: -2, economy: -1 }, regions: { europe: -3 }, blocs: { pla: 2 } },
+      { id: 'negotiate', effects: { economy: 1, international: 1 }, regions: { europe: 2 } },
+    ],
+  },
+
+  // ================================================================== repeatable cards, 2018–2035
+  {
+    id: 'e4_rpt_viral_official', character: 'director_bai', from: T(2018, 1), to: T(2035, 4), meeting: 'politburo', repeatable: { cooldown: 6 },
+    choices: [
+      { id: 'sack', effects: { mood: 3, power: -1 }, blocs: { tuanpai: -2 } },
+      { id: 'censor', effects: { mood: -2 }, censorship: 3, hidden: 2 },
+      { id: 'defend', effects: { mood: -4, power: 1 }, blocs: { xi: 2 } },
+    ],
+  },
+  {
+    id: 'e4_rpt_megaproject', character: 'secretary_ma', from: T(2018, 1), to: T(2035, 4), meeting: 'politburo', repeatable: { cooldown: 6 },
+    choices: [
+      { id: 'audit', effects: { economy: 1, power: 1 }, blocs: { jiang: -2 } },
+      { id: 'praise', effects: { economy: -1, mood: 1 }, setFlags: ['ghost_city'] },
+    ],
+  },
+  {
+    id: 'e4_rpt_food_scare', character: 'aunt_zhang', from: T(2018, 1), to: T(2035, 4), meeting: 'politburo', repeatable: { cooldown: 6 },
+    choices: [
+      { id: 'recall', effects: { mood: 3, economy: -1 } },
+      { id: 'hush', effects: { mood: -2 }, censorship: 3, hidden: 3 },
+    ],
+  },
+  {
+    id: 'e4_rpt_celebrity', character: 'director_bai', from: T(2018, 1), to: T(2035, 4), meeting: 'politburo', repeatable: { cooldown: 6 },
+    choices: [
+      { id: 'fine', effects: { mood: 2, economy: 1 } },
+      { id: 'erase', effects: { mood: 1, power: 1 }, censorship: 4, axes: { politics: 2 } },
+      { id: 'forgive', effects: { mood: -1 }, blocs: { jiang: 2 } },
+    ],
+  },
+  {
+    id: 'e4_rpt_journalist', character: 'ambassador', from: T(2018, 1), to: T(2035, 4), meeting: 'psc', repeatable: { cooldown: 6 },
+    choices: [
+      { id: 'renew', effects: { international: 2, power: -1 }, blocs: { security: -2 } },
+      { id: 'expel', effects: { international: -2, power: 1 }, censorship: 2, blocs: { security: 2 } },
+    ],
+  },
+  {
+    id: 'e4_rpt_graduate', character: 'director_bai', from: T(2018, 1), to: T(2035, 4), meeting: 'politburo', repeatable: { cooldown: 6 },
+    choices: [
+      { id: 'ignore', effects: { international: 1 } },
+      { id: 'denounce', effects: { mood: 1, international: -1 }, axes: { foreign: 1 } },
+    ],
+  },
+
+  // ================================================================== more fiction, 2027–2035
+  {
+    id: 'e4_digital_yuan', character: 'pan_gongsheng', from: T(2027, 1), to: T(2035, 3), meeting: 'psc', weight: 2,
+    choices: [
+      { id: 'cross_border', effects: { international: 2, economy: 1, power: 1 }, regions: { africa: 3, centralasia: 3 }, axes: { foreign: 2 } },
+      { id: 'domestic', effects: { power: 2, mood: -1 }, censorship: 3, blocs: { security: 3 } },
+      { id: 'cash', effects: { mood: 1 } },
+    ],
+  },
+  {
+    id: 'e4_water', character: 'secretary_ma', from: T(2028, 1), to: T(2035, 3), meeting: 'politburo', weight: 2,
+    choices: [
+      { id: 'build', effects: { economy: -2, mood: 2, international: -2 }, regions: { seasia: -3 }, blocs: { jiang: 2 } },
+      { id: 'save', effects: { economy: 1, mood: -1 } },
+    ],
+  },
+  {
+    id: 'e4_heatwave', character: 'dr_qian', from: T(2028, 2), to: T(2035, 3), meeting: 'red_phone', weight: 2,
+    choices: [
+      { id: 'cooling', effects: { economy: -2, mood: 3 }, blocs: { tuanpai: 2 } },
+      { id: 'coal', effects: { economy: 1, international: -2, mood: 1 } },
+      { id: 'blame', effects: { mood: -3 }, censorship: 3 },
+    ],
+  },
+  {
+    id: 'e4_arctic', character: 'admiral_shen', from: T(2028, 1), to: T(2035, 3), meeting: 'psc', weight: 2,
+    choices: [
+      { id: 'invest', effects: { economy: 2, military: 1, international: -1 }, regions: { europe: -2 }, blocs: { pla: 3 } },
+      { id: 'wait', effects: {} },
+    ],
+  },
+  {
+    id: 'e4_lying_flat', character: 'aunt_zhang', from: T(2029, 1), to: T(2035, 3), meeting: 'politburo', weight: 2,
+    choices: [
+      { id: 'four_days', effects: { mood: 4, economy: -2 }, axes: { politics: -2 }, blocs: { tuanpai: 3, jiang: -2 } },
+      { id: 'patriotic', effects: { mood: -2, power: 1 }, axes: { politics: 3 }, blocs: { security: 2 } },
+    ],
+  },
+  {
+    id: 'e4_cotton', character: 'ambassador', from: T(2029, 1), to: T(2035, 3), meeting: 'psc', weight: 2, requires: ['xinjiang_camps'],
+    choices: [
+      { id: 'audits', effects: { international: 3, power: -1 }, blocs: { security: -3 } },
+      { id: 'deny', effects: { international: -3, mood: 1 }, regions: { europe: -3 }, blocs: { security: 2 } },
+    ],
+  },
+  {
+    id: 'e4_himalaya', character: 'general_zhao', from: T(2028, 1), to: T(2035, 3), meeting: 'cmc', weight: 2,
+    choices: [
+      { id: 'hold', effects: { military: 2, international: -2 }, blocs: { pla: 4 } },
+      { id: 'talks', effects: { international: 3 }, blocs: { pla: -3 } },
+    ],
+  },
+  {
+    id: 'e4_atlantic_base', character: 'admiral_shen', from: T(2028, 1), to: T(2035, 3), meeting: 'cmc', weight: 2,
+    choices: [
+      { id: 'build', effects: { military: 3, international: -4 }, regions: { africa: -2, americas: -4 }, axes: { foreign: 3 }, blocs: { pla: 5 } },
+      { id: 'no', effects: { international: 1 }, blocs: { pla: -3 } },
+    ],
+  },
+  {
+    id: 'e4_vatican', character: 'wang_yi', from: T(2027, 1), to: T(2035, 3), meeting: 'politburo', weight: 2,
+    choices: [
+      { id: 'renew', effects: { international: 2 }, regions: { europe: 2, americas: 1 } },
+      { id: 'sinicize', effects: { power: 1, international: -2 }, axes: { politics: 2 }, blocs: { security: 2 } },
+    ],
+  },
+  {
+    id: 'e4_olympic_bid', character: 'director_bai', from: T(2029, 1), to: T(2035, 3), meeting: 'politburo', weight: 2,
+    choices: [
+      { id: 'bid', effects: { mood: 3, international: 2, economy: -2 } },
+      { id: 'pass', effects: { economy: 1 } },
+    ],
+  },
+  {
+    id: 'e4_treasuries', character: 'pan_gongsheng', from: T(2030, 1), to: T(2035, 3), meeting: 'psc', weight: 2,
+    choices: [
+      { id: 'sell', effects: { economy: -2, international: -2, power: 1 }, axes: { foreign: 3 }, blocs: { pla: 2, jiang: -3 } },
+      { id: 'gold', effects: { economy: -1, power: 1 } },
+      { id: 'hold', effects: { economy: 1 }, blocs: { jiang: 2 } },
+    ],
+  },
+  {
+    id: 'e4_new_virus', character: 'dr_qian', from: T(2027, 1), to: T(2035, 3), meeting: 'psc', weight: 2,
+    choices: [
+      { id: 'borders', effects: { economy: -2, mood: 1, international: -1 }, blocs: { security: 2 } },
+      { id: 'help', effects: { international: 3, economy: -1 }, regions: { seasia: 4 } },
+    ],
+  },
+  {
+    id: 'e4_lunar_base', character: 'general_zhao', from: T(2031, 1), to: T(2035, 3), meeting: 'politburo', weight: 2,
+    choices: [
+      { id: 'fund', effects: { economy: -2, military: 2, mood: 2 }, blocs: { pla: 3 } },
+      { id: 'pause', effects: { economy: 1 }, blocs: { pla: -2 } },
+    ],
+  },
+  {
+    id: 'e4_taiwan_business', character: 'taiwan_lin', from: T(2029, 1), to: T(2035, 3), meeting: 'psc', weight: 2,
+    choices: [
+      { id: 'woo', effects: { economy: 2 }, strait: { tension: -3 }, blocs: { jiang: 2 } },
+      { id: 'squeeze', effects: { economy: -1, power: 1 }, strait: { deterrence: 2, tension: 3 }, blocs: { pla: 2 } },
+    ],
+  },
+  {
+    id: 'e4_succession_talk', character: 'chief_of_staff', from: T(2030, 1), to: T(2035, 3), meeting: 'psc', weight: 2,
+    choices: [
+      { id: 'name', effects: { mood: 1, power: -2, international: 1 }, blocs: { elders: 6, tuanpai: 3 }, heir: 'xi' },
+      { id: 'silence', effects: { power: 1 }, blocs: { elders: -3 } },
+    ],
+  },
+  {
+    id: 'e4_desert_solar', character: 'dr_qian', from: T(2027, 1), to: T(2035, 3), meeting: 'cewc', weight: 2,
+    choices: [
+      { id: 'build', effects: { economy: 2, international: 2, mood: 1 }, blocs: { jiang: -1 } },
+      { id: 'slow', effects: { economy: -1 } },
+    ],
+  },
+
+  {
+    id: 'e4_elder_care', character: 'aunt_zhang', from: T(2031, 1), to: T(2035, 4), meeting: 'politburo', weight: 2,
+    choices: [
+      { id: 'care_homes', effects: { mood: 3, economy: -2 }, blocs: { tuanpai: 3 } },
+      { id: 'family_duty', effects: { economy: 1, mood: -2 }, axes: { politics: 2 }, blocs: { princelings: 2 } },
+    ],
+  },
+  {
+    id: 'e4_retirement_age', character: 'he_lifeng', from: T(2031, 1), to: T(2035, 4), meeting: 'psc', weight: 2,
+    choices: [
+      { id: 'raise', effects: { economy: 3, mood: -3 }, blocs: { tuanpai: -2, jiang: 2 } },
+      { id: 'keep', effects: { economy: -2, mood: 2 } },
+    ],
+  },
+  {
+    id: 'e4_ai_jobs', character: 'lucy_hou', from: T(2031, 1), to: T(2035, 4), meeting: 'politburo', weight: 2,
+    choices: [
+      { id: 'basic_income', effects: { mood: 3, economy: -2 }, axes: { economics: 3 }, blocs: { tuanpai: 3, jiang: -3 } },
+      { id: 'retrain', effects: { economy: 1, mood: -1 }, blocs: { jiang: 2 } },
+    ],
+  },
+  {
+    id: 'e4_rare_earths', character: 'he_lifeng', from: T(2031, 1), to: T(2035, 4), meeting: 'psc', weight: 2,
+    choices: [
+      { id: 'cut', effects: { power: 1, international: -3, economy: -1 }, regions: { americas: -3, europe: -2 }, axes: { foreign: 2 }, blocs: { pla: 3 } },
+      { id: 'sell', effects: { economy: 2, international: 1 }, blocs: { jiang: 2 } },
+    ],
+  },
+  {
+    id: 'e4_hk_2047', character: 'chief_of_staff', from: T(2032, 1), to: T(2035, 4), meeting: 'psc', weight: 2,
+    choices: [
+      { id: 'extend', effects: { international: 2, economy: 1 }, blocs: { jiang: 3 } },
+      { id: 'absorb', effects: { power: 2, international: -2 }, axes: { politics: 3 }, blocs: { security: 3, jiang: -2 } },
+    ],
+  },
+  {
+    id: 'e4_un_chief', character: 'wang_yi', from: T(2034, 1), to: T(2035, 4), meeting: 'psc', weight: 3,
+    choices: [
+      { id: 'run', effects: { international: 3, power: 1 }, regions: { africa: 3, americas: -2 } },
+      { id: 'back_other', effects: { international: 2 }, regions: { africa: 2, seasia: 2 } },
+    ],
+  },
+  {
+    id: 'e4_megaflood', character: 'dr_qian', from: T(2031, 2), to: T(2035, 3), meeting: 'red_phone', weight: 2,
+    choices: [
+      { id: 'divert', effects: { economy: -1, mood: -2 }, blocs: { security: 2 } },
+      { id: 'evacuate', effects: { economy: -3, mood: 3 }, blocs: { tuanpai: 2 } },
+    ],
+  },
+  {
+    id: 'e4_empty_towers', character: 'secretary_ma', from: T(2031, 1), to: T(2035, 4), meeting: 'cewc', weight: 2,
+    choices: [
+      { id: 'demolish', effects: { economy: 1, mood: 1 }, blocs: { jiang: -2 } },
+      { id: 'social_housing', effects: { mood: 3, economy: -2 }, blocs: { tuanpai: 3 } },
+    ],
+  },
+  {
+    id: 'e4_single_parents', character: 'aunt_zhang', from: T(2032, 1), to: T(2035, 4), meeting: 'two_sessions', weight: 2,
+    choices: [
+      { id: 'allow', effects: { mood: 2 }, axes: { politics: -2 }, blocs: { tuanpai: 2 } },
+      { id: 'traditional', effects: { mood: -1, power: 1 }, axes: { politics: 2 }, blocs: { princelings: 2 } },
+    ],
+  },
+
+  {
+    id: 'e4_ocean_fleet', character: 'secretary_ma', from: T(2033, 1), to: T(2035, 4), meeting: 'politburo', weight: 2,
+    choices: [
+      { id: 'farms', effects: { economy: -1, international: 2, mood: 1 } },
+      { id: 'fleets', effects: { economy: 2, international: -2 }, regions: { americas: -2, africa: -2 }, blocs: { pla: 2 } },
+    ],
+  },
+  {
+    id: 'e4_mars_samples', character: 'dr_qian', from: T(2033, 1), to: T(2035, 4), meeting: 'politburo', weight: 2,
+    choices: [
+      { id: 'share', effects: { international: 3 }, regions: { europe: 2, americas: 1 } },
+      { id: 'keep', effects: { mood: 2, power: 1 }, blocs: { pla: 2 } },
+    ],
+  },
+
   // ================================================================== yearly meetings, 2018–2035
   ...yearly('e4_two_sessions', 'two_sessions', range(2018, 2022), 1, {
     character: 'li_keqiang', meeting: 'two_sessions', weight: 1.5,

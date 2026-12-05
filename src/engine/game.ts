@@ -28,8 +28,6 @@ export const EQUILIBRIUM = 50;
 export const REVERSION = 0.05;
 export const NOISE = 1;
 export const PROLOGUE_TURN = -1;
-/** From 2018 on: chance of a second card in a quarter. */
-export const HAND_LATE = { second: 0.5 };
 
 const clamp = (v: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, v));
 const round1 = (v: number) => Math.round(v * 10) / 10;
@@ -238,10 +236,7 @@ export function dealHand(state: GameState, content: ContentPack = defaultContent
   const must = pool.filter((e) => e.priority === 'must').sort((a, b) => a.to - b.to);
   const optional = pool.filter((e) => e.priority !== 'must');
 
-  // 2012–2017: two to four items a quarter. From 2018 the years move faster: one or two.
-  let target = s.turn > CONTENT_END_TURN
-    ? 1 + (rng.chance(HAND_LATE.second) ? 1 : 0)
-    : 2 + (rng.chance(0.55) ? 1 : 0) + (rng.chance(0.15) ? 1 : 0);
+  let target = 2 + (rng.chance(0.55) ? 1 : 0) + (rng.chance(0.15) ? 1 : 0);
   const urgent = must.filter((e) => e.to === s.turn).length;
   target = Math.min(4, Math.max(target, urgent));
 

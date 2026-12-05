@@ -798,6 +798,495 @@ export const events4: Record<string, EventText> = {
     },
   },
 
+  // ================================================================== more real events, 2018–2026
+  e4_swine_fever: {
+    title: 'African Swine Fever',
+    text: 'Late 2018. A pig virus with no vaccine is moving from farm to farm, province to province. Half the world\'s pigs live in China, and pork is the price every family watches. Secretary Ma wants a decision before the Spring Festival shopping starts.',
+    choices: {
+      cull: { label: 'Cull every herd near an outbreak', result: 'Millions of pigs are buried in lime pits. The herd shrinks by about 40 percent, as happened, and pork prices double.' },
+      reserves: { label: 'Release frozen pork reserves and import', result: 'The state reserves open and ships arrive from Spain, Brazil and the United States. Prices still rise, but more slowly.' },
+      hide: { label: 'Keep the outbreak figures quiet', result: 'Officially the disease is under control. Farmers dump dead pigs in rivers to avoid the inspectors.' },
+    },
+  },
+  e4_brf_2019: {
+    title: 'The Second Belt and Road Forum',
+    text: 'April 2019. Thirty-seven heads of state are coming to Beijing for the second Belt and Road Forum. Critics abroad call your loans a "debt trap". Wang Yi has two speeches for you.',
+    choices: {
+      green: { label: 'Promise a "clean, green" Belt and Road', result: 'You promise "zero tolerance for corruption" and greener projects, as happened. European guests nod politely.' },
+      grand: { label: 'Announce bigger projects than ever', result: 'Ports, railways and power plants, signed in a single afternoon. The bankers in Beijing look pale.' },
+    },
+  },
+  e4_hk_district: {
+    title: 'The District Council Landslide',
+    text: 'November 2019. After six months of protest, Hong Kong votes in its district council elections. Turnout is the highest ever, and the pro-democracy camp wins 17 of the 18 councils. Your chief of staff asks what the line is.',
+    choices: {
+      accept: { label: 'Accept the result and lower the temperature', result: 'Beijing says little. Some protesters go home; the hardliners say you blinked.' },
+      blame: { label: 'Blame foreign interference', result: 'The People\'s Daily blames "black hands" from abroad. In Hong Kong, nobody is persuaded either way.' },
+    },
+  },
+  e4_clean_plate: {
+    title: 'The Clean Plate Campaign',
+    text: 'August 2020. Floods and a pandemic have made food security a worry. Your propaganda chief proposes a national campaign against wasted food, with restaurants told to serve one dish fewer than the number of diners.',
+    choices: {
+      campaign: { label: 'Call food waste "shocking and distressing"', result: 'Your words lead the news, as happened. Live-stream eating shows are banned, and Wuhan restaurants try "N minus one".' },
+      quiet: { label: 'Leave it to the restaurants', result: 'The banquets carry on. So does the waste.' },
+    },
+  },
+  e4_yangtze: {
+    title: 'Ten Years Without Fishing',
+    text: '2020. The Yangtze river dolphin is gone, and the finless porpoise may follow. Dr Qian proposes a ten-year ban on all fishing in the river, which would end the trade of more than 200,000 fishermen.',
+    choices: {
+      ban: { label: 'Ban fishing for ten years', result: 'The nets come out of the river, as happened. Fishermen are paid to retrain. Porpoise numbers begin to recover.' },
+      partial: { label: 'Close only the spawning grounds', result: 'A compromise that the fishermen like. The fish are not consulted.' },
+    },
+  },
+  e4_vaccines: {
+    title: 'Vaccine Diplomacy',
+    text: 'Early 2021. Rich countries have bought up the Western vaccines. Sinovac and Sinopharm can make hundreds of millions of doses. A Shanghai firm also has a deal for the German mRNA vaccine, still waiting for approval.',
+    choices: {
+      donate: { label: 'Donate doses to poorer countries', result: 'Planes of vaccine land in Africa and Southeast Asia with the national flag on every box.' },
+      sell: { label: 'Sell them at market prices', result: 'Most doses are sold, as happened. They are a little less effective than the Western ones, and buyers notice.' },
+      mrna: { label: 'Approve the foreign mRNA vaccine at home', result: 'The old and frail get the stronger vaccine. Nationalist bloggers say you have no faith in Chinese science.' },
+    },
+  },
+  e4_didi: {
+    title: 'Didi Lists in New York',
+    text: 'July 2021. The ride-hailing giant Didi has just listed in New York, against the advice of your regulators. It holds the travel data of hundreds of millions of people. The internet regulator wants to act.',
+    choices: {
+      probe: { label: 'Open a security review', result: 'Two days after the listing, Didi is pulled from app stores, as happened. The company later leaves New York.' },
+      allow: { label: 'Let it trade', result: 'Didi\'s shares rise. Every tech firm in China starts planning a foreign listing.' },
+    },
+  },
+  e4_gaming: {
+    title: 'Three Hours a Week',
+    text: 'August 2021. A state newspaper has called online games "spiritual opium". Regulators propose that children play only one hour a day on Fridays, weekends and holidays.',
+    choices: {
+      limit: { label: 'Limit children to three hours a week', result: 'The rule takes effect, as happened. Tencent\'s shares fall. Children borrow their grandparents\' ID numbers.' },
+      leave: { label: 'Leave it to the parents', result: 'The games continue. So do the parents\' complaints.' },
+    },
+  },
+  e4_power_cuts: {
+    title: 'The Lights Go Out',
+    text: 'September 2021. Coal is short and provinces are racing to meet their energy targets. Factories in Guangdong and Jiangsu are told to stop work, and homes in the north-east lose power. He Lifeng has two answers.',
+    choices: {
+      coal: { label: 'Order the mines to dig more coal', result: 'The mines run flat out and the lights come back, as happened. The climate targets slip a little.' },
+      ration: { label: 'Keep rationing to meet the targets', result: 'The targets are met. The factories are not happy, and nor are their foreign buyers.' },
+    },
+  },
+  e4_lithuania: {
+    title: 'The Taiwanese Office in Vilnius',
+    text: 'November 2021. Lithuania lets Taiwan open an office under the name "Taiwanese", not "Taipei". It is a small country, but the rest of Europe is watching how you react.',
+    choices: {
+      punish: { label: 'Downgrade ties and block its goods', result: 'Lithuanian goods vanish from your customs system, as happened. The EU takes you to the WTO.' },
+      ignore: { label: 'Protest and move on', result: 'A sharp statement, then nothing. In Taipei they note how cheap it was.' },
+    },
+  },
+  e4_solomons: {
+    title: 'A Pact in the Pacific',
+    text: 'April 2022. The Solomon Islands are ready to sign a security agreement with you, 2,000 kilometres from Australia. Canberra and Washington are sending envoys to stop it.',
+    choices: {
+      sign: { label: 'Sign the security pact', result: 'The pact is signed, as happened. Australia calls it a red line, and US diplomats reopen an embassy in Honiara.' },
+      quiet: { label: 'Keep it to policing aid', result: 'A few police trainers and some vehicles. The neighbours relax.' },
+    },
+  },
+  e4_chip_controls: {
+    title: 'The October Rules',
+    text: 'October 2022. Washington bans the sale of advanced chips and chipmaking tools to China, and bars Americans from working in your chip plants. Lucy Hou has the industry\'s response.',
+    choices: {
+      big_fund: { label: 'Pour state money into Chinese chips', result: 'A new national chip fund, the largest yet. Engineers at Huawei and SMIC work through the nights.' },
+      smuggle: { label: 'Quietly buy through third countries', result: 'Chips arrive through Singapore and Malaysia. Washington tightens the rules a few months later.' },
+      accept: { label: 'Make do with older chips', result: 'Factories run on older technology. Your AI labs fall behind for now.' },
+    },
+  },
+  e4_population_peak: {
+    title: 'The First Decline',
+    text: 'January 2023. The statistics bureau reports that the population fell by 850,000 last year, the first fall since the famine of 1961. Dr Qian asks how to present it.',
+    choices: {
+      publish: { label: 'Publish the figures plainly', result: 'The numbers are released, as happened. Foreign newspapers write "India overtakes China".' },
+      reframe: { label: 'Talk about "population quality" instead', result: 'Commentators speak of a "talent dividend". The maternity wards stay quiet.' },
+    },
+  },
+  e4_spy_law: {
+    title: 'The New Counter-Espionage Law',
+    text: '2023. A revised counter-espionage law takes a broad view of "national security". Police have already raided the offices of foreign consultancies. Business chambers are asking whether due diligence is now spying.',
+    choices: {
+      enforce: { label: 'Enforce it strictly', result: 'The law takes effect in July, as happened. Foreign firms cut their research teams and avoid business trips.' },
+      reassure: { label: 'Reassure foreign business', result: 'Ministers visit the chambers of commerce. Investment falls a little less.' },
+    },
+  },
+  e4_fukushima: {
+    title: 'The Water from Fukushima',
+    text: 'August 2023. Japan begins releasing treated water from the Fukushima nuclear plant into the Pacific. The UN nuclear agency has approved it. Your public is alarmed.',
+    choices: {
+      ban: { label: 'Ban all Japanese seafood', result: 'The ban comes the same day, as happened. Shoppers in Shanghai buy up salt.' },
+      monitor: { label: 'Monitor the water and wait', result: 'Your scientists sample the sea. The results are dull, which is good.' },
+    },
+  },
+  e4_brics: {
+    title: 'The BRICS Expansion',
+    text: 'August 2023, Johannesburg. A long list of countries wants to join BRICS. India and Brazil prefer a small club; you can push for a larger one.',
+    choices: {
+      expand: { label: 'Push for a big expansion', result: 'Six countries are invited, including Saudi Arabia and Iran, as happened. Argentina later says no thanks.' },
+      slow: { label: 'Let it grow slowly', result: 'One or two new members. India is pleased, which is unusual.' },
+    },
+  },
+  e4_bri_10: {
+    title: 'Ten Years of the Belt and Road',
+    text: 'October 2023. The third Belt and Road Forum marks ten years. Lending has shrunk and some borrowers cannot pay. Wang Yi suggests a new tone.',
+    choices: {
+      small: { label: 'Promise "small and beautiful" projects', result: 'The slogan changes, as happened: fewer mega-projects, more solar farms and clinics.' },
+      grand: { label: 'Announce another wave of mega-projects', result: 'New pledges worth hundreds of billions. The finance ministry asks who will pay.' },
+    },
+  },
+  e4_myanmar_scams: {
+    title: 'The Scam Compounds',
+    text: 'Late 2023. In northern Myanmar, armed groups run compounds where trafficked Chinese workers are forced to swindle people online. Families at home are desperate, and the crime films are box-office hits.',
+    choices: {
+      crackdown: { label: 'Press Myanmar\'s rulers and the militias', result: 'Tens of thousands of suspects are handed over at the border, as happened. Some of the compounds move to Cambodia.' },
+      tolerate: { label: 'Leave it to Myanmar', result: 'The phone calls keep coming. Victims\' families march outside police stations.' },
+    },
+  },
+  e4_ev_tariffs: {
+    title: 'Electric Cars and Brandy',
+    text: '2024. The European Union is putting tariffs of up to 35 percent on Chinese electric cars. He Lifeng has three ways to answer.',
+    choices: {
+      brandy: { label: 'Hit French brandy and EU pork', result: 'Cognac makers are on the evening news in France, as happened. Paris begins to argue with Berlin.' },
+      factories: { label: 'Build the cars in Europe instead', result: 'BYD opens factories in Hungary and Turkey. The tariffs stop mattering much.' },
+      price_floor: { label: 'Offer a minimum price deal', result: 'Months of talks in Brussels about a price floor. The cars still sell.' },
+    },
+  },
+  e4_tiktok: {
+    title: 'Sell TikTok or Be Banned',
+    text: '2024. The US Congress has passed a law: TikTok\'s Chinese owner must sell the app or it will be banned in America. Its recommendation algorithm is Chinese, and export rules say it cannot leave without your permission.',
+    choices: {
+      refuse: { label: 'Refuse to let the algorithm go', result: 'You say no forced sale, as happened. The deadline comes and goes; Washington keeps delaying.' },
+      sell: { label: 'Allow a sale to American buyers', result: 'TikTok gets new American owners. Your hawks say you sold the crown jewel.' },
+    },
+  },
+  e4_gaza: {
+    title: 'The Palestinian Factions in Beijing',
+    text: '2024. The war in Gaza goes on. Wang Yi could invite the rival Palestinian factions, Hamas and Fatah among them, to Beijing to sign a unity statement.',
+    choices: {
+      host: { label: 'Host the factions', result: 'Fourteen factions sign the "Beijing Declaration", as happened. It changes little in Gaza, and a lot in your headlines.' },
+      stay_out: { label: 'Stay out of it', result: 'Statements of concern, issued on schedule.' },
+    },
+  },
+  e4_low_altitude: {
+    title: 'The Low-Altitude Economy',
+    text: '2024. Drone deliveries, flying taxis and air shows: the "low-altitude economy" is in the Government Work Report for the first time. Lucy Hou wants the sky opened up.',
+    choices: {
+      boost: { label: 'Open the airspace to drones and air taxis', result: 'Shenzhen fills with delivery drones. Cities compete for flying-car factories.' },
+      regulate: { label: 'Keep tight control of the sky', result: 'Every flight needs a permit. The air force is pleased.' },
+    },
+  },
+  e4_kashmir: {
+    title: 'Chinese Jets over Kashmir',
+    text: 'May 2025. India and Pakistan fight a short air war. Pakistan says its Chinese-built J-10C fighters shot down Indian jets. Arms buyers around the world are paying attention.',
+    choices: {
+      showcase: { label: 'Promote your jets to new buyers', result: 'Shares in Chinese arms makers jump. Indonesia and Egypt ask for brochures.' },
+      mediate: { label: 'Call for restraint and offer to mediate', result: 'You speak to both capitals. India does not forget whose jets they were.' },
+    },
+  },
+  e4_sco_tianjin: {
+    title: 'The Summit in Tianjin',
+    text: 'August 2025. The Shanghai Cooperation Organisation meets in Tianjin. Putin is coming, and so is India\'s Prime Minister Modi, on his first visit in seven years. American tariffs have pushed Delhi closer.',
+    choices: {
+      india: { label: 'Make Modi the guest of honour', result: 'Warm photos with Modi, as happened. Direct flights resume. The border is quiet, for now.' },
+      bloc: { label: 'Stage a show of unity against the West', result: 'You stand with Putin and Kim Jong Un a few days later. Western papers call it an "axis".' },
+    },
+  },
+  e4_childcare_subsidy: {
+    title: 'Paying for Babies',
+    text: 'July 2025. Births keep falling. Aunt Zhang proposes the first national cash payment for families: 3,600 yuan a year for each child under three.',
+    choices: {
+      subsidy: { label: 'Pay the childcare subsidy', result: 'The payments begin, as happened. It covers a few months of nappies; it is a start.' },
+      skip: { label: 'Leave it to the provinces', result: 'A few rich cities pay something. The national birth rate does not move.' },
+    },
+  },
+  e4_nexperia: {
+    title: 'The Nexperia Seizure',
+    text: 'October 2025. The Dutch government takes control of Nexperia, a chipmaker owned by a Chinese firm. Its Chinese factory packs the basic chips that Europe\'s car makers depend on.',
+    choices: {
+      block: { label: 'Block chip exports from the Chinese plant', result: 'European car lines slow within weeks, as happened. The Dutch soon suspend their order.' },
+      negotiate: { label: 'Negotiate quietly with The Hague', result: 'Talks behind closed doors. The car makers never learn how close they came.' },
+    },
+  },
+
+  // ================================================================== repeatable cards, 2018–2035
+  e4_rpt_viral_official: {
+    title: 'A Viral Video',
+    text: 'A video of a county official shouting at a grieving family has gone viral. Three hundred million views since breakfast. Director Bai asks what to do with it.',
+    choices: {
+      sack: { label: 'Sack the official', result: 'He is gone by lunchtime. Netizens cheer; other officials learn to smile at cameras.' },
+      censor: { label: 'Delete the video', result: 'The video disappears. Screenshots of the deletion go viral instead.' },
+      defend: { label: 'Back the official', result: 'You stand by the cadre. Every county chief is grateful; nobody else is.' },
+    },
+  },
+  e4_rpt_megaproject: {
+    title: 'The Empty New City',
+    text: 'A province wants to celebrate its new district: towers, a museum and a high-speed station. Drone footage shows almost nobody living there.',
+    choices: {
+      audit: { label: 'Send in the auditors', result: 'The audit finds the money went into land, and some of it into officials\' pockets.' },
+      praise: { label: 'Praise it as the future', result: 'The ribbon is cut. The museum has more staff than visitors.' },
+    },
+  },
+  e4_rpt_food_scare: {
+    title: 'A Food Scare',
+    text: 'Inspectors have found something nasty in a popular brand: fake honey, cooking oil from drains, or meat that is not what it says. The story is spreading on WeChat.',
+    choices: {
+      recall: { label: 'Recall it and prosecute', result: 'The shelves are cleared and the bosses arrested. Trust in the label rises a little.' },
+      hush: { label: 'Keep it out of the news', result: 'The story is deleted. The product is still on the shelves.' },
+    },
+  },
+  e4_rpt_celebrity: {
+    title: 'A Star Falls',
+    text: 'A famous actor has been caught evading taxes, or worse. Fans are fighting online, and the tax bureau wants to make an example.',
+    choices: {
+      fine: { label: 'Fine them heavily', result: 'A fine with eight zeros. Other stars quietly pay their back taxes.' },
+      erase: { label: 'Erase them from public life', result: 'Their films vanish from streaming sites and their faces are blurred in reruns.' },
+      forgive: { label: 'Let them apologise and carry on', result: 'A tearful apology video. The fans forgive faster than the public.' },
+    },
+  },
+  e4_rpt_journalist: {
+    title: 'A Foreign Correspondent\'s Visa',
+    text: 'A foreign correspondent who wrote critical stories has applied to renew a press card. The ambassador warns that expelling reporters is noticed abroad.',
+    choices: {
+      renew: { label: 'Renew the visa', result: 'The reporter stays. The stories keep coming, and some are fair.' },
+      expel: { label: 'Refuse it', result: 'Another correspondent leaves Beijing. Their paper now covers China from Taipei.' },
+    },
+  },
+  e4_rpt_graduate: {
+    title: 'A Graduation Speech',
+    text: 'A Chinese student\'s graduation speech at an American university praises "the fresh air of free speech". Nationalist bloggers are furious.',
+    choices: {
+      ignore: { label: 'Ignore it', result: 'The storm passes in three days. She is quietly grateful.' },
+      denounce: { label: 'Let the state media denounce it', result: 'The Global Times is outraged. Her parents ask her not to come home for a while.' },
+    },
+  },
+
+  // ================================================================== more fiction, 2027–2035
+  e4_digital_yuan: {
+    title: 'The Digital Yuan',
+    text: 'The central bank\'s digital yuan works, but few people use it. Pan Gongsheng has three ideas for it.',
+    choices: {
+      cross_border: { label: 'Use it for trade outside the dollar', result: 'Oil from the Gulf and copper from Africa are paid in digital yuan. Washington starts to pay attention.' },
+      domestic: { label: 'Make it the only way to pay wages', result: 'Every payment is now visible to the state. People keep cash under the bed.' },
+      cash: { label: 'Keep cash as well', result: 'Banknotes stay legal. The pilot continues, slowly.' },
+    },
+  },
+  e4_water: {
+    title: 'Water for the North',
+    text: 'The north is running out of water. Engineers propose a new canal from the Tibetan rivers, which also flow into India, Bangladesh and Southeast Asia.',
+    choices: {
+      build: { label: 'Build the western canal', result: 'The diggers move in. Delhi and Dhaka protest; downstream, the rivers fall.' },
+      save: { label: 'Price water and save it', result: 'Water bills rise in Beijing. Farmers in Hebei switch crops, grudgingly.' },
+    },
+  },
+  e4_heatwave: {
+    title: 'The Great Heat',
+    text: 'The red phone rings. Temperatures above 45°C for two weeks. The old are dying in their flats, and the power grid is near collapse.',
+    choices: {
+      cooling: { label: 'Open cooling centres and cut factory power', result: 'Gyms and metro stations become shelters. Factories close, and the old survive.' },
+      coal: { label: 'Burn more coal and keep everything running', result: 'Every coal plant runs. Your climate pledges catch fire as well.' },
+      blame: { label: 'Keep the death toll quiet', result: 'The official toll is small. The crematoriums are not.' },
+    },
+  },
+  e4_arctic: {
+    title: 'The Polar Silk Road',
+    text: 'The Arctic ice is melting, and a shipping route over Russia is opening up. Admiral Shen wants icebreakers and ports, and Moscow is wary.',
+    choices: {
+      invest: { label: 'Build icebreakers and Arctic ports', result: 'Your ships reach Rotterdam ten days faster. NATO adds the Arctic to its agenda.' },
+      wait: { label: 'Wait and watch', result: 'Russia keeps the route to itself, for now.' },
+    },
+  },
+  e4_lying_flat: {
+    title: 'Lying Flat',
+    text: 'Young people are "lying flat": no house, no marriage, no overtime. A tuanpai think tank suggests a four-day week. Others want a patriotic labour campaign.',
+    choices: {
+      four_days: { label: 'Trial a four-day week', result: 'Shenzhen tries it first. Productivity barely falls; birth rates barely rise.' },
+      patriotic: { label: 'Launch a "strive for the nation" campaign', result: 'Slogans on every metro screen. The young scroll past them.' },
+    },
+  },
+  e4_cotton: {
+    title: 'The Cotton Audits',
+    text: 'European laws now ban goods made with forced labour. Xinjiang cotton is in a third of your textiles. The ambassador says buyers want independent audits.',
+    choices: {
+      audits: { label: 'Allow independent audits', result: 'Auditors visit the fields. Some of what they find is not reported.' },
+      deny: { label: 'Refuse and call it slander', result: 'European buyers switch to Bangladesh. Your textile exports fall.' },
+    },
+  },
+  e4_himalaya: {
+    title: 'Trouble on the Roof of the World',
+    text: 'Indian patrols are building roads near the disputed line again. General Zhao wants more troops in Ladakh before the passes close.',
+    choices: {
+      hold: { label: 'Reinforce the line', result: 'Two more divisions spend the winter at 5,000 metres. India does the same.' },
+      talks: { label: 'Open new border talks', result: 'The commanders meet at a border post. A buffer zone is agreed, for now.' },
+    },
+  },
+  e4_atlantic_base: {
+    title: 'A Base on the Atlantic',
+    text: 'A West African government offers you a naval base on the Atlantic coast. It would be your first navy port on that ocean. Washington would treat it as a provocation.',
+    choices: {
+      build: { label: 'Build the base', result: 'Your sailors arrive. The US Navy sends a carrier to the same coast.' },
+      no: { label: 'Turn it down', result: 'A commercial port instead. The admirals sulk.' },
+    },
+  },
+  e4_vatican: {
+    title: 'The Bishops Agreement',
+    text: 'The agreement with the Vatican on choosing bishops is up for renewal again. A new Pope wants more say. Your religious affairs officials want less.',
+    choices: {
+      renew: { label: 'Renew the agreement', result: 'Rome and Beijing sign again. Catholics in China are told to love both their country and their church.' },
+      sinicize: { label: 'Appoint bishops without Rome', result: 'Beijing names its own bishops. The Pope expresses "great sorrow".' },
+    },
+  },
+  e4_olympic_bid: {
+    title: 'Another Olympic Bid',
+    text: 'Shanghai wants to bid for the Summer Olympics. It would be your third Games in a generation. Director Bai likes the idea; the finance ministry does not.',
+    choices: {
+      bid: { label: 'Back the bid', result: 'The bid goes in with a parade on the Bund. The IOC is delighted to have a willing city.' },
+      pass: { label: 'Let someone else host', result: 'No Games. The money stays in the budget.' },
+    },
+  },
+  e4_treasuries: {
+    title: 'The Dollar Pile',
+    text: 'You still hold hundreds of billions in US government bonds. After the sanctions on Russia, your hawks fear they could be frozen. Pan Gongsheng has options.',
+    choices: {
+      sell: { label: 'Sell US bonds openly', result: 'The sale moves markets. US interest rates rise and so does the temperature in Washington.' },
+      gold: { label: 'Buy gold quietly instead', result: 'The central bank buys gold every month. The price climbs; nobody admits why.' },
+      hold: { label: 'Hold the bonds', result: 'The dollar pile stays. Your bankers sleep, your hawks do not.' },
+    },
+  },
+  e4_new_virus: {
+    title: 'A New Virus',
+    text: 'A new respiratory virus is spreading in Southeast Asia. Dr Qian says it is not yet in China. Everyone in the room remembers 2020.',
+    choices: {
+      borders: { label: 'Close the southern borders', result: 'Trucks queue for kilometres at the border. The virus arrives anyway, but later.' },
+      help: { label: 'Send doctors and share the data', result: 'Your teams are in Hanoi within days. The world says you have learned.' },
+    },
+  },
+  e4_lunar_base: {
+    title: 'A Base on the Moon',
+    text: 'Your astronauts have walked on the Moon. General Zhao now proposes a permanent research station at the south pole, with Russia as a junior partner.',
+    choices: {
+      fund: { label: 'Fund the lunar base', result: 'The first modules launch. Children draw red flags on the Moon.' },
+      pause: { label: 'Pause after the landing', result: 'The rockets wait. The Americans do not.' },
+    },
+  },
+  e4_taiwan_business: {
+    title: 'The Taiwanese Businessmen',
+    text: 'Lin Ruoxi of the Taiwan Affairs Office reports that Taiwanese firms on the mainland are worried. Some want tax breaks to stay; others are leaving for Vietnam.',
+    choices: {
+      woo: { label: 'Give them tax breaks and welcome them', result: 'Factories stay in Kunshan. Some of their owners start to vote differently.' },
+      squeeze: { label: 'Squeeze those who back independence', result: 'Fines for firms that fund the "separatists". The rest keep their heads down.' },
+    },
+  },
+  e4_succession_talk: {
+    title: 'Who Comes Next?',
+    text: 'Your chief of staff has heard the question asked in three provinces this month: who comes after you? The elders want an answer.',
+    choices: {
+      name: { label: 'Hint at a successor', result: 'A name appears in the People\'s Daily, next to yours. The markets relax.' },
+      silence: { label: 'Say nothing', result: 'The question is asked more quietly. It does not go away.' },
+    },
+  },
+  e4_desert_solar: {
+    title: 'Solar in the Desert',
+    text: 'Gansu and Inner Mongolia want to cover the desert in solar panels and run power lines to the coast. Dr Qian says it could replace dozens of coal plants.',
+    choices: {
+      build: { label: 'Build the desert solar belt', result: 'Panels stretch to the horizon. The coal provinces ask what is in it for them.' },
+      slow: { label: 'Go slowly', result: 'The coal plants keep running. The panels go to export instead.' },
+    },
+  },
+
+  e4_elder_care: {
+    title: 'Three Hundred Million Pensioners',
+    text: 'One Chinese in four is now over sixty. Aunt Zhang says the care homes are full and the children are far away in the cities.',
+    choices: {
+      care_homes: { label: 'Build state care homes in every county', result: 'Care homes open across the country. Nurses become the fastest-growing job.' },
+      family_duty: { label: 'Make children responsible by law', result: 'Children must visit their parents "often", says the law. The trains are full at weekends.' },
+    },
+  },
+  e4_retirement_age: {
+    title: 'Working Longer',
+    text: 'The pension fund is running short. He Lifeng proposes raising the retirement age again, this time to sixty-five for men and sixty for women.',
+    choices: {
+      raise: { label: 'Raise the retirement age', result: 'The change passes. Grandparents who looked after the children are now still at work.' },
+      keep: { label: 'Keep the current ages', result: 'Retirees are relieved. The finance ministry tops up the fund again.' },
+    },
+  },
+  e4_ai_jobs: {
+    title: 'The Machines Take the Desks',
+    text: 'AI systems now do the work of clerks, translators and junior programmers. Lucy Hou reports that graduate unemployment has hit a new high.',
+    choices: {
+      basic_income: { label: 'Pilot a basic income for the young', result: 'Three cities pay a monthly stipend. Some use it to start firms; some to play games.' },
+      retrain: { label: 'Retrain them for factories and care work', result: 'Training centres fill up. Not everyone wants to be a care worker.' },
+    },
+  },
+  e4_rare_earths: {
+    title: 'The Rare Earth Lever',
+    text: 'You still refine most of the world\'s rare earths. Washington has new sanctions on your chipmakers. He Lifeng asks whether to use the lever again.',
+    choices: {
+      cut: { label: 'Cut exports to the West', result: 'Car and missile factories in America slow down. The West pays for new mines in Australia and Africa.' },
+      sell: { label: 'Keep selling and stay the supplier', result: 'The magnets keep flowing. Your customers stay dependent, which is its own lever.' },
+    },
+  },
+  e4_hk_2047: {
+    title: 'After 2047',
+    text: '"One country, two systems" was promised for fifty years, until 2047. Banks in Hong Kong are already writing contracts that run past that date. They want to know the rules.',
+    choices: {
+      extend: { label: 'Promise the system will continue', result: 'Bank shares rise. The promise is vaguer than the bankers would like.' },
+      absorb: { label: 'Plan a gradual merger into Guangdong', result: 'Hong Kong becomes part of the Greater Bay plan in all but name. Some firms move to Singapore.' },
+    },
+  },
+  e4_un_chief: {
+    title: 'A Secretary-General from Asia?',
+    text: 'The next UN Secretary-General will be chosen soon. Wang Yi says a Chinese candidate could win African and Asian votes. Washington would probably veto.',
+    choices: {
+      run: { label: 'Put forward a Chinese candidate', result: 'The campaign is noisy. Even if it fails, the Global South notices who asked.' },
+      back_other: { label: 'Back a candidate from the South', result: 'You back a friend from Africa. Everyone owes you a little.' },
+    },
+  },
+  e4_megaflood: {
+    title: 'The Great Flood',
+    text: 'The red phone. Weeks of rain on the Yangtze. The Three Gorges Dam is near its limit, and Wuhan is below the waterline.',
+    choices: {
+      divert: { label: 'Flood the farmland to save the cities', result: 'The dykes are opened upstream. Farmers lose everything; Wuhan stays dry.' },
+      evacuate: { label: 'Evacuate millions and protect everyone', result: 'Soldiers move whole counties to higher ground. The cost is huge; the toll is small.' },
+    },
+  },
+  e4_empty_towers: {
+    title: 'The Empty Towers',
+    text: 'Tens of millions of flats stand empty, many never finished. Secretary Ma says some will fall down on their own if nothing is done.',
+    choices: {
+      demolish: { label: 'Demolish the worst of them', result: 'Towers are blown up on live television. Developers watch nervously.' },
+      social_housing: { label: 'Finish them as cheap public housing', result: 'Young families move in at low rents. Private landlords complain.' },
+    },
+  },
+  e4_single_parents: {
+    title: 'Children Outside Marriage',
+    text: 'Aunt Zhang proposes that unmarried mothers get the same birth registration and benefits as married ones. Some delegates think it would undermine the family.',
+    choices: {
+      allow: { label: 'Give them equal rights', result: 'The law changes. A few more children are born, and a lot of paperwork disappears.' },
+      traditional: { label: 'Keep benefits for married couples', result: 'The family stays traditional on paper. The birth rate stays low in fact.' },
+    },
+  },
+
+  e4_ocean_fleet: {
+    title: 'Fish for 1.4 Billion',
+    text: 'Coastal waters are fished out. Your distant-water fleets are being chased off from Argentina to West Africa. Secretary Ma has two plans.',
+    choices: {
+      farms: { label: 'Build giant offshore fish farms', result: 'Steel cages the size of stadiums go out into the Yellow Sea. The fleets come home.' },
+      fleets: { label: 'Send the fleets further, with coastguard escorts', result: 'More fish, more incidents. Coastal states start arresting crews.' },
+    },
+  },
+  e4_mars_samples: {
+    title: 'Rocks from Mars',
+    text: 'Your probe has brought rocks back from Mars, years ahead of the Americans. Dr Qian asks whether to share them with foreign scientists.',
+    choices: {
+      share: { label: 'Share samples with foreign labs', result: 'Scientists from forty countries apply. NASA asks too, awkwardly.' },
+      keep: { label: 'Keep them for Chinese scientists', result: 'Chinese papers fill the journals. The rocks go on show in Beijing.' },
+    },
+  },
+
   // ================================================================== yearly meetings, 2023–2035
   e4_two_sessions_late: {
     title: 'The Two Sessions',

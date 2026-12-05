@@ -1134,4 +1134,286 @@ export const quips4: Record<string, Record<string, ChoiceQuips>> = {
       aside: { jiang: 'Irreversible. The market prefers "reversible if necessary".' },
     },
   },
+  // ---------------------------------------------------------------- more real events, 2018–2026
+  e4_swine_fever: {
+    cull: { tuanpai: 'Cull, compensate, and publish the rules. The farmers will accept it if it is fair.', aside: { jiang: 'Pork at double the price. My restaurants will have to discover the chicken.' } },
+    reserves: { aside: { pla: 'The pork reserve. One of the few reserves nobody asks us to defend.' } },
+    hide: { security: 'No outbreak, no panic. And any farmer with a phone camera will be visited.', aside: { tuanpai: 'A virus does not read our statistics.' } },
+  },
+  e4_brf_2019: {
+    green: { aside: { jiang: 'Clean and green. The contractors will paint the bulldozers.' } },
+    grand: { pla: 'Ports in the Indian Ocean. Commercial ports, of course. With deep berths.', aside: { tuanpai: 'And when the borrowers cannot pay, who owns the port?' } },
+  },
+  e4_hk_district: {
+    accept: {
+      security: 'Accept it? The streets will hear that violence pays.',
+      tuanpai: 'Votes are information. We should listen to what they say.',
+    },
+    blame: { security: 'Foreign money, foreign flags. We have the files.', aside: { jiang: 'Hong Kong banks would like the weather to improve.' } },
+  },
+  e4_clean_plate: {
+    campaign: { jiang: 'One dish fewer than the guests? That is not a banquet, that is a hunger strike.', aside: { tuanpai: 'The canteens will report savings by the end of the week.' } },
+    quiet: { aside: { princelings: 'My father finished every grain of rice. He did not need a campaign.' } },
+  },
+  e4_yangtze: {
+    ban: { aside: { tuanpai: 'Two hundred thousand fishermen to retrain. We will need a programme.' } },
+    partial: { aside: { jiang: 'A compromise. The restaurants on the river thank you.' } },
+  },
+  e4_vaccines: {
+    donate: { aside: { jiang: 'Donated, with our flag on every box. Good brand placement.' } },
+    sell: { aside: { tuanpai: 'Fair price, and we keep supply for the provinces.' } },
+    mrna: {
+      pla: 'A German vaccine for the Chinese people? Our own institutes will take it personally.',
+      security: 'Foreign technology in a billion arms. Our scientists will ask why theirs was not good enough.',
+      aside: { tuanpai: 'The old people in the countryside need the strongest protection. That is all.' },
+    },
+  },
+  e4_didi: {
+    probe: {
+      jiang: 'They listed in New York, which everyone does. Now we punish success?',
+      security: 'The map of every ride in every city, filed with American regulators. We must look.',
+    },
+    allow: {
+      jiang: 'Let them trade. Capital remembers who welcomed it.',
+      security: 'Our data, in their filings. History will ask who signed off.',
+    },
+  },
+  e4_gaming: {
+    limit: {
+      jiang: 'Tencent is a Shenzhen company, but its shareholders are everywhere. They will notice.',
+      princelings: 'Children should read and run, not shoot cartoons. We did.',
+    },
+    leave: { jiang: 'Parents can manage their children. Regulators should manage the economy.' },
+  },
+  e4_power_cuts: {
+    coal: { jiang: 'Coal, of course. The factories have orders for Christmas.', aside: { tuanpai: 'The climate targets were also orders.' } },
+    ration: { aside: { jiang: 'Rationing power during the Christmas rush. The buyers in Ohio are taking notes.' } },
+  },
+  e4_lithuania: {
+    punish: { pla: 'A small country, a big lesson. Others will read it.', aside: { jiang: 'Their cheese was never the point.' } },
+    ignore: { aside: { security: 'Ignore it, and next year there will be three such offices.' } },
+  },
+  e4_solomons: {
+    sign: { pla: 'A friendly harbour two thousand kilometres from Darwin. Strategy is geography.', aside: { tuanpai: 'Canberra will spend more on the islands now. Good for the islanders, at least.' } },
+    quiet: { aside: { security: 'Police training is useful. Our police know many things.' } },
+  },
+  e4_chip_controls: {
+    big_fund: { pla: 'Chips are the new steel. Fund them like it.', aside: { jiang: 'The last fund had some... personnel problems. Choose the managers carefully.' } },
+    smuggle: { security: 'There are many routes through Singapore. We know most of them.', aside: { tuanpai: 'And when it is found out, the rules get tighter.' } },
+    accept: { pla: 'Make do? Our missiles do not make do.', aside: { jiang: 'Old chips are still good business.' } },
+  },
+  e4_population_peak: {
+    publish: { aside: { tuanpai: 'Honest numbers make better policy.' } },
+    reframe: { aside: { jiang: 'Population quality. The property developers prefer quantity.' } },
+  },
+  e4_spy_law: {
+    enforce: {
+      jiang: 'Due diligence is not espionage. If it is, every bank in Shanghai is a spy ring.',
+      security: 'Consultants ask questions. Questions are how espionage begins.',
+    },
+    reassure: {
+      jiang: 'A visit, a lunch, a few kind words. Investors need very little.',
+      security: 'Reassurance is free for them. It is expensive for us.',
+    },
+  },
+  e4_fukushima: {
+    ban: { aside: { jiang: 'Sushi restaurants will discover Norwegian salmon. Again.', tuanpai: 'Our own plants release water too. Let us not say that aloud.' } },
+    monitor: { aside: { security: 'Monitoring is fine. Make sure the results are... monitored.' } },
+  },
+  e4_brics: {
+    expand: { aside: { pla: 'A bigger club. With more oil.', tuanpai: 'A club of eleven agrees on less than a club of five.' } },
+    slow: { aside: { jiang: 'Slow growth. Unusual advice in this building.' } },
+  },
+  e4_bri_10: {
+    small: { aside: { jiang: 'Small and beautiful. The steel mills prefer big and ugly.' } },
+    grand: { aside: { tuanpai: 'The last wave has not been repaid yet.' } },
+  },
+  e4_myanmar_scams: {
+    crackdown: { security: 'Thirty thousand suspects, one border crossing. We have the buses ready.', aside: { pla: 'The militias will need a word from people with tanks.' } },
+    tolerate: { aside: { tuanpai: 'Every family in Fujian knows someone who was cheated.' } },
+  },
+  e4_ev_tariffs: {
+    brandy: { aside: { jiang: 'Cognac. The banquet will miss it, and so will I.' } },
+    factories: { jiang: 'Build in Hungary, sell in Germany. Business always finds the door.', aside: { pla: 'Our technology, in their factories. Make sure the important parts stay home.' } },
+    price_floor: { aside: { tuanpai: 'A negotiated price. Bureaucratic, but it works.' } },
+  },
+  e4_tiktok: {
+    refuse: { security: 'The algorithm is national property. One does not sell the family silver.', aside: { jiang: 'There will be other apps.' } },
+    sell: {
+      jiang: 'Sell at a good price. Tomorrow\'s app is worth more than yesterday\'s.',
+      security: 'We would be handing them the recipe for the minds of a billion users.',
+    },
+  },
+  e4_gaza: {
+    host: { aside: { security: 'Hamas and Fatah in one room. Hide the cutlery.' } },
+    stay_out: { aside: { pla: 'Wise. That desert has swallowed bigger powers.' } },
+  },
+  e4_low_altitude: {
+    boost: { jiang: 'Flying taxis over the Huangpu! The investors are already queuing.' },
+    regulate: { security: 'A thousand drones over every city. Each one a camera, each one a risk.', aside: { pla: 'The air force owns the sky. It has always owned the sky.' } },
+  },
+  e4_kashmir: {
+    showcase: { pla: 'Our jets, proven in battle without our pilots. Even better.', aside: { jiang: 'The defence stocks are up eighty percent. Someone must have known.' } },
+    mediate: { pla: 'Modesty is fine for diplomats. Our sales team prefers results.' },
+  },
+  e4_sco_tianjin: {
+    india: { pla: 'Smile at Modi. The Indian army is still on our border.', aside: { tuanpai: 'Direct flights again. A small thing that matters.' } },
+    bloc: { pla: 'Moscow, Pyongyang and us on one stand. A photograph they will not forget.', aside: { jiang: 'The markets prefer handshakes with customers, not with Kim.' } },
+  },
+  e4_childcare_subsidy: {
+    subsidy: { tuanpai: 'A national payment, the same for every province. At last some social policy.', aside: { jiang: 'Three thousand six hundred yuan. Less than a month of kindergarten in Shanghai.' } },
+    skip: { aside: { tuanpai: 'The provinces are broke. Leaving it to them means nothing.' } },
+  },
+  e4_nexperia: {
+    block: { pla: 'They took a Chinese factory. We take their car lines. Proportionate.', aside: { jiang: 'German car makers are our best friends in Europe. Do not choke them for long.' } },
+    negotiate: { aside: { security: 'Quiet talks. The Dutch talk a great deal, it is useful.' } },
+  },
+
+  // ---------------------------------------------------------------- repeatable cards, 2018–2035
+  e4_rpt_viral_official: {
+    sack: { tuanpai: 'Sacked for one video, with no process? Every county chief will be afraid to decide anything.', aside: { jiang: 'Public sacrifice. Very popular, very cheap.' } },
+    censor: { aside: { security: 'Deleted. And we have the names of the first ten thousand sharers.' } },
+    defend: { xi: 'Our cadres must know we stand behind them. Even this one. Especially this one?', aside: { tuanpai: 'The family he shouted at is still grieving.' } },
+  },
+  e4_rpt_megaproject: {
+    audit: { jiang: 'Audit a city? Every city in this country has a ghost district or two.', aside: { security: 'The auditors will find what we tell them to look for.' } },
+    praise: { aside: { tuanpai: 'One day, people may live there.' } },
+  },
+  e4_rpt_food_scare: {
+    recall: { aside: { tuanpai: 'Food safety is grassroots work. This is how trust is built.' } },
+    hush: { aside: { security: 'A deleted story is not a recalled product.' } },
+  },
+  e4_rpt_celebrity: {
+    fine: { aside: { jiang: 'A fine. Civilised. Some of us have tax advisers too.' } },
+    erase: { aside: { security: 'Erasure is efficient. Even the reruns.' } },
+    forgive: { jiang: 'Everyone makes mistakes. The film studios have money in that face.' },
+  },
+  e4_rpt_journalist: {
+    renew: { security: 'They write about our camps and our generals. And we stamp the visa?' },
+    expel: { security: 'One less reporter, one less source to watch.', aside: { tuanpai: 'They will write the same stories from Taipei, with less accuracy.' } },
+  },
+  e4_rpt_graduate: {
+    ignore: { aside: { tuanpai: 'One speech. Our students will come home anyway.' } },
+    denounce: { aside: { security: 'Her parents work for a state firm. We know.' } },
+  },
+
+  // ---------------------------------------------------------------- more fiction, 2027–2035
+  e4_digital_yuan: {
+    cross_border: { aside: { pla: 'Payments the Americans cannot block. That is strategic depth.' } },
+    domestic: { security: 'Every yuan visible. Corruption becomes arithmetic.', aside: { jiang: 'Cash under the bed has a long tradition.' } },
+    cash: { aside: { tuanpai: 'Grandmothers in Gansu still pay in notes.' } },
+  },
+  e4_water: {
+    build: { jiang: 'The biggest dig on earth. The contractors are ready.', aside: { pla: 'India will call it a water weapon. They are not entirely wrong.' } },
+    save: { aside: { tuanpai: 'Water prices hurt the poor first. We will need subsidies.' } },
+  },
+  e4_heatwave: {
+    cooling: { tuanpai: 'People first. Open the schools and the metro stations.', aside: { jiang: 'The factories lose a week. They will survive; the old would not.' } },
+    coal: { aside: { tuanpai: 'More coal makes more heat, next year.' } },
+    blame: { aside: { security: 'Numbers can be small. Crematorium queues are harder to hide.' } },
+  },
+  e4_arctic: {
+    invest: { pla: 'Icebreakers today, submarines under the ice tomorrow.', aside: { jiang: 'Ten days off the route to Rotterdam is real money.' } },
+    wait: { aside: { security: 'Moscow guards that sea like its own kitchen.' } },
+  },
+  e4_lying_flat: {
+    four_days: {
+      tuanpai: 'A trial in one city, with data. That is how reform should work.',
+      jiang: 'Four days? My factories in Dongguan work seven.',
+    },
+    patriotic: { security: 'Idleness is a political attitude. Slogans first, then follow-up.', aside: { tuanpai: 'You cannot slogan someone into wanting a mortgage.' } },
+  },
+  e4_cotton: {
+    audits: { security: 'Foreign auditors in Xinjiang. They will want to see everything.', aside: { jiang: 'Audited cotton sells. Unaudited cotton does not.' } },
+    deny: { security: 'Slander answered with silence is slander accepted.', aside: { jiang: 'The buyers will go to Dhaka. They are already going.' } },
+  },
+  e4_himalaya: {
+    hold: { pla: 'Two divisions at five thousand metres. The men will remember who sent the warm boots.' },
+    talks: { pla: 'Talks again. The Indians build roads while we sign papers.', aside: { tuanpai: 'A quiet border means investment in Tibet.' } },
+  },
+  e4_atlantic_base: {
+    build: { pla: 'A blue-water navy needs blue-water ports. This is the next step.', aside: { jiang: 'Our exporters to America would like fewer carriers near our ships.' } },
+    no: { pla: 'We turned down an ocean. The Americans would not have.' },
+  },
+  e4_vatican: {
+    renew: { aside: { tuanpai: 'An agreement that works is better than a principle that does not.' } },
+    sinicize: { security: 'Chinese bishops for Chinese Catholics. Foreign approval is a foreign channel.', aside: { jiang: 'Italy buys a lot of our goods. Just saying.' } },
+  },
+  e4_olympic_bid: {
+    bid: { aside: { jiang: 'Shanghai would put on a show. Beijing had its turn.', pla: 'Parade-ready, as always.' } },
+    pass: { aside: { tuanpai: 'The money could build hospitals in twenty counties.' } },
+  },
+  e4_treasuries: {
+    sell: {
+      jiang: 'Sell in public? We would lose a fortune before lunch.',
+      pla: 'Bonds can be frozen. Gold and ships cannot.',
+    },
+    gold: { aside: { security: 'Quietly is the right word.' } },
+    hold: { jiang: 'Hold. The dollar is ugly, but it pays.' },
+  },
+  e4_new_virus: {
+    borders: { security: 'Close the borders. This time we will be early.', aside: { tuanpai: 'Last time, closing came too late, and opening even later.' } },
+    help: { aside: { jiang: 'Our doctors in Hanoi. The world will remember who came.' } },
+  },
+  e4_lunar_base: {
+    fund: { pla: 'Whoever holds the south pole of the Moon holds the water. And the high ground.', aside: { jiang: 'Children love it. So do the aerospace stocks.' } },
+    pause: { pla: 'The Americans will plant their flag where ours should be.' },
+  },
+  e4_taiwan_business: {
+    woo: { jiang: 'Tax breaks for Taiwanese bosses. The Kunshan factories bring a hundred thousand jobs.', aside: { tuanpai: 'Win hearts, then minds, then votes.' } },
+    squeeze: { pla: 'Those who fund separatism should not profit from the motherland.', aside: { jiang: 'They will all leave for Vietnam, including the loyal ones.' } },
+  },
+  e4_succession_talk: {
+    name: { tuanpai: 'A name, at last. Institutions need a future, not just a present.', aside: { security: 'A named successor becomes a target. We will need more bodyguards.' } },
+    silence: { aside: { jiang: 'Silence is safe today. Tomorrow it is a risk.' } },
+  },
+  e4_desert_solar: {
+    build: { jiang: 'Solar is fine, but the coal provinces have friends in this room.', aside: { tuanpai: 'Jobs for the western provinces. And clean air in the east.' } },
+    slow: { aside: { pla: 'Power lines across the desert are long targets.' } },
+  },
+  // ---------------------------------------------------------------- late fiction, 2031–2035
+  e4_elder_care: {
+    care_homes: { tuanpai: 'A care home in every county. This is what the state is for.', aside: { jiang: 'Elderly care is a good business, if we let private firms in.' } },
+    family_duty: { princelings: 'Filial piety, written in law. Our grandfathers would approve.', aside: { tuanpai: 'A law cannot buy a train ticket home.' } },
+  },
+  e4_retirement_age: {
+    raise: { tuanpai: 'Workers who expected rest will be furious. We will hear it from every province.', jiang: 'People live longer; they can work longer. Simple sums.' },
+    keep: { aside: { jiang: 'The pension hole grows another year.' } },
+  },
+  e4_ai_jobs: {
+    basic_income: { tuanpai: 'Paying the young to wait is better than paying police to watch them.', jiang: 'Money for nothing. The tech firms will be taxed for it, I suppose.' },
+    retrain: { jiang: 'Retrain and redeploy. The market will find them work.', aside: { security: 'Idle graduates with time to post. Better they are busy.' } },
+  },
+  e4_rare_earths: {
+    cut: { pla: 'They block our chips, we block their magnets. Their missiles need ours.', aside: { jiang: 'Every cut teaches them to dig their own.' } },
+    sell: { jiang: 'Sell. A supplier is more powerful than a sanctioner.' },
+  },
+  e4_hk_2047: {
+    extend: { jiang: 'The banks need fifty more years of certainty. So do we.' },
+    absorb: { security: 'Two systems was always a transition. Now we plan the end of it.', jiang: 'Absorb Hong Kong and you lose what made it useful.' },
+  },
+  e4_un_chief: {
+    run: { aside: { tuanpai: 'A Chinese Secretary-General. The Americans will veto, but the campaign is the message.' } },
+    back_other: { aside: { pla: 'A friend in the chair is almost as good.' } },
+  },
+  e4_megaflood: {
+    divert: { security: 'The cities first. The countryside can be compensated later.', aside: { tuanpai: 'Compensated later. Those words have a history.' } },
+    evacuate: { tuanpai: 'Move everyone, and count everyone. No one left behind.', aside: { pla: 'Our soldiers will carry them. That is what they are for in peacetime.' } },
+  },
+  e4_empty_towers: {
+    demolish: { jiang: 'Blowing up assets on television. The banks holding the loans are not laughing.' },
+    social_housing: { tuanpai: 'Finished flats for young families. Common prosperity with walls and windows.' },
+  },
+  e4_single_parents: {
+    allow: { tuanpai: 'A modern rule for a modern country. And we need the babies.' },
+    traditional: { princelings: 'The family is the cell of the state. We should not dissolve it.', aside: { tuanpai: 'The births do not wait for a wedding.' } },
+  },
+  e4_ocean_fleet: {
+    farms: { aside: { jiang: 'Fish farms are a business with a future. Ships with guns less so.' } },
+    fleets: { pla: 'Our fishermen are the navy\'s eyes. Escort them.', aside: { tuanpai: 'Every arrested crew is a diplomatic crisis.' } },
+  },
+  e4_mars_samples: {
+    share: { aside: { tuanpai: 'Science is a good kind of soft power.' } },
+    keep: { pla: 'Our rocks, our scientists. The Americans can fetch their own.' },
+  },
 };
