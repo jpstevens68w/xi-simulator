@@ -114,8 +114,8 @@ export function resolveIntrigue(s: GameState, ev: EventDef, choice: Choice, rng:
         r.revealed = true;
         if (r.truth) {
           o.dirt = { [S]: 15 };
-          o.effects = { power: 2 };
-          blocs[S] = -4;
+          o.effects = { power: 1 };
+          blocs[S] = -2;
         } else if (P) {
           o.dirt = { [P]: 12 };
           blocs[P] = -4;
@@ -126,16 +126,16 @@ export function resolveIntrigue(s: GameState, ev: EventDef, choice: Choice, rng:
       case 'strike':
         if (r.truth) {
           o.strength = { [S]: -3, xi: 2 };
-          o.effects = { power: 3 };
-          blocs[S] = -4;
+          o.effects = { power: 2 };
+          blocs[S] = -3;
           // Whoever has a grudge against the subject enjoys it.
           for (const b of AGENDA_BLOCS) if (grudgeTarget(s.intrigue.agendas[b]) === S) blocs[b] = (blocs[b] ?? 0) + 5;
         } else {
           // You were played. It comes out that the story was planted.
           r.revealed = true;
-          o.effects = { power: -4, international: -1 };
-          o.backlash = 5;
-          blocs[S] = -10;
+          o.effects = { power: -3, international: -1 };
+          o.backlash = 3;
+          blocs[S] = -6;
           if (P) o.strength = { [P]: 2 };
         }
         break;

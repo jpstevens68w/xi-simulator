@@ -308,6 +308,7 @@ export const en = {
   },
   characters: {
     chief_of_staff: { name: 'Liu Fang', role: 'Chief of Staff, General Office (fictional)' },
+    elder_wen: { name: 'Comrade Wen Boyuan', role: 'Retired Standing Committee member, for the elders (fictional)' },
     wang_qishan: { name: 'Wang Qishan', role: 'Secretary, Central Commission for Discipline Inspection' },
     li_keqiang: { name: 'Li Keqiang', role: 'Premier of the State Council' },
     wang_yi: { name: 'Wang Yi', role: 'Minister of Foreign Affairs' },

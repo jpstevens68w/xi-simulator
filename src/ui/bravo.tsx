@@ -86,10 +86,24 @@ const JINGXI: Room = {
 };
 
 /**
- * Beidaihe, the summer retreat by the sea. PLACEHOLDER art (a summer grade of the Jingxi room) until Joe's own
- * image arrives: 1672x941, about six seated figures, bottom fifth clear for the briefing paper. Re-map seats then.
+ * Beidaihe, the summer retreat by the sea (Joe's art): seven retired elders around a lacquered table, the sea
+ * behind them, your notebook open in front of you. Six of them are seats for the blocs; the elder in the middle
+ * speaks for the elders as a whole and holds no seat. Figures are generic retired cadres, never named people.
  */
-const BEIDAIHE: Room = { ...JINGXI, art: './scene/beidaihe.webp' };
+const BEIDAIHE: Room = {
+  art: './scene/beidaihe.webp',
+  seats: [
+    { bloc: 'security', x: 7, y: 40 }, // far left, glasses, hands folded
+    { bloc: 'pla', x: 19, y: 36 }, // in uniform
+    { bloc: 'princelings', x: 31, y: 33 }, // cardigan, hand to chin
+    { bloc: 'jiang', x: 67, y: 35 }, // maroon jacket, smiling
+    { bloc: 'tuanpai', x: 80, y: 36 }, // glasses, dark suit
+    { bloc: 'xi', x: 94, y: 40 }, // beige jacket, far right
+  ],
+  mic: { x: 50, y: 74 },
+  window: { x: 52, y: 4, w: 44, h: 30 },
+  speaker: 2,
+};
 
 /** The Great Hall of the People, from the rostrum: blocs are sections of the front rows, not single people. */
 const GREAT_HALL: Room = {
@@ -258,7 +272,8 @@ export function BravoCard({
   // Touch screens cannot hover, so there the tapped option does the same.
   const dimOn = live && !phone && voices.length > 0 && (hover !== null || !CAN_HOVER);
   const holes = voices.map((v) => `radial-gradient(circle at ${SEATS[v.seat].x}% ${SEATS[v.seat].y + 6}%, transparent 0, transparent 6cqw, #000 11cqw)`).join(', ');
-  const intro = L().scene.intro[format][hash(ev.id) % L().scene.intro[format].length];
+  const introPool = meeting === 'beidaihe' ? L().intrigue.beidaiheIntro : L().scene.intro[format];
+  const intro = introPool[hash(ev.id) % introPool.length];
 
   // The window shows the country: smog when the public mood sours or the item is about the air, night for the red phone.
   const smog = ev.id === 'airpocalypse' || ev.id === 'under_the_dome' || state.meters.mood < 35;

@@ -286,6 +286,11 @@ export const quipsIntrigue: Record<string, Record<string, ChoiceQuips>> = {
     later: { aside: { tuanpai: 'Too early. It has been too early for a long time.', princelings: 'Every emperor said it was too early.' } },
     rule_out: { xi: 'The question is closed. We are relieved.', tuanpai: 'Closed? The question of succession does not close. It waits.' },
   },
+  ig_bd_line: {
+    core: { xi: 'The line in your own words. Every school, every textbook. We will lead the study sessions!', tuanpai: 'One man\'s thought as the Party\'s line. We said never again in 1981.', aside: { security: 'Easier to enforce one line than seven.' } },
+    collective: { xi: 'Collective leadership? After everything we built together?', tuanpai: 'Collective leadership. The Party remembers why it wrote those rules.', aside: { jiang: 'Shanghai can live with a committee. Committees are slow, and slow is good for business.' } },
+    facts: { jiang: 'Seek truth from facts. And the facts say: markets work.', aside: { tuanpai: 'Deng\'s words. They are always safe to quote.', pla: 'Facts are fine. Budgets are facts too.' } },
+  },
   ig_bd_family: {
     divest: { princelings: 'Our children cannot work? Our grandchildren either? Shall they plant rice?', jiang: 'Selling funds in a hurry. Somebody will buy them very cheap.' },
     register: { princelings: 'Forms. We are very good at forms. Some of them will even be accurate.', aside: { security: 'We will read every form. Carefully.' } },

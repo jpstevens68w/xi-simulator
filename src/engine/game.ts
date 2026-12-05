@@ -265,7 +265,10 @@ export function dealHand(state: GameState, content: ContentPack = defaultContent
   ripenChains(s);
   const eligible = content.events.filter((e) => isEligible(e, s));
   const pool = eligible.filter(inNormalPool);
-  const must = pool.filter((e) => e.priority === 'must').sort((a, b) => a.to - b.to);
+  // Intrigue follow-ups (comebacks, ultimatums, the rival's next move) have open-ended windows, but they are overdue
+  // the moment they ripen: rank them just behind items that must be settled this quarter.
+  const due = (e: EventDef) => (e.intrigue && e.to > s.turn ? s.turn + 0.5 : e.to);
+  const must = pool.filter((e) => e.priority === 'must').sort((a, b) => due(a) - due(b));
   const optional = pool.filter((e) => e.priority !== 'must');
 
   let target = 2 + (rng.chance(0.55) ? 1 : 0) + (rng.chance(0.15) ? 1 : 0);

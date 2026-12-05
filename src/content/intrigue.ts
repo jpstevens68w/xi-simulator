@@ -14,9 +14,9 @@ const END = T(2035, 4);
 
 export const INTRIGUE = {
   /** Share of the intrigue cards that make it into each run's deck. */
-  deckShare: 0.7,
+  deckShare: 0.85,
   /** Chance per quarter of one intrigue card on the agenda, from 2013. */
-  slotChance: 0.42,
+  slotChance: 0.5,
   slotFrom: 1,
   /** A bloc's hidden agenda shows in its dossier once the inspectors' file is this deep. */
   revealDepth: 26,
@@ -37,7 +37,7 @@ export const INTRIGUE = {
   /** Chance a true story comes back, by how you played it. */
   comebackChance: { bury: 0.75, ignore: 0.5, trust: 1 } as Record<string, number>,
   /** Largest per-quarter attitude pull from a hidden agenda. */
-  agendaPull: 0.6,
+  agendaPull: 0.4,
   /** Elders this hostile send an ultimatum. */
   eldersRestless: -35,
 };
@@ -74,14 +74,14 @@ const whisper = (s: BlocKey, extra: Partial<Record<'probe' | 'bury' | 'ignore' |
   { id: 'probe', play: 'probe', capital: -5, effects: { power: 1 }, blocs: { [s]: -3 }, ...extra.probe },
   { id: 'bury', play: 'bury', censorship: 3, effects: { international: -1 }, blocs: { [s]: 3 }, ...extra.bury },
   { id: 'ignore', play: 'ignore', effects: {}, ...extra.ignore },
-  { id: 'strike', play: 'strike', effects: { power: 2, mood: 1 }, blocs: { [s]: -6 }, backlash: 3, ...extra.strike },
+  { id: 'strike', play: 'strike', effects: { power: 1, mood: 1 }, blocs: { [s]: -5 }, backlash: 2, ...extra.strike },
 ];
 
 /** A vanished official: look first, replace quietly, purge in public, or bring them back. */
 const vanish = (s: BlocKey): Choice[] => [
   { id: 'probe', play: 'probe', capital: -5, effects: {}, blocs: { [s]: -2 } },
   { id: 'replace', play: 'bury', effects: { international: -1 }, blocs: { [s]: -2 } },
-  { id: 'purge', play: 'strike', effects: { power: 3, international: -2 }, blocs: { [s]: -8 }, backlash: 5 },
+  { id: 'purge', play: 'strike', effects: { power: 2, international: -2 }, blocs: { [s]: -6 }, backlash: 3 },
   { id: 'reinstate', play: 'trust', effects: { international: 2, power: -2 }, blocs: { [s]: 6 } },
 ];
 
@@ -477,57 +477,62 @@ const OTHER: EventDef[] = [
 
 /** Which question the elders and the leadership settle at the seaside each summer. */
 export const BEIDAIHE_THEMES: Record<number, string> = {
-  2013: 'rules', 2014: 'tigers', 2015: 'economy', 2016: 'military', 2017: 'slate', 2018: 'succession', 2019: 'family', 2020: 'economy',
-  2021: 'world', 2022: 'slate', 2023: 'military', 2024: 'economy', 2025: 'succession', 2026: 'family', 2027: 'slate', 2028: 'world',
-  2029: 'tigers', 2030: 'succession', 2031: 'economy', 2032: 'slate', 2033: 'military', 2034: 'world', 2035: 'succession',
+  2013: 'rules', 2014: 'tigers', 2015: 'economy', 2016: 'military', 2017: 'slate', 2018: 'line', 2019: 'family', 2020: 'economy',
+  2021: 'world', 2022: 'slate', 2023: 'military', 2024: 'line', 2025: 'succession', 2026: 'family', 2027: 'slate', 2028: 'world',
+  2029: 'line', 2030: 'succession', 2031: 'economy', 2032: 'slate', 2033: 'military', 2034: 'world', 2035: 'succession',
 };
 
 const BEIDAIHE_CHOICES: Record<string, Choice[]> = {
   rules: [
-    { id: 'strict', effects: { power: 3, mood: 2 }, blocs: { elders: -10, princelings: -3 }, setFlags: ['bd_elder_rules'] },
+    { id: 'strict', effects: { power: 3, mood: 2 }, blocs: { elders: -2, princelings: -1 }, setFlags: ['bd_elder_rules'] },
     { id: 'gentle', effects: { power: 1 }, blocs: { elders: 2 } },
     { id: 'exempt', effects: { power: -2 }, blocs: { elders: 10, jiang: 3 } },
   ],
   tigers: [
-    { id: 'no_ceiling', effects: { power: 4, mood: 3 }, blocs: { elders: -12, jiang: -6 }, backlash: 6, dirt: { jiang: 6 } },
+    { id: 'no_ceiling', effects: { power: 2, mood: 3 }, blocs: { elders: -3, jiang: -2 }, dirt: { jiang: 6 } },
     { id: 'ceiling', effects: { power: -2 }, blocs: { elders: 10, jiang: 6 }, setFlags: ['bd_tiger_ceiling'] },
-    { id: 'case_by_case', effects: {}, capital: -5, blocs: { elders: 2 } },
+    { id: 'case_by_case', effects: {}, capital: -1, blocs: { elders: 2 } },
   ],
   economy: [
-    { id: 'growth', effects: { economy: 4, mood: 1 }, axes: { economics: -3 }, blocs: { jiang: 5, tuanpai: 2, elders: 3 } },
-    { id: 'deleverage', effects: { economy: -3, power: 2 }, axes: { economics: 3 }, blocs: { jiang: -5, elders: -3 } },
-    { id: 'common_prosperity', effects: { mood: 3, economy: -2 }, axes: { economics: 6 }, blocs: { jiang: -6, princelings: 3, elders: -2 } },
+    { id: 'growth', effects: { economy: 3, power: -1 }, hidden: 3, axes: { economics: -3 }, blocs: { jiang: 5, tuanpai: 2, elders: 3 } },
+    { id: 'deleverage', effects: { economy: -3, power: 2 }, axes: { economics: 3 }, blocs: { jiang: -1, elders: -1 } },
+    { id: 'common_prosperity', effects: { mood: 3, economy: -2 }, axes: { economics: 6 }, blocs: { jiang: -2, princelings: 3, elders: -1 } },
   ],
   military: [
-    { id: 'budget', effects: { military: 4, economy: -2 }, blocs: { pla: 6, elders: 2 }, intrigue: { unrest: -6 } },
-    { id: 'clean_house', effects: { power: 3, military: -2 }, blocs: { pla: -8, elders: -3 }, backlash: 6, dirt: { pla: 6 } },
-    { id: 'rotate', effects: { power: 1 }, capital: -5, blocs: { pla: -2 }, organs: { cmc: true }, intrigue: { unrest: -3 } },
+    { id: 'budget', effects: { military: 4, economy: -3 }, blocs: { pla: 6, elders: 2 }, intrigue: { unrest: -3 } },
+    { id: 'clean_house', effects: { power: 3, military: -2 }, blocs: { pla: -2, elders: -1 }, dirt: { pla: 6 } },
+    { id: 'rotate', effects: { power: 1 }, capital: -1, blocs: { pla: -1 }, organs: { cmc: true }, intrigue: { unrest: -2 } },
   ],
   slate: [
-    { id: 'own_men', effects: { power: 5 }, strength: { xi: 4 }, blocs: { elders: -12, tuanpai: -5, jiang: -5 }, backlash: 6 },
-    { id: 'balanced', effects: { power: 1 }, capital: -8, blocs: { elders: 6, tuanpai: 3, jiang: 3 } },
-    { id: 'elders_pick', effects: { power: -4 }, strength: { xi: -2 }, blocs: { elders: 14, tuanpai: 4, princelings: 4 } },
+    { id: 'own_men', effects: { power: 3 }, strength: { xi: 4 }, blocs: { elders: -3, tuanpai: -1, jiang: -1 } },
+    { id: 'balanced', effects: { power: 1 }, capital: -2, blocs: { elders: 6, tuanpai: 3, jiang: 3 } },
+    { id: 'elders_pick', effects: { power: -4 }, strength: { xi: -1 }, blocs: { elders: 14, tuanpai: 4, princelings: 4 } },
   ],
   succession: [
     { id: 'promise', effects: { power: -3, international: 1 }, blocs: { elders: 12, tuanpai: 5 }, setFlags: ['bd_heir_promised'] },
-    { id: 'later', effects: { power: 1 }, blocs: { elders: -6 } },
-    { id: 'rule_out', effects: { power: 4 }, blocs: { elders: -14, tuanpai: -6, xi: 4 }, backlash: 5 },
+    { id: 'later', effects: { power: 1 }, blocs: { elders: -2 } },
+    { id: 'rule_out', effects: { power: 2 }, blocs: { elders: -4, tuanpai: -2, xi: 4 } },
+  ],
+  line: [
+    { id: 'core', effects: { power: 3, international: -2 }, axes: { politics: 6 }, blocs: { elders: -2, tuanpai: -2, xi: 5 }, setFlags: ['bd_line_core'] },
+    { id: 'collective', effects: { power: -5, international: 2, mood: 1 }, axes: { politics: -6 }, blocs: { elders: 14, tuanpai: 6, xi: -2 }, setFlags: ['bd_line_collective'] },
+    { id: 'facts', effects: { economy: 3, power: -1 }, axes: { economics: -4, politics: -2 }, blocs: { elders: 6, jiang: 5 }, setFlags: ['bd_line_facts'] },
   ],
   family: [
-    { id: 'divest', effects: { mood: 3, power: 2 }, blocs: { elders: -6, princelings: -6, jiang: -4 } },
-    { id: 'register', effects: { mood: 1 }, blocs: { elders: -2, princelings: -2 } },
+    { id: 'divest', effects: { mood: 3, power: 2 }, blocs: { elders: -2, princelings: -2, jiang: -1 } },
+    { id: 'register', effects: { mood: 1 }, blocs: { elders: -1, princelings: -1 } },
     { id: 'look_away', effects: { mood: -2 }, blocs: { elders: 7, princelings: 6, jiang: 4 } },
   ],
   world: [
-    { id: 'lie_low', effects: { international: 3, military: -1 }, axes: { foreign: -5 }, blocs: { elders: 8, pla: -4 } },
-    { id: 'stand_tall', effects: { international: -3, mood: 3 }, axes: { foreign: 6 }, blocs: { elders: -6, pla: 6 } },
-    { id: 'trade_first', effects: { economy: 2, international: 1 }, axes: { foreign: -2 }, blocs: { jiang: 5, elders: 2 } },
+    { id: 'lie_low', effects: { international: 3, military: -1 }, axes: { foreign: -5 }, blocs: { elders: 8, pla: -1 } },
+    { id: 'stand_tall', effects: { international: -3, mood: 3 }, axes: { foreign: 6 }, blocs: { elders: -2, pla: 6 } },
+    { id: 'trade_first', effects: { economy: 2, international: 1, military: -1 }, axes: { foreign: -2 }, blocs: { jiang: 5, elders: 2 } },
   ],
 };
 
 const BEIDAIHE: EventDef[] = Object.entries(BEIDAIHE_THEMES).map(([year, theme]) => ({
   id: `ig_bd_${year}`,
-  character: 'chief_of_staff',
+  character: 'elder_wen',
   from: T(Number(year), 3),
   to: T(Number(year), 3),
   priority: 'must' as const,
@@ -536,6 +541,16 @@ const BEIDAIHE: EventDef[] = Object.entries(BEIDAIHE_THEMES).map(([year, theme])
   intrigue: { kind: 'beidaihe' as const },
   choices: BEIDAIHE_CHOICES[theme],
 }));
+
+/** What the summer's big decisions leave behind: a lasting shift in where the meters settle (merged into LEGACY). */
+export const BEIDAIHE_LEGACY: Record<string, Partial<Record<'mood' | 'economy' | 'military' | 'international' | 'power', number>>> = {
+  bd_elder_rules: { power: 2 },
+  bd_tiger_ceiling: { power: -1, mood: -1 },
+  bd_line_core: { power: 2, international: -1 },
+  bd_line_collective: { power: -2, international: 2, mood: 1 },
+  bd_line_facts: { economy: 2 },
+  bd_heir_promised: { international: 1, power: -1 },
+};
 
 export const EVENTS_INTRIGUE: EventDef[] = [...SLOT, ...OTHER, ...comebacks, ...BEIDAIHE];
 

@@ -5,7 +5,7 @@ import { EVENTS_V1 } from '../content/events';
 import { EVENTS_V2 } from '../content/events2';
 import { EVENTS_V3 } from '../content/events3';
 import { EVENTS_V4 } from '../content/events4';
-import { EVENTS_INTRIGUE } from '../content/intrigue';
+import { BEIDAIHE_LEGACY, EVENTS_INTRIGUE } from '../content/intrigue';
 import { OVERLAY } from '../content/overlay';
 import { BASE_DRIFT, CONGRESS_TURNS, LATE_DRIFT, SHOCKS, SHOCK_CHANCE } from '../content/policies';
 import { ENDINGS, LEGACY, MILESTONES } from '../content/endings';
@@ -49,7 +49,7 @@ export const defaultContent: ContentPack = {
   shockChance: SHOCK_CHANCE,
   endings: ENDINGS,
   milestones: MILESTONES,
-  legacy: LEGACY,
+  legacy: { ...LEGACY, ...BEIDAIHE_LEGACY },
 };
 
 /**

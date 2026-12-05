@@ -363,6 +363,36 @@ const LOCK_HINT: Record<DossierSection, 'dossierLockedFigures' | 'dossierLockedC
   notes: 'dossierLockedNotes',
 };
 
+/** Military whispers and the rival in the provinces, both feeding coup risk. Hidden while both are quiet. */
+export function IntrigueReadout({ state }: { state: GameState }) {
+  const i = state.intrigue;
+  const ui = L().intrigue;
+  const rival = state.flags.includes('rival_rising') ? i?.rival ?? 0 : 0;
+  if (!i || (i.unrest < 1 && rival < 1)) return null;
+  return (
+    <div className="intrigue-readout">
+      <h4>
+        {ui.intrigueTitle} <span lang="zh">小道消息</span>
+      </h4>
+      {i.unrest >= 1 && (
+        <div className="sc-row">
+          <span>{ui.unrestLabel}</span>
+          <Bar value={i.unrest} tone="#3c5a2a" label={ui.unrestLabel} />
+          <strong>{r(i.unrest)}</strong>
+        </div>
+      )}
+      {rival >= 1 && (
+        <div className="sc-row">
+          <span>{ui.rivalLabel}</span>
+          <Bar value={rival} tone="#8f1d14" label={ui.rivalLabel} />
+          <strong>{r(rival)}</strong>
+        </div>
+      )}
+      <p className="small muted">{ui.intrigueHint}</p>
+    </div>
+  );
+}
+
 /** The faction's secret aim this game, once the inspectors have worked it out (engine/intrigue.ts). */
 export function agendaText(state: GameState, bloc: BlocKey): { name: string; desc: string } | null {
   const agenda = state.intrigue?.agendas[bloc];
