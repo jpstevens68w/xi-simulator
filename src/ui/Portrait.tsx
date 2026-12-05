@@ -169,6 +169,15 @@ export const PAINTED = new Set([
   'hu_chunhua',
   'zhou_qiang',
   'liu_yuan',
+  // 2018–2035 presenters (events with these presenters land in PR #17)
+  'cai_qi',
+  'wang_huning',
+  'he_lifeng',
+  'pan_gongsheng',
+  'yi_gang',
+  'li_xi',
+  'taiwan_lin',
+  'admiral_shen',
 ]);
 
 /**
