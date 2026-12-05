@@ -533,12 +533,6 @@ export function AxesPanel({
       {AXES.map((a) => (
         <AxisRow key={a} axis={a} value={values[a]} range={ranges?.[a]} onChange={onChange ? (v) => onChange(a, v) : undefined} />
       ))}
-      <p className="small muted rudd-legend" title={t('ruddMarker')}>
-        <span className="axis-rudd static" lang="zh" aria-hidden>
-          陆
-        </span>{' '}
-        {t('ruddKey')}
-      </p>
       <div className="forecast">
         <span className="small">{t('forecast')}</span>
         <div className="forecast-row">

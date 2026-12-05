@@ -369,7 +369,7 @@ button:disabled {
   .board.with-line > .stage {
     grid-column: 1;
   }
-  /* The left column's pieces join the main column: button and Your Line above the card, the saying below it. */
+  /* The left column's pieces join the main column: Your Line above the card, the saying and the agenda button below it. */
   .board.with-line {
     grid-template-rows: auto auto auto auto 1fr;
   }
@@ -383,17 +383,17 @@ button:disabled {
   .side-line > * {
     grid-column: 1;
   }
-  .side-line > .line-advance {
-    grid-row: 2;
-  }
   .side-line > .axes-panel {
-    grid-row: 3;
+    grid-row: 2;
   }
   .board.with-line > .stage {
     grid-column: 1;
-    grid-row: 4;
+    grid-row: 3;
   }
   .side-line > .line-saying {
+    grid-row: 4;
+  }
+  .side-line > .line-advance {
     grid-row: 5;
   }
   .board.with-line > .side {
@@ -412,8 +412,7 @@ button:disabled {
   .side-line .axes-panel > .forecast {
     grid-column: 1 / -1;
   }
-  .side-line .axes-panel > .doctrine p,
-  .side-line .axes-panel > .rudd-legend {
+  .side-line .axes-panel > .doctrine p {
     display: none;
   }
 }

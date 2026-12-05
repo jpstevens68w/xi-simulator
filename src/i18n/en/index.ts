@@ -160,7 +160,6 @@ export const en = {
     purgeNote: 'Open a discipline investigation into a senior figure ({cost} capital, needs the discipline commission). Success depends on what you hold on them: {chance}%.',
     axesTitle: 'Your line',
     ruddMarker: '陆 marks where Kevin Rudd (陆克文) places Xi in On Xi Jinping (2024).',
-    ruddKey: 'Rudd\'s reading',
     doctrine: 'Doctrine',
     regionsTitle: 'The world',
     mapHostile: 'Hostile',

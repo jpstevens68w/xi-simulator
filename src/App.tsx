@@ -362,15 +362,15 @@ export default function App() {
           )}
           {!prologue && (
             <aside className="side-line" aria-label={t('tabLine')}>
-              <button className="btn primary wide line-advance" onClick={finishQuarter} disabled={!handComplete(game) || !!current}>
-                {handComplete(game) && !current ? t('endQuarter') : t('resolveFirst')}
-              </button>
               <AxesPanel state={game} showWorld={false} />
               {current?.saying && (
                 <div className="panel line-saying">
                   <SayingBlock id={current.saying} />
                 </div>
               )}
+              <button className="btn primary wide line-advance" onClick={finishQuarter} disabled={!handComplete(game) || !!current}>
+                {handComplete(game) && !current ? t('endQuarter') : t('resolveFirst')}
+              </button>
             </aside>
           )}
           <div className="stage">
