@@ -385,7 +385,8 @@ describe('full runs', () => {
     }
   });
 
-  it('all three win endings and a coup are reachable', () => {
+  // 90 full games; since 2018–2035 is played card by card these take several seconds on CI.
+  it('all three win endings and a coup are reachable', { timeout: 30000 }, () => {
     const endings = new Set<string>();
     for (let i = 0; i < 30; i++) {
       endings.add(play(i, ambitiousPicker, balancedPlanner, undefined, shrewdActor).ending!.id);
