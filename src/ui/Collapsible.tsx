@@ -12,7 +12,7 @@ export function Collapsible({
   cn,
   aside,
   note,
-  defaultOpen = true,
+  defaultOpen = false,
   variant = 'block',
   className = '',
   children,

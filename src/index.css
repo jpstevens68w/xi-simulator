@@ -309,6 +309,118 @@ button:disabled {
   flex-direction: column;
   gap: 10px;
 }
+/* Your Line: its own always-visible column on the left of the quarter board. */
+.app:has(.board.with-line) {
+  max-width: 1460px;
+}
+.board.with-line {
+  grid-template-columns: 260px minmax(0, 1fr) 340px;
+  grid-template-rows: auto 1fr;
+}
+/* The meters sit in the centre column over the card; both side columns start at the top. */
+.board.with-line > .dashboard {
+  grid-column: 2;
+  grid-row: 1;
+  margin-bottom: 0;
+}
+.board.with-line > .stage {
+  grid-column: 2;
+  grid-row: 2;
+}
+.board.with-line > .side-line {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+.board.with-line > .side {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+/* Narrow centre column: chip labels may wrap to two lines. */
+.board.with-line > .dashboard .chip-label {
+  line-height: 1.1;
+}
+.side-line {
+  position: sticky;
+  top: 12px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.side-line .axes-panel {
+  padding: 12px;
+}
+/* The meeting's saying, lifted off the event card so the card fits the screen. */
+.line-saying {
+  padding: 4px 12px;
+}
+.line-saying .saying {
+  margin: 8px 0;
+}
+.line-saying .saying-cn {
+  font-size: 16px;
+}
+@media (max-width: 1200px) {
+  /* Too narrow for three columns: Your Line sits above the card in the main column. */
+  .board.with-line {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+  .board.with-line > .stage {
+    grid-column: 1;
+  }
+  /* The left column's pieces join the main column: Your Line above the card, the saying and the agenda button below it. */
+  .board.with-line {
+    grid-template-rows: auto auto auto auto 1fr;
+  }
+  .board.with-line > .side-line {
+    display: contents;
+  }
+  .board.with-line > .dashboard {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .side-line > * {
+    grid-column: 1;
+  }
+  .side-line > .axes-panel {
+    grid-row: 2;
+  }
+  .board.with-line > .stage {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .side-line > .line-saying {
+    grid-row: 4;
+  }
+  .side-line > .line-advance {
+    grid-row: 5;
+  }
+  .board.with-line > .side {
+    grid-column: 2;
+    grid-row: 1 / span 5;
+  }
+  /* Compact strip: the three axes side by side so the card stays near the top. */
+  .side-line .axes-panel {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 16px;
+    align-items: start;
+  }
+  .side-line .axes-panel > h3,
+  .side-line .axes-panel > .doctrine,
+  .side-line .axes-panel > .forecast {
+    grid-column: 1 / -1;
+  }
+  .side-line .axes-panel > .doctrine p {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  .side-line .axes-panel {
+    grid-template-columns: 1fr;
+  }
+}
 .panel,
 .card {
   background: var(--paper);
@@ -328,7 +440,7 @@ button:disabled {
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .panel h3,
-  :root:not([data-theme='light']) .card h2 {
+:root:not([data-theme='light']) .card h2 {
     color: var(--gold);
   }
 }
@@ -703,7 +815,7 @@ button:disabled {
     padding-left: 12px;
   }
   .card,
-  .meter.danger {
+.meter.danger {
     animation: none;
   }
 }
@@ -840,10 +952,10 @@ button:disabled {
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .ending h1,
-  :root:not([data-theme='light']) .score strong,
-  :root:not([data-theme='light']) .plan-intro h2,
-  :root:not([data-theme='light']) .modal header h2,
-  :root:not([data-theme='light']) .quarter-done h2 {
+:root:not([data-theme='light']) .score strong,
+:root:not([data-theme='light']) .plan-intro h2,
+:root:not([data-theme='light']) .modal header h2,
+:root:not([data-theme='light']) .quarter-done h2 {
     color: var(--gold);
   }
 }
@@ -950,9 +1062,29 @@ button:disabled {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .board,
-  .plan,
-  .title-screen {
+.plan,
+.title-screen {
     grid-template-columns: 1fr;
+  }
+  /* One column: the card first, then Your Line, then the tabs. */
+  .board.with-line {
+    grid-template-columns: 1fr;
+  }
+  .board.with-line {
+    grid-template-rows: none;
+  }
+  .board.with-line > .dashboard,
+  .board.with-line > .stage,
+  .board.with-line > .side,
+  .board.with-line > .side-line > * {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .board.with-line > .dashboard {
+    order: -2;
+  }
+  .board.with-line > .stage {
+    order: -1;
   }
 }
 @media (max-width: 600px) {
@@ -1006,7 +1138,7 @@ button:disabled {
     font-size: 23px;
   }
   .flavor,
-  .result p {
+.result p {
     font-size: 16px;
   }
   .poster {
@@ -1025,8 +1157,52 @@ button:disabled {
 .dashboard {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 14px;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+/* Compact dashboard: slim meters and chips so more of the card and panels fit on screen. */
+.dashboard .meters {
+  margin-bottom: 0;
+  gap: 6px;
+}
+.dashboard .meter {
+  padding: 3px 8px;
+  gap: 6px;
+  border-width: 1.5px;
+}
+.dashboard .meter-glyph {
+  width: 22px;
+  height: 22px;
+  font-size: 12px;
+  border-width: 1.5px;
+}
+.dashboard .meter-label {
+  font-size: 12px;
+  line-height: 1.2;
+}
+.dashboard .meter-track {
+  height: 5px;
+  margin-top: 2px;
+}
+.dashboard .status-strip {
+  gap: 6px;
+}
+.dashboard .chip {
+  padding: 2px 8px;
+  gap: 6px;
+  font-size: 12px;
+  border-width: 1.5px;
+}
+.dashboard .chip strong {
+  font-size: 15px;
+}
+.dashboard .chip-glyph {
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+}
+.dashboard .gauge {
+  height: 7px;
 }
 .status-strip {
   display: grid;
@@ -1790,7 +1966,7 @@ button:disabled {
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .saying-cn,
-  :root:not([data-theme='light']) .doc-title {
+:root:not([data-theme='light']) .doc-title {
     color: #ff4a4a;
   }
   :root:not([data-theme='light']) .chart .coup-line {
@@ -1807,8 +1983,21 @@ button:disabled {
   .meters {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  /* Coup risk on its own row, then capital, censorship and tension three across. */
   .status-strip {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .status-strip .chip.coup {
+    grid-column: 1 / -1;
+  }
+  .dashboard .chip {
+    padding: 2px 6px;
+  }
+  .dashboard .chip-label {
+    font-size: 10px;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+    min-width: 0;
   }
   .seats {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2650,7 +2839,6 @@ button:disabled {
   margin-top: 4px;
 }
 
-
 /* ------------------------------------------------------------ provinces */
 .china-map {
   display: block;
@@ -2840,4 +3028,1113 @@ button:disabled {
 .dial-ends {
   display: flex;
   justify-content: space-between;
+}
+
+/* ------------------------------------------------------------ event card as a meeting scene */
+
+.scene-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--ink-soft);
+  border-bottom: 1px dashed var(--line);
+  padding-bottom: 6px;
+}
+.scene-head strong {
+  font-family: var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+}
+
+/* pop-in used by bubbles */
+
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.04);
+  }
+}
+
+/* the paper the item arrives on */
+.src {
+  position: relative;
+  border-radius: 3px;
+  padding: 14px 18px;
+  animation: slide-in 0.4s 0.1s ease-out both;
+}
+@keyframes slide-in {
+  from {
+    transform: translateY(10px) rotate(0.8deg);
+    opacity: 0;
+  }
+}
+.src h2 {
+  margin: 4px 0 8px !important;
+}
+.src-body {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.45;
+}
+.src.directive {
+  background: #fbf6ea;
+  color: #2a1a14;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+.src.directive .doc-rule span {
+  background: #fbf6ea;
+}
+.src.directive .doc-head {
+  margin-bottom: 4px;
+}
+
+/* 内参: grey newsprint, typewriter body, top-secret chop */
+.src.neican {
+  background: repeating-linear-gradient(0deg, #ecebe4 0 27px, #e2e1d9 27px 28px);
+  color: #222;
+  font-family: 'Courier New', Courier, monospace;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  border-top: 8px solid #1d1d1d;
+}
+.neican-title {
+  font-family: var(--cn);
+  font-weight: 900;
+  font-size: 32px;
+  letter-spacing: 0.3em;
+}
+.stamp-secret {
+  position: absolute;
+  right: 16px;
+  top: 12px;
+  font-family: var(--cn);
+  font-weight: 900;
+  font-size: 22px;
+  color: #c0101b;
+  border: 3px solid #c0101b;
+  border-radius: 4px;
+  padding: 0 8px;
+  transform: rotate(8deg);
+  opacity: 0.85;
+  animation: chop 0.3s 0.5s ease-in both;
+}
+@keyframes chop {
+  from {
+    transform: rotate(8deg) scale(2.2);
+    opacity: 0;
+  }
+}
+.neican-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  border-bottom: 2px solid #1d1d1d;
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+}
+.src.neican h2 {
+  color: #1d1d1d !important;
+  font-family: 'Courier New', Courier, monospace;
+  text-transform: none;
+  font-weight: 700;
+}
+.src.neican .src-body {
+  font-size: 15.5px;
+}
+
+/* cables: tractor-feed teleprinter paper */
+.src.cable {
+  display: grid;
+  grid-template-columns: 14px 1fr 14px;
+  padding: 0;
+  background: #f3f6ef;
+  color: #1f2a1f;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+.src.cable.leak {
+  background: #f0f2f6;
+  color: #1c2433;
+}
+.src.cable.flash {
+  background: #f6f1e4;
+}
+.tractor {
+  background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.28) 3px, transparent 3.5px) 0 0 / 14px 18px repeat-y;
+  border-right: 1px dashed rgba(0, 0, 0, 0.2);
+}
+.tractor:last-child {
+  border-right: 0;
+  border-left: 1px dashed rgba(0, 0, 0, 0.2);
+}
+.cable-paper {
+  padding: 12px 14px;
+  background: repeating-linear-gradient(0deg, transparent 0 44px, rgba(60, 140, 80, 0.08) 44px 88px);
+}
+.leak .cable-paper {
+  background: repeating-linear-gradient(0deg, transparent 0 44px, rgba(60, 90, 160, 0.08) 44px 88px);
+}
+.cable-head {
+  margin: 0 0 8px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 13px;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  border-bottom: 1px dashed currentColor;
+  padding-bottom: 6px;
+}
+.src.cable .src-body {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+.cable-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  font-style: italic;
+  opacity: 0.75;
+}
+.cable-chop {
+  position: absolute;
+  right: 26px;
+  top: 10px;
+  font-family: var(--cn);
+  font-weight: 900;
+  color: #c0101b;
+  border: 2px solid #c0101b;
+  padding: 0 6px;
+  transform: rotate(-6deg);
+  opacity: 0.8;
+}
+.flash .cable-head {
+  color: #8a1010;
+}
+
+/* Weibo screenshot inside a public-opinion digest */
+.src.weibo {
+  background: #fbf6ea;
+  color: #2a1a14;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+.weibo-digest {
+  font-size: 12px;
+  color: #6d5a4c;
+  margin-bottom: 8px;
+}
+.weibo-digest span {
+  font-family: var(--cn);
+  font-weight: 900;
+  color: #c0101b;
+  font-size: 15px;
+}
+.weibo-shot {
+  max-width: 460px;
+  margin: 0 auto;
+  background: #fff;
+  color: #222;
+  border-radius: 12px;
+  border: 1px solid #ddd;
+  padding: 12px 14px;
+  font-family: system-ui, -apple-system, 'PingFang SC', sans-serif;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  transform: rotate(-1deg);
+}
+.weibo-trend {
+  font-weight: 700;
+  color: #eb7350;
+  margin-bottom: 8px;
+}
+.weibo-trend .hot {
+  background: #ff8200;
+  color: #fff;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 12px;
+  margin-right: 4px;
+}
+.weibo-post {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.weibo-post .avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #ffb36b, #e8505b);
+  color: #fff;
+  font-weight: 700;
+}
+.weibo-post strong {
+  display: block;
+  color: #eb7350;
+  font-size: 14px;
+}
+.weibo-post small {
+  color: #999;
+  font-size: 12px;
+}
+.src.weibo .src-body {
+  font-size: 15.5px;
+}
+.weibo-stats {
+  display: flex;
+  justify-content: space-around;
+  border-top: 1px solid #eee;
+  margin-top: 10px;
+  padding-top: 6px;
+  color: #888;
+  font-size: 13px;
+}
+
+/* red phone transcript */
+.src.phone-log {
+  background: #140405;
+  color: #f6e7c8;
+  border: 1px solid #8b0000;
+  font-family: 'Courier New', Courier, monospace;
+}
+.src.phone-log header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--cn);
+  font-weight: 900;
+  font-size: 20px;
+  color: #ff3b3b;
+}
+.src.phone-log header small {
+  margin-left: auto;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 12px;
+  color: #d2bb98;
+}
+.src.phone-log .phone-icon {
+  animation: ring 1.2s ease-in-out 2;
+}
+.src.phone-log h2 {
+  color: #ff6b5b !important;
+}
+.src.phone-log b {
+  color: #ff8a7a;
+}
+.phone-you {
+  margin: 8px 0 0;
+}
+.cursor {
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.you-tag {
+  color: #ff8a7a;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+/* the Standing Committee around the table */
+
+@keyframes breathe {
+  50% {
+    transform: translateY(1.5px);
+  }
+}
+@keyframes nod {
+  30% {
+    transform: translateY(5px) rotate(1deg);
+  }
+  60% {
+    transform: translateY(-1px);
+  }
+}
+@keyframes shake {
+  25% {
+    transform: translateX(-3px) rotate(-3deg);
+  }
+  75% {
+    transform: translateX(3px) rotate(3deg);
+  }
+}
+@media (max-width: 640px) {
+  .src {
+    padding: 12px;
+  }
+  .stamp-secret {
+    font-size: 16px;
+  }
+}
+
+/* ------------------------------------------------------------ prototype switch (Alpha | Bravo) */
+
+/* ------------------------------------------------------------ Prototype Bravo: the room from your chair */
+.bravo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.bravo-card .scene-head {
+  margin-bottom: 10px;
+}
+.bravo-room {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 1672 / 941;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #2a0b08;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  user-select: none;
+}
+.bravo-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.bravo-room.night .bravo-art {
+  filter: brightness(0.38) saturate(0.6) hue-rotate(-10deg);
+}
+/* spotlight: the room dims except around whoever is talking */
+.bravo-spot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  /* a warm light on whoever is speaking; the rest of the room keeps its own light */
+  background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255, 230, 170, 0.28) 0, rgba(255, 230, 170, 0.1) 7cqw, transparent 13cqw);
+  mix-blend-mode: screen;
+}
+/* hovering an option: the room dims except around the blocs that speak to it (holes cut by a mask per seat) */
+.bravo-dim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: rgba(15, 4, 2, 0.5);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+.bravo-dim.on {
+  opacity: 1;
+}
+.bravo-room.lit .bravo-spot {
+  opacity: 1;
+}
+/* the lakeside window on the right shows the state of the country */
+.bravo-window {
+  position: absolute;
+  left: 86.5%;
+  top: 2%;
+  width: 13.5%;
+  height: 40%;
+  pointer-events: none;
+  transition: background 0.8s ease, backdrop-filter 0.8s ease;
+}
+.bravo-window.smog {
+  background: linear-gradient(180deg, rgba(160, 150, 120, 0.85), rgba(140, 132, 110, 0.6));
+  backdrop-filter: blur(2px) saturate(0.3);
+}
+.bravo-window.night {
+  background: rgba(8, 14, 40, 0.75);
+}
+
+/* the six seats */
+.bravo-seat {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 11cqw;
+  height: 22cqw;
+  transform: translate(-50%, -30%);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 40%;
+}
+.bravo-seat:focus-visible {
+  outline: 2px dashed var(--gold);
+}
+.bravo-seat .glow {
+  position: absolute;
+  inset: 10% 0 0;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.3s, background 0.3s;
+  mix-blend-mode: screen;
+  filter: blur(1.4cqw);
+}
+.bravo-seat.support .glow {
+  opacity: 0.55;
+  background: radial-gradient(circle, rgba(80, 200, 110, 0.75), transparent 65%);
+}
+.bravo-seat.oppose .glow {
+  opacity: 0.7;
+  background: radial-gradient(circle, rgba(255, 60, 40, 0.85), transparent 65%);
+}
+.bravo-seat.support {
+  animation: nod 0.6s ease-out;
+}
+.bravo-seat.oppose {
+  animation: bristle 0.4s ease-out;
+}
+@keyframes nod {
+  40% {
+    transform: translate(-50%, -27%);
+  }
+}
+@keyframes bristle {
+  30% {
+    transform: translate(-51%, -30%);
+  }
+  60% {
+    transform: translate(-49%, -30%);
+  }
+}
+.bravo-seat .react {
+  position: absolute;
+  left: 50%;
+  top: 10%;
+  transform: translate(-50%, -100%);
+  white-space: nowrap;
+  font: 700 clamp(10px, 1.5cqw, 15px) / 1 var(--cn);
+  color: #fff;
+  border-radius: 999px;
+  padding: 0.3em 0.55em;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.bravo-seat.support .react {
+  opacity: 1;
+  background: #2f7d4f;
+}
+.bravo-seat.oppose .react {
+  opacity: 1;
+  background: #c8281e;
+  font-family: var(--display);
+}
+.bravo-seat.silent .react {
+  opacity: 0.85;
+  background: rgba(40, 30, 25, 0.75);
+}
+.bravo-seat.talking .react {
+  opacity: 0;
+}
+.bravo-seat .plate {
+  position: absolute;
+  left: 50%;
+  bottom: 2%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: 600 clamp(8px, 1.15cqw, 12px) / 1.2 var(--display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff5dc;
+  background: rgba(30, 10, 6, 0.72);
+  border-top: 2px solid var(--tint);
+  padding: 0.2em 0.5em;
+  border-radius: 2px;
+}
+.bravo-seat .plate i {
+  font-style: normal;
+  color: var(--gold);
+}
+.bravo-seat .seat-card {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  transform: translateX(-50%);
+  z-index: 4;
+  width: max(130px, 15cqw);
+  background: #fffaf0;
+  color: #2a1a14;
+  border: 2px solid #2a1a14;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: clamp(11px, 1.3cqw, 13px);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-shadow: 3px 3px 0 rgba(42, 26, 20, 0.85);
+}
+
+/* speech bubbles anchored over a seat */
+.bravo-bubble {
+  position: absolute;
+  z-index: 3;
+  top: max(2%, calc(var(--y) - 30%));
+  max-width: 38%;
+  background: #fffaf0;
+  color: #2a1a14;
+  border: 2px solid #2a1a14;
+  border-radius: 14px;
+  padding: 0.5em 0.8em;
+  box-shadow: 3px 3px 0 rgba(42, 26, 20, 0.85);
+  font-size: clamp(11px, 1.55cqw, 16px);
+  animation: pop 0.35s ease-out both;
+}
+.bravo-bubble.mid {
+  left: var(--x);
+  transform: translateX(-50%);
+}
+.bravo-bubble.left {
+  left: max(1%, calc(var(--x) - 4%));
+}
+.bravo-bubble.right {
+  right: max(1%, calc(96% - var(--x)));
+}
+.bravo-bubble.second {
+  top: calc(var(--y) + 22%);
+  font-size: clamp(10px, 1.35cqw, 14px);
+  animation-delay: 0.5s;
+}
+.bravo-bubble strong {
+  font-family: var(--display);
+  letter-spacing: 0.03em;
+}
+.bravo-bubble small {
+  margin-left: 0.6em;
+  color: #6d5a4c;
+  font-size: 0.8em;
+}
+.bravo-bubble p {
+  margin: 0.15em 0 0;
+  font-style: italic;
+}
+.bravo-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -11px;
+  border: 6px solid transparent;
+  border-top: 9px solid #2a1a14;
+}
+.bravo-bubble.second::after {
+  bottom: auto;
+  top: -15px;
+  border-top-color: transparent;
+  border-bottom: 9px solid #2a1a14;
+}
+.bravo-bubble.mid::after {
+  left: calc(50% - 6px);
+}
+.bravo-bubble.left::after {
+  left: 14px;
+}
+.bravo-bubble.right::after {
+  right: 14px;
+}
+.bravo-phone-call {
+  position: absolute;
+  z-index: 3;
+  left: clamp(26%, var(--x, 50%), 74%);
+  top: 6%;
+  transform: translateX(-50%);
+  width: min(50%, 520px);
+  background: rgba(20, 6, 6, 0.85);
+  color: #ffdcd0;
+  border: 1px solid #c8281e;
+  border-radius: 10px;
+  padding: 0.6em 1em;
+  font-size: clamp(12px, 1.7cqw, 17px);
+  animation: pop 0.35s ease-out both;
+}
+.bravo-phone-call::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 7px);
+  bottom: -16px;
+  border: 7px solid transparent;
+  border-top: 9px solid #c8281e;
+}
+.bravo-phone-call span {
+  color: #ff5a4a;
+}
+.bravo-phone-call p {
+  margin: 0.2em 0 0;
+  font-style: italic;
+}
+
+/* the microphone: press it to announce the decision */
+.bravo-mic {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%);
+  width: 13cqw;
+  height: 13cqw;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.bravo-mic span {
+  position: absolute;
+  left: 50%;
+  bottom: -0.4em;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: 600 clamp(9px, 1.2cqw, 12px) / 1 var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.35em 0.7em;
+  border-radius: 999px;
+  background: rgba(30, 10, 6, 0.6);
+  color: rgba(255, 245, 220, 0.6);
+}
+.bravo-mic:disabled {
+  cursor: default;
+}
+.bravo-mic.armed span {
+  background: var(--red);
+  color: #fff5dc;
+  box-shadow: 0 0 0 0 rgba(200, 40, 30, 0.7);
+  animation: mic-pulse 1.4s infinite;
+}
+@keyframes mic-pulse {
+  70% {
+    box-shadow: 0 0 0 10px rgba(200, 40, 30, 0);
+  }
+}
+
+/* subtitles under the image on narrow screens, where bubbles would be too small to read */
+.bravo-caption {
+  display: none;
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  background: #1d0b08;
+  color: #fff5dc;
+  border-radius: 4px;
+  font-style: italic;
+  font-size: 14px;
+}
+.bravo-caption strong {
+  font-style: normal;
+  font-family: var(--display);
+  filter: brightness(1.8);
+}
+@container (max-width: 560px) {
+  .bravo-bubble,
+.bravo-phone-call,
+.bravo-seat .plate {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .bravo-caption {
+    display: block;
+  }
+}
+
+/* the desk: briefing paper under your hands, instruction slip beside it */
+.bravo-desk {
+  position: relative;
+  margin-top: -5%;
+  padding: 0 3%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  z-index: 1;
+}
+.bravo-brief {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bravo-brief .src {
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  transform: rotate(-0.4deg);
+}
+.bravo-slip {
+  position: relative;
+  background: #fdf8ec;
+  color: #2a1a14;
+  border-left: 3px double rgba(178, 40, 30, 0.5);
+  padding: 12px 12px 16px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+  margin-top: 26px;
+  animation: slide-in 0.45s 0.25s ease-out both;
+}
+.bravo-slip header {
+  font: 600 12px/1 var(--display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a1a12;
+  border-bottom: 1px solid rgba(178, 40, 30, 0.4);
+  padding-bottom: 6px;
+}
+.bravo-slip header span {
+  font-family: var(--cn);
+  font-size: 18px;
+  letter-spacing: 0.2em;
+  margin-right: 4px;
+}
+.bravo-slip-hint {
+  font-size: 12px;
+  color: #6a5a4c;
+  margin: 6px 0 0;
+}
+.bravo-slip ol {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bravo-slip li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+/* A ruled line between options, never through the text. */
+.bravo-slip li + li {
+  border-top: 1px solid rgba(178, 40, 30, 0.25);
+  padding-top: 6px;
+}
+.bravo-slip .note-line {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.bravo-slip .note-num {
+  flex: none;
+  font: 700 15px/1 var(--cn);
+  color: #8a1a12;
+}
+.bravo-slip li.struck .note-num {
+  opacity: 0.5;
+}
+.bravo-slip .note .hint {
+  margin-left: 21px;
+}
+.bravo-slip .note {
+  position: relative;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-left: 2px solid transparent;
+  padding: 4px 6px 4px 8px;
+  cursor: pointer;
+  font-family: 'Segoe Print', 'Bradley Hand', 'Noteworthy', 'Comic Neue', 'Kaiti SC', 'STKaiti', cursive;
+  font-size: 15.5px;
+  line-height: 1.3;
+  color: #2a2230;
+  transition: color 0.2s, border-color 0.2s;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.bravo-slip .note:hover:not(:disabled),
+.bravo-slip li.mine .note {
+  color: #1d2a6b;
+  border-left-color: #1d2a6b;
+}
+.bravo-slip .note .hint {
+  display: inline-flex;
+  gap: 3px;
+}
+.bravo-slip .note .hint b {
+  font: 700 10px/1 var(--cn);
+  color: #fff;
+  padding: 2px 3px;
+  border-radius: 2px;
+}
+.bravo-slip li.inked .note-text {
+  color: #b3121a;
+  font-weight: 700;
+  animation: ink-in 0.6s ease-out both;
+}
+@keyframes ink-in {
+  from {
+    color: #1d2a6b;
+  }
+}
+.bravo-slip .note:disabled {
+  cursor: default;
+}
+.bravo-slip li.struck .note-text {
+  text-decoration: line-through;
+  text-decoration-color: rgba(42, 26, 20, 0.5);
+  opacity: 0.55;
+}
+.bravo-slip .ring {
+  position: absolute;
+  inset: -6px -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 12px);
+  pointer-events: none;
+  overflow: visible;
+}
+.bravo-slip .ring path {
+  fill: none;
+  stroke: #c8281e;
+  stroke-width: 2.4;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-dasharray: 400;
+  stroke-dashoffset: 400;
+  animation: ring 0.6s 0.1s ease-out forwards;
+}
+@keyframes ring {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.bravo-slip .sign-btn {
+  margin-left: 8px;
+  font: 600 12px/1 var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: #1d2a6b;
+  color: #fff5dc;
+  border: 0;
+  border-radius: 3px;
+  padding: 6px 10px;
+  cursor: pointer;
+  animation: pop 0.25s ease-out both;
+}
+.bravo-seal {
+  position: absolute;
+  right: 10px;
+  bottom: -14px;
+  font: 900 15px/1 var(--cn);
+  color: #c8281e;
+  border: 2px solid #c8281e;
+  border-radius: 50%;
+  padding: 10px 6px;
+  transform: rotate(-12deg);
+  background: rgba(253, 248, 236, 0.85);
+  animation: pop 0.3s 0.5s ease-out both;
+}
+/* The minutes replace the instruction slip once you sign. */
+.bravo-slip.bravo-minutes {
+  margin-top: 26px;
+  padding-top: 12px;
+  border-top: 0;
+  gap: 8px;
+}
+.bravo-slip.bravo-minutes header {
+  align-self: stretch;
+}
+.bravo-slip.bravo-minutes p {
+  font-size: 15px;
+  line-height: 1.4;
+}
+.bravo-minutes .minutes-choice {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  color: #b3121a;
+  font-weight: 700;
+}
+.bravo-minutes .minutes-choice .note-num {
+  flex: none;
+  font: 700 15px/1 var(--cn);
+  color: #8a1a12;
+}
+.bravo-slip.bravo-minutes .btn {
+  margin-top: 4px;
+  margin-bottom: 10px;
+}
+@media (max-width: 720px) {
+  .bravo-desk {
+    grid-template-columns: 1fr;
+    margin-top: 10px;
+    padding: 0;
+  }
+  .bravo-slip {
+    margin-top: 0;
+    transform: none;
+  }
+  .bravo-slip.bravo-minutes {
+    margin-top: 0;
+  }
+}
+
+/* Bravo in 2012: advising from a side seat */
+.bravo-room.advising .bravo-art {
+  filter: sepia(0.18) saturate(0.9);
+}
+.bravo-mic.not-yours {
+  pointer-events: none;
+}
+.bravo-mic.not-yours span {
+  background: rgba(30, 10, 6, 0.55);
+  color: rgba(255, 245, 220, 0.75);
+  font-style: italic;
+}
+.bravo-slip.pencil {
+  background-color: #f7f4ec;
+  border-left-color: rgba(90, 90, 90, 0.45);
+}
+.bravo-slip.pencil header {
+  color: #4a4a4a;
+  border-bottom-color: rgba(90, 90, 90, 0.4);
+}
+.bravo-slip.pencil li.mine .note,
+.bravo-slip.pencil .note:hover:not(:disabled) {
+  color: #3b3b3b;
+  border-left-color: #6b6b6b;
+}
+.bravo-slip.pencil li.inked .note-text {
+  color: #2e2e2e;
+  font-weight: 700;
+  animation: none;
+  text-decoration: underline wavy rgba(60, 60, 60, 0.45);
+  text-underline-offset: 4px;
+}
+.bravo-slip.pencil .sign-btn {
+  background: #5a5a5a;
+}
+
+.bravo-seat.plate-up .plate {
+  bottom: auto;
+  top: 30%;
+}
+.bravo-seat.edge-r .plate {
+  left: auto;
+  right: 2cqw;
+  transform: none;
+}
+
+.bravo-card.phone .scene-head strong {
+  color: #ffdcd0;
+}
+.bravo-bubble.free::after {
+  display: none;
+}
+.bravo-seat.plate-low .plate {
+  bottom: -9%;
+}
+/* the Great Hall: a bloc is a section of the front rows */
+.bravo-room.crowd .bravo-seat {
+  width: 12cqw;
+  height: 11cqw;
+  transform: translate(-50%, -40%);
+}
+.bravo-room.crowd .bravo-seat .glow {
+  inset: 0;
+  filter: blur(2cqw);
+}
+.bravo-room.crowd .bravo-bubble.second {
+  top: calc(var(--y) - 50%);
+}
+.bravo-room.crowd .bravo-bubble.second::after {
+  top: auto;
+  bottom: -11px;
+  border-bottom: 6px solid transparent;
+  border-top: 9px solid #2a1a14;
+}
+
+/* the routing slip (呈批件) clipped to the briefing paper */
+.bravo-routing {
+  position: relative;
+  z-index: 2;
+  align-self: flex-start;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  max-width: min(440px, 100%);
+  margin-left: 18px;
+  margin-bottom: -18px;
+  background: #fffdf5;
+  color: #2a1a14;
+  border: 1px solid rgba(178, 40, 30, 0.35);
+  border-top: 4px solid #b3121a;
+  padding: 8px 12px 10px 10px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+  transform: rotate(-1.6deg);
+  animation: slide-in 0.4s ease-out both;
+}
+.bravo-routing .clip {
+  position: absolute;
+  top: -14px;
+  right: 22px;
+  width: 14px;
+  height: 34px;
+  border: 2.5px solid #8d8d8d;
+  border-radius: 8px;
+  border-bottom-color: transparent;
+}
+.routing-face {
+  flex: none;
+  width: 64px;
+  height: 75px;
+  overflow: hidden;
+  border: 2px solid #c9962a;
+}
+.routing-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.routing-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.routing-text header {
+  font: 600 10.5px/1 var(--display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a1a12;
+  margin-bottom: 3px;
+}
+.routing-text header span {
+  font-family: var(--cn);
+  letter-spacing: 0.15em;
+  margin-right: 3px;
+}
+.routing-text strong {
+  font-family: var(--display);
+  letter-spacing: 0.03em;
+}
+.routing-text small {
+  font-size: 11.5px;
+  color: #6d5a4c;
+}
+.routing-text p {
+  margin: 4px 0 0;
+  font-style: italic;
+  font-size: 15px;
+}
+
+/* painted portraits keep the drawn portrait's 120:140 frame */
+img.portrait.painted {
+  object-fit: cover;
+  object-position: 50% 20%;
+  background: #5a1a12;
+}
+
+/* the red header always fits on one line of the briefing paper, however narrow the card column */
+.src.directive {
+  container-type: inline-size;
+}
+.src.directive .doc-title {
+  white-space: nowrap;
+  font-size: clamp(20px, 11cqw, 44px);
+  letter-spacing: 0.08em;
 }

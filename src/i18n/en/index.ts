@@ -7,6 +7,7 @@ import { heirs } from './heirs';
 import { dossiers } from './dossiers';
 import { diplomacy } from './diplomacy';
 import { taiwan } from './taiwan';
+import { scene } from './scene';
 import { economy } from './economy';
 import { cadreHeirs, provinces } from './provinces';
 
@@ -14,6 +15,7 @@ export const en = {
   meta: { lang: 'en', name: 'English' },
   ui: {
     ...taiwan.ui,
+    ...scene.ui,
     gameTitle: 'Xi Jinping Simulator',
     gameTitleCn: '习近平模拟器',
     tagline: 'Lead the Party. Survive to 2035. Realize the Dream.',
@@ -158,7 +160,6 @@ export const en = {
     purgeNote: 'Open a discipline investigation into a senior figure ({cost} capital, needs the discipline commission). Success depends on what you hold on them: {chance}%.',
     axesTitle: 'Your line',
     ruddMarker: '陆 marks where Kevin Rudd (陆克文) places Xi in On Xi Jinping (2024).',
-    ruddKey: 'Rudd\'s reading',
     doctrine: 'Doctrine',
     regionsTitle: 'The world',
     mapHostile: 'Hostile',
@@ -357,6 +358,7 @@ export const en = {
     ...taiwan.shocks,
   },
   taiwan,
+  scene,
   heirs: { ...heirs, ...cadreHeirs },
   dossiers,
   provinces,

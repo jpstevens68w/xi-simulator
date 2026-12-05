@@ -5,7 +5,7 @@ import type { BlocKey, GameState, OrganKey, Posture } from '../engine/types';
 import { canAppoint, canPurge } from '../engine/game';
 import { strikeRisks } from '../engine/statecraft';
 import { t } from '../i18n';
-import { AxesPanel, OrgansPanel, PowerPanel } from './components';
+import { OrgansPanel, PowerPanel } from './components';
 import { ForeignPanel } from './diplomacy';
 import type { ForeignOp } from '../engine/diplomacy';
 import { DossierPanel, InfoControl, SuccessionControl } from './statecraft';
@@ -14,7 +14,7 @@ import { NdrcPanel } from './economy';
 import { econ } from '../engine/economy';
 import { ProvincesPanel, provincesAlert } from './provinces';
 
-export const SIDEBAR_TABS = ['networks', 'dossiers', 'security', 'provinces', 'foreign', 'strait', 'ndrc', 'line'] as const;
+export const SIDEBAR_TABS = ['networks', 'dossiers', 'security', 'provinces', 'foreign', 'strait', 'ndrc'] as const;
 export type SidebarTab = (typeof SIDEBAR_TABS)[number];
 
 const GLYPH: Record<SidebarTab, string> = {
@@ -25,7 +25,6 @@ const GLYPH: Record<SidebarTab, string> = {
   security: '安',
   dossiers: '档',
   ndrc: '发',
-  line: '路',
 };
 
 const LABEL: Record<SidebarTab, Parameters<typeof t>[0]> = {
@@ -36,7 +35,6 @@ const LABEL: Record<SidebarTab, Parameters<typeof t>[0]> = {
   security: 'tabSecurity',
   dossiers: 'dossiers',
   ndrc: 'tabNdrc',
-  line: 'tabLine',
 };
 
 /** 'warn' when something is going wrong, 'ready' when there is a useful move to make. */
@@ -151,13 +149,12 @@ export function Sidebar({
               </h3>
               <SuccessionControl state={state} onName={onName} onRemove={onRemove} />
               <OrgansPanel state={state} onAppoint={onAppoint} embedded />
-              <InfoControl state={state} onChange={onCensorship} />
+              <InfoControl state={state} onChange={onCensorship} foldId="security:censorship" />
             </section>
           )}
           {tab === 'provinces' && <ProvincesPanel state={state} onAct={(s) => onProvince(s)} onSet={(s) => onProvince(s, true)} />}
           {tab === 'dossiers' && <DossierPanel state={state} onFocus={onFocus} onStrike={onStrike} />}
           {tab === 'ndrc' && <NdrcPanel state={state} onUpdate={onNdrc} />}
-          {tab === 'line' && <AxesPanel state={state} showWorld={false} />}
         </div>
       )}
     </div>

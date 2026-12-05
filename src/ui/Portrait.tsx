@@ -1,7 +1,20 @@
-import type { PortraitTraits } from '../content/characters';
+import { CHARACTERS, type PortraitTraits } from '../content/characters';
+
+/** Facial expression, used by the meeting scene to show how a seat reacts to the option under the cursor. */
+export type PortraitMood = 'neutral' | 'pleased' | 'frown' | 'away' | 'listen';
 
 // Stylized propaganda-poster portrait drawn in SVG: sunburst background, flat shapes, gold frame.
-export function Portrait({ traits, size = 120, label }: { traits: PortraitTraits; size?: number; label: string }) {
+export function Portrait({
+  traits,
+  size = 120,
+  label,
+  mood = 'neutral',
+}: {
+  traits: PortraitTraits;
+  size?: number;
+  label: string;
+  mood?: PortraitMood;
+}) {
   const { skin, hair, hairColor, glasses, outfit, accent, bg } = traits;
   const rays = Array.from({ length: 16 }, (_, i) => {
     const a = (i / 16) * Math.PI * 2;
@@ -83,10 +96,22 @@ export function Portrait({ traits, size = 120, label }: { traits: PortraitTraits
           <path d="M60 30 l2.4 5 5.4.6-4 3.7 1.1 5.3-4.9-2.7-4.9 2.7 1.1-5.3-4-3.7 5.4-.6z" fill="#c8281e" />
         </>
       )}
-      {/* face */}
-      <path d="M48 58 h8 M64 58 h8" stroke="#2a1f1a" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="52" cy="64" r="2" fill="#2a1f1a" />
-      <circle cx="68" cy="64" r="2" fill="#2a1f1a" />
+      {/* face: brows, eyes and mouth change with mood */}
+      {mood === 'frown' ? (
+        <path d="M47 56 L56 59 M73 56 L64 59" stroke="#2a1f1a" strokeWidth="2.4" strokeLinecap="round" />
+      ) : mood === 'pleased' ? (
+        <path d="M48 57 Q52 55 56 57 M64 57 Q68 55 72 57" stroke="#2a1f1a" strokeWidth="2" fill="none" strokeLinecap="round" />
+      ) : (
+        <path d="M48 58 h8 M64 58 h8" stroke="#2a1f1a" strokeWidth="2" strokeLinecap="round" />
+      )}
+      {mood === 'pleased' ? (
+        <path d="M49.5 64.5 Q52 62 54.5 64.5 M65.5 64.5 Q68 62 70.5 64.5" stroke="#2a1f1a" strokeWidth="2" fill="none" strokeLinecap="round" />
+      ) : (
+        <>
+          <circle cx={mood === 'away' ? 49 : mood === 'listen' ? 50.5 : 52} cy={mood === 'away' ? 63 : 64} r="2" fill="#2a1f1a" />
+          <circle cx={mood === 'away' ? 65 : mood === 'listen' ? 66.5 : 68} cy={mood === 'away' ? 63 : 64} r="2" fill="#2a1f1a" />
+        </>
+      )}
       {glasses && (
         <g stroke="#2a1f1a" strokeWidth="1.6" fill="none">
           <rect x="45" y="59" width="13" height="10" rx="3" />
@@ -95,8 +120,64 @@ export function Portrait({ traits, size = 120, label }: { traits: PortraitTraits
         </g>
       )}
       <path d="M58 68 Q60 74 62 70" stroke={shade} strokeWidth="2" fill="none" />
-      <path d="M53 78 Q60 82 67 78" stroke="#8a4a3a" strokeWidth="2" fill="none" strokeLinecap="round" />
+      {mood === 'frown' ? (
+        <path d="M53 81 Q60 76 67 81" stroke="#8a4a3a" strokeWidth="2" fill="none" strokeLinecap="round" />
+      ) : mood === 'pleased' ? (
+        <path d="M52 77 Q60 85 68 77" stroke="#8a4a3a" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+      ) : mood === 'away' ? (
+        <path d="M55 79 h10" stroke="#8a4a3a" strokeWidth="2" fill="none" strokeLinecap="round" />
+      ) : (
+        <path d="M53 78 Q60 82 67 78" stroke="#8a4a3a" strokeWidth="2" fill="none" strokeLinecap="round" />
+      )}
       <rect x="1.5" y="1.5" width="117" height="137" fill="none" stroke="#f2c14e" strokeWidth="3" />
     </svg>
   );
+}
+
+/**
+ * Characters with a painted portrait in public/portraits/<id>.webp (Joe's art).
+ * Add an id here when its file lands; everyone else keeps the drawn portrait.
+ */
+export const PAINTED = new Set([
+  'chief_of_staff',
+  'wang_yi',
+  'general_zhao',
+  'director_bai',
+  'wang_qishan',
+  'zhou_xiaochuan',
+  'secretary_ma',
+  'liu_he',
+  'dr_qian',
+  'li_keqiang',
+  'aunt_zhang',
+  'ambassador',
+  'madam_su',
+  'lucy_hou',
+  'speechwriter',
+  'li_zhanshu',
+  'zhao_leji',
+  'wang_yang',
+  'zhang_dejiang',
+  'liu_yunshan',
+  'zhang_gaoli',
+  'han_zheng',
+  'yu_zhengsheng',
+]);
+
+/** A character's face: the painted portrait where there is one, otherwise the drawn one. */
+export function CharacterFace({ id, size = 120, label }: { id: string; size?: number; label: string }) {
+  const c = CHARACTERS[id] ?? CHARACTERS.chief_of_staff;
+  if (PAINTED.has(id)) {
+    return (
+      <img
+        className="portrait painted"
+        src={`./portraits/${id}.webp`}
+        alt={label}
+        width={size}
+        height={Math.round((size * 140) / 120)}
+        loading="lazy"
+      />
+    );
+  }
+  return <Portrait traits={c.portrait} size={size} label={label} />;
 }
