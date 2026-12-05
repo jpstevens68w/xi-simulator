@@ -28,6 +28,7 @@ import { audio } from './audio/audio';
 import { AxesPanel, EventCard, MeterBar, ReportModal, SayingBlock, StatusStrip, Ticker, Toast, VoteModal, newsText } from './ui/components';
 import { EndScreen, PrologueStory, TitleScreen } from './ui/screens';
 import { ComicPanel } from './ui/Comic';
+import { withHeadlines } from './ui/headlines';
 
 // localStorage can throw (private mode, blocked storage); every access goes through this wrapper.
 const storage: KeyValueStore = {
@@ -204,7 +205,7 @@ export default function App() {
     audio.play('turn');
     const next = endTurn(game);
     setFlash(next.report ? diff(next.report.before, next.report.after) : undefined);
-    if (next.report) setTicker(next.report.news.filter((n) => n.kind !== 'axes').map(newsText));
+    if (next.report) setTicker(withHeadlines(next, next.report.news.filter((n) => n.kind !== 'axes').map(newsText)));
     setAcked([]);
     setGame(next);
     if (next.phase === 'ended') audio.play('end');
