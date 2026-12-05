@@ -149,7 +149,7 @@ export function Sidebar({
               </h3>
               <SuccessionControl state={state} onName={onName} onRemove={onRemove} />
               <OrgansPanel state={state} onAppoint={onAppoint} embedded />
-              <InfoControl state={state} onChange={onCensorship} />
+              <InfoControl state={state} onChange={onCensorship} foldId="security:censorship" />
             </section>
           )}
           {tab === 'provinces' && <ProvincesPanel state={state} onAct={(s) => onProvince(s)} onSet={(s) => onProvince(s, true)} />}

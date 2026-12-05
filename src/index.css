@@ -1126,8 +1126,52 @@ button:disabled {
 .dashboard {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 14px;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+/* Compact dashboard: slim meters and chips so more of the card and panels fit on screen. */
+.dashboard .meters {
+  margin-bottom: 0;
+  gap: 6px;
+}
+.dashboard .meter {
+  padding: 3px 8px;
+  gap: 6px;
+  border-width: 1.5px;
+}
+.dashboard .meter-glyph {
+  width: 22px;
+  height: 22px;
+  font-size: 12px;
+  border-width: 1.5px;
+}
+.dashboard .meter-label {
+  font-size: 12px;
+  line-height: 1.2;
+}
+.dashboard .meter-track {
+  height: 5px;
+  margin-top: 2px;
+}
+.dashboard .status-strip {
+  gap: 6px;
+}
+.dashboard .chip {
+  padding: 2px 8px;
+  gap: 6px;
+  font-size: 12px;
+  border-width: 1.5px;
+}
+.dashboard .chip strong {
+  font-size: 15px;
+}
+.dashboard .chip-glyph {
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+}
+.dashboard .gauge {
+  height: 7px;
 }
 .status-strip {
   display: grid;
@@ -1908,8 +1952,21 @@ button:disabled {
   .meters {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  /* Coup risk on its own row, then capital, censorship and tension three across. */
   .status-strip {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .status-strip .chip.coup {
+    grid-column: 1 / -1;
+  }
+  .dashboard .chip {
+    padding: 2px 6px;
+  }
+  .dashboard .chip-label {
+    font-size: 10px;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+    min-width: 0;
   }
   .seats {
     grid-template-columns: repeat(3, minmax(0, 1fr));

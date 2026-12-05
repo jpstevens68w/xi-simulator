@@ -118,7 +118,7 @@ export function StatusStrip({ state }: { state: GameState }) {
         <span className="chip-glyph" aria-hidden>
           资
         </span>
-        <span>{t('capital')}</span>
+        <span className="chip-label">{t('capital')}</span>
         <strong>{state.capital}</strong>
       </div>
       <div className={`chip coup ${risk >= 75 ? 'critical' : risk >= 50 ? 'high' : ''}`} title={t('coupRisk')}>
@@ -137,14 +137,14 @@ export function StatusStrip({ state }: { state: GameState }) {
         <span className="chip-glyph" aria-hidden>
           言
         </span>
-        <span>{t('censorship')}</span>
+        <span className="chip-label">{t('censorship')}</span>
         <strong>{state.censorship}</strong>
       </div>
       <div className={`chip strait ${state.strait.tension >= 70 ? 'critical' : state.strait.tension >= 55 ? 'high' : ''}`} title={t('straitTitle')}>
         <span className="chip-glyph" aria-hidden>
           台
         </span>
-        <span>{t('tension')}</span>
+        <span className="chip-label">{t('tension')}</span>
         <strong>{Math.round(state.strait.tension)}</strong>
       </div>
     </div>

@@ -5,6 +5,7 @@ import { canNameHeir, canRemoveHeir, censorshipRange, dossierAccess, heirChoices
 import type { DossierSection } from '../engine/statecraft';
 import { heirCandidate } from '../content/heirs';
 import { Portrait } from './Portrait';
+import { Collapsible } from './Collapsible';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { canPurge, purgeChance } from '../engine/game';
@@ -35,20 +36,19 @@ export function InfoControl({
   range = censorshipRange(state),
   step = INFO.step,
   onChange,
+  foldId,
 }: {
   state: GameState;
   value?: number;
   range?: [number, number];
   step?: number;
   onChange?: (v: number) => void;
+  /** When set, the block folds (starts closed) and remembers its state under this id. */
+  foldId?: string;
 }) {
   const [lo, hi] = range;
-  return (
-    <div className="sc-block">
-      <h4>
-        {t('censorship')} <span lang="zh">舆论管控</span> <strong className="sc-num">{value}</strong>
-      </h4>
-      <p className="small muted">{t('censorshipNote', { step })}</p>
+  const body = (
+    <>
       <div className="sc-slider">
         <input
           type="range"
@@ -64,6 +64,21 @@ export function InfoControl({
       <p className="small" title={t('hiddenHint')}>
         {t('hiddenProblems')}: <strong className={state.hidden >= 35 ? 'warn' : ''}>{hiddenWord(state.hidden)}</strong>
       </p>
+    </>
+  );
+  if (foldId)
+    return (
+      <Collapsible id={foldId} title={t('censorship')} cn="舆论管控" aside={<strong className="sc-num">{value}</strong>} note={t('censorshipNote', { step })}>
+        {body}
+      </Collapsible>
+    );
+  return (
+    <div className="sc-block">
+      <h4>
+        {t('censorship')} <span lang="zh">舆论管控</span> <strong className="sc-num">{value}</strong>
+      </h4>
+      <p className="small muted">{t('censorshipNote', { step })}</p>
+      {body}
     </div>
   );
 }
