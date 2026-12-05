@@ -871,6 +871,14 @@ button:disabled {
   padding-left: 100%;
   animation: scroll 60s linear infinite;
 }
+/* Hover (or tap, on touch screens) holds the crawl so a headline can be read. */
+.ticker {
+  cursor: pointer;
+}
+.ticker:hover .ticker-track span,
+.ticker.held .ticker-track span {
+  animation-play-state: paused;
+}
 @keyframes scroll {
   to {
     transform: translateX(-100%);
