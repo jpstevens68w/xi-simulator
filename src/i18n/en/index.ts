@@ -50,7 +50,6 @@ export const en = {
     docNumber: 'Zhongfa [{year}] No. {n}',
     next: 'Next',
     endQuarter: 'Adjourn',
-    resolveFirst: 'Finish the agenda first',
     quarterDone: 'The agenda is complete. Use the red phone or make appointments if you wish, then adjourn.',
     support: 'Support',
     oppose: 'Oppose',
