@@ -73,6 +73,13 @@ export const scene = {
       chairLine: 'Noted. Your view goes into the minutes.',
       minutes: 'Minutes, as the chair summed up',
     },
+    /** The red phone, in your office: the handset is where you answer. */
+    phone: {
+      alt: 'Your office after midnight: a green desk lamp, the red phone with its handset off the cradle, tea, folders and reading glasses on the desk, and Zhongnanhai dark outside the window.',
+      answer: 'Give your answer',
+      idle: 'Listen',
+      hint: 'Tap an option to weigh it. Tap it again, or press the handset, to give your answer.',
+    },
     /** The move to the head of the table on the first card after you take office. */
     seat: {
       date: '15 November 2012',

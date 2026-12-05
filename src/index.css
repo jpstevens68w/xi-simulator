@@ -3680,10 +3680,11 @@ button:disabled {
 }
 .bravo-phone-call {
   position: absolute;
-  left: 50%;
-  top: 8%;
+  z-index: 3;
+  left: clamp(26%, var(--x, 50%), 74%);
+  top: 6%;
   transform: translateX(-50%);
-  width: min(70%, 520px);
+  width: min(50%, 520px);
   background: rgba(20, 6, 6, 0.85);
   color: #ffdcd0;
   border: 1px solid #c8281e;
@@ -3691,6 +3692,14 @@ button:disabled {
   padding: 0.6em 1em;
   font-size: clamp(12px, 1.7cqw, 17px);
   animation: pop 0.35s ease-out both;
+}
+.bravo-phone-call::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 7px);
+  bottom: -16px;
+  border: 7px solid transparent;
+  border-top: 9px solid #c8281e;
 }
 .bravo-phone-call span {
   color: #ff5a4a;
@@ -4086,4 +4095,8 @@ button:disabled {
   left: auto;
   right: 2cqw;
   transform: none;
+}
+
+.bravo-card.phone .scene-head strong {
+  color: #ffdcd0;
 }

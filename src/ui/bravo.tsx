@@ -47,6 +47,14 @@ const SIDE_SEAT: Room = {
   window: { x: 87, y: 2, w: 13, h: 46 },
   speaker: 3,
 };
+/** The red phone: your office after midnight. Nobody else is in the room; the handset is where you answer. */
+const RED_PHONE: Room = {
+  art: './scene/red-phone.webp',
+  seats: [],
+  mic: { x: 37, y: 64 },
+  window: { x: 83, y: 0, w: 17, h: 42 },
+  speaker: 0,
+};
 /** The chair at the head of the table in the 2012 image. */
 const CHAIR = { x: 46, y: 34 };
 
@@ -105,9 +113,9 @@ export function BravoCard({
   const b = L().scene.bravo;
   // Before you take office you advise from a side seat; afterwards the chair is yours.
   const advising = state.phase === 'prologue' || ev.meeting === 'prologue';
-  const room = advising ? SIDE_SEAT : HEAD_OF_TABLE;
+  const room = advising ? SIDE_SEAT : phone ? RED_PHONE : HEAD_OF_TABLE;
   const SEATS = room.seats;
-  const [moving, setMoving] = useState(() => !advising && !seated && state.turn === 0 && index === 0 && !result);
+  const [moving, setMoving] = useState(() => !advising && !phone && !seated && state.turn === 0 && index === 0 && !result);
   useEffect(() => {
     if (!moving) return;
     seated = true;
@@ -140,8 +148,8 @@ export function BravoCard({
 
   const who = L().characters[ev.character as keyof ReturnType<typeof L>['characters']] ?? { name: ev.character, role: '' };
   const pSeat = presenterSeat(room, ev);
-  const speaking = result ? null : voices.length ? voices[0].seat : focused ? null : pSeat;
-  const spot = speaking !== null ? SEATS[speaking] : advising && result ? CHAIR : null;
+  const speaking = result || phone ? null : voices.length ? voices[0].seat : focused ? null : pSeat;
+  const spot = speaking !== null ? SEATS[speaking] : advising && result ? CHAIR : phone && live ? { x: room.mic.x, y: room.mic.y - 20 } : null;
   const intro = L().scene.intro[format][hash(ev.id) % L().scene.intro[format].length];
 
   // The window shows the country: smog when the public mood sours or the item is about the air, night for the red phone.
@@ -168,10 +176,10 @@ export function BravoCard({
         </span>
       </header>
 
-      <div className={`bravo-room ${phone ? 'night' : ''} ${spot ? 'lit' : ''} ${advising ? 'advising' : ''} ${moving ? 'moving' : ''}`} aria-label={t('aroundTable')}>
-        <img className="bravo-art" src={room.art} alt={advising ? b.advise.alt : b.alt} draggable={false} />
+      <div className={`bravo-room ${phone ? 'office' : ''} ${spot ? 'lit' : ''} ${advising ? 'advising' : ''} ${moving ? 'moving' : ''}`} aria-label={t('aroundTable')}>
+        <img className="bravo-art" src={room.art} alt={advising ? b.advise.alt : phone ? b.phone.alt : b.alt} draggable={false} />
         <div
-          className={`bravo-window ${smog ? 'smog' : ''} ${phone ? 'night' : ''}`}
+          className={`bravo-window ${smog ? 'smog' : ''}`}
           aria-hidden
           style={{ left: `${room.window.x}%`, top: `${room.window.y}%`, width: `${room.window.w}%`, height: `${room.window.h}%` }}
         />
@@ -214,7 +222,7 @@ export function BravoCard({
         {advising && result && <Bubble at={CHAIR} who={b.advise.chair} sub={b.advise.chairRole} line={b.advise.chairLine} />}
         {live && !phone && voices.map((v, i) => <Bubble key={`${focusId}:${v.bloc}`} at={SEATS[v.seat]} tone={BLOC_COLOR[v.bloc]} who={L().blocs[v.bloc].name} line={v.line} small={i > 0} />)}
         {phone && live && (
-          <div className="bravo-phone-call" role="note">
+          <div className="bravo-phone-call" role="note" style={{ ['--x' as string]: `${room.mic.x}%` }}>
             <span aria-hidden>☎</span> <strong>{who.name}</strong> <p>{intro}</p>
           </div>
         )}
@@ -230,9 +238,9 @@ export function BravoCard({
             style={{ ['--x' as string]: `${room.mic.x}%`, ['--y' as string]: `${room.mic.y}%` }}
             disabled={!picked || !!inking}
             onClick={() => picked && sign(picked)}
-            aria-label={b.announce}
+            aria-label={phone ? b.phone.answer : b.announce}
           >
-            <span>{picked ? b.announce : b.micIdle}</span>
+            <span>{phone ? (picked ? b.phone.answer : b.phone.idle) : picked ? b.announce : b.micIdle}</span>
           </button>
         )}
 
@@ -272,7 +280,7 @@ export function BravoCard({
               </>
             )}
           </header>
-          {!result && <p className="bravo-slip-hint">{advising ? b.advise.hint : b.hint}</p>}
+          {!result && <p className="bravo-slip-hint">{advising ? b.advise.hint : phone ? b.phone.hint : b.hint}</p>}
           <ol>
             {(result ? ev.choices.filter((c) => choices.some((x) => x.id === c.id) || c.id === result.choiceId) : choices).map((c) => {
               const mine = result ? c.id === result.choiceId : picked === c.id;
