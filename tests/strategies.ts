@@ -3,7 +3,7 @@ import { AXES, BLOCS, METERS } from '../src/engine/types';
 import type { Axes, GameState } from '../src/engine/types';
 import {
   acknowledgeReport, applyEffects, appoint, availableChoices, canAppoint, canPurge, chooseOption, endTurn, findEvent, finishPrologue,
-  newGame, phoneCall, purge, resolveVote, runPlan, forecast, coupRisk,
+  newGame, phoneCall, purge, resolveVote, forecast, coupRisk,
 } from '../src/engine/game';
 import { defaultContent } from '../src/engine/content';
 import { ORGANS, REGIONS } from '../src/engine/types';
@@ -114,8 +114,6 @@ export const ndrcSteward: Actor = (s0) => {
   for (const id of ['hsr', 'dual_circulation', 'three_child']) if (s.capital > 45 && canLaunch(s, id)) s = launchProject(s, id);
   return s;
 };
-/** Actors that also manage the NDRC dials before each Five-Year Plan. */
-const STEWARDS = new Set<Actor>([shrewdActor]);
 
 /** Strikes whenever coup risk is high, without regard to evidence or timing. */
 export const recklessActor: Actor = (s0) => {
@@ -137,7 +135,8 @@ export const straitActor = (ids: string[], keep = 10): Actor => (s0) => {
 export const hawkActor = straitActor(['joint_sword', 'air_incursions', 'rare_earths', 'amphibious', 'cut_cables', 'tariffs', 'kinmen_patrols']);
 export const doveActor = straitActor(['summit', 'kmt_forum', 'trade_perks', 'hotline', 'influence_ops', 'cips', 'stockpile_oil', 'soybeans']);
 
-export function play(seed: number | string, pick: Picker, plan: Planner = keepAxes, vote: VotePolicy = preferConsensus, act: Actor = passiveActor, planAct: Actor = passiveActor): GameState {
+/** `_plan` and `_planAct` drove the Five-Year Plan screens, which are gone; kept so the balance table's rows stay the same. */
+export function play(seed: number | string, pick: Picker, _plan: Planner = keepAxes, vote: VotePolicy = preferConsensus, act: Actor = passiveActor, _planAct: Actor = passiveActor): GameState {
   let s = newGame(seed);
   for (const id of s.hand) s = chooseOption(s, id, pick(s, id));
   s = finishPrologue(s);
@@ -153,11 +152,7 @@ export function play(seed: number | string, pick: Picker, plan: Planner = keepAx
         if (s.vote) s = resolveVote(s, vote(s));
       }
       if (s.phase === 'turn') s = endTurn(s);
-    } else if (s.phase === 'plan') {
-      s = planAct(s);
-      if (STEWARDS.has(act)) s = ndrcSteward(s);
-      s = runPlan(s, plan(s));
-    }
+    } else break;
   }
   return s;
 }

@@ -1,17 +1,19 @@
 // A ContentPack bundles all data the engine reads. The engine never imports UI or locale code.
 // Swapping or extending the pack (e.g. with AI-generated events later) needs no engine change.
-import type { Choice, EndingDef, Effects, EventDef, PlanDef, ShockDef } from './types';
+import type { Choice, EndingDef, Effects, EventDef, ShockDef } from './types';
 import { EVENTS_V1 } from '../content/events';
 import { EVENTS_V2 } from '../content/events2';
 import { EVENTS_V3 } from '../content/events3';
+import { EVENTS_V4 } from '../content/events4';
 import { OVERLAY } from '../content/overlay';
-import { BASE_DRIFT, CONGRESS_TURNS, PLANS, SHOCKS, SHOCK_CHANCE } from '../content/policies';
+import { BASE_DRIFT, CONGRESS_TURNS, LATE_DRIFT, SHOCKS, SHOCK_CHANCE } from '../content/policies';
 import { ENDINGS, LEGACY, MILESTONES } from '../content/endings';
 
 export interface ContentPack {
   events: EventDef[];
   baseDrift: Effects;
-  plans: PlanDef[];
+  /** Extra pressure per quarter from 2018 on, when every quarter brings cards again: an aging, indebted, contested China. */
+  lateDrift: Effects;
   congressTurns: number[];
   shocks: ShockDef[];
   shockChance: number;
@@ -38,9 +40,9 @@ export function applyOverlay(ev: EventDef): EventDef {
 }
 
 export const defaultContent: ContentPack = {
-  events: [...EVENTS_V1.map(applyOverlay), ...EVENTS_V2, ...EVENTS_V3],
+  events: [...EVENTS_V1.map(applyOverlay), ...EVENTS_V2, ...EVENTS_V3, ...EVENTS_V4],
   baseDrift: BASE_DRIFT,
-  plans: PLANS,
+  lateDrift: LATE_DRIFT,
   congressTurns: CONGRESS_TURNS,
   shocks: SHOCKS,
   shockChance: SHOCK_CHANCE,

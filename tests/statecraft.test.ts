@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { chooseOption, coupRisk, endTurn, findEvent, finishPrologue, newGame, purge, runPlan } from '../src/engine/game';
+import { chooseOption, coupRisk, endTurn, findEvent, finishPrologue, newGame, purge } from '../src/engine/game';
 import {
   canNameHeir, censorshipRange, dossierAccess, nextNoteIn, notesOpen, publicEntries, heirChoices, nameHeir, removeHeir, setCensorship, setDossierFocus, setPosture, strikeRisks, statecraftDefaults,
 } from '../src/engine/statecraft';
 import { verdict } from '../src/engine/verdict';
 import { deserialize, serialize } from '../src/engine/save';
-import { SPEECHES, speechForPlan } from '../src/content/speeches';
+import { SPEECHES } from '../src/content/speeches';
 import { INFO, NOTES } from '../src/content/statecraft';
 import { defaultContent } from '../src/engine/content';
 import { en } from '../src/i18n/en';
@@ -200,15 +200,12 @@ describe('speeches', () => {
     }
   });
 
-  it('every plan has a speech, and the plan applies the chosen one', () => {
-    for (const p of defaultContent.plans) expect(speechForPlan(p.id), p.id).toBeDefined();
-    let s = start();
-    while (s.phase === 'turn') s = quarter({ ...s, report: null });
-    if (s.phase !== 'plan') return;
-    const occasion = speechForPlan(defaultContent.plans[s.planIndex].id)!;
-    const pick = occasion.options[2].id;
-    const after = runPlan({ ...s, report: null }, s.axes, undefined, { speech: pick, posture: 'patience', censorship: 0 });
-    expect(after.speeches[occasion.id]).toBe(pick);
+  it('every speech occasion is a card in its quarter', () => {
+    for (const o of SPEECHES) {
+      const ev = defaultContent.events.find((e) => e.id === o.id);
+      expect(ev, o.id).toBeDefined();
+      expect(ev!.from).toBe(o.turn);
+    }
   });
 });
 
@@ -216,7 +213,6 @@ describe('historian verdict', () => {
   it('returns text keys that exist in the locale', () => {
     let s = start();
     while (s.phase === 'turn') s = quarter({ ...s, report: null });
-    while (s.phase === 'plan') s = runPlan({ ...s, report: null });
     expect(s.phase).toBe('ended');
     const v = verdict(s);
     for (const k of v.daily) expect(en.verdict.daily[k as keyof typeof en.verdict.daily], k).toBeDefined();

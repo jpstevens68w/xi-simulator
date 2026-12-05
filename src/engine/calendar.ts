@@ -2,7 +2,7 @@
 
 export const START_YEAR = 2012;
 export const START_QUARTER = 4;
-/** Last turn with hand-written events in v1 (Q4 2017, the 19th Party Congress). */
+/** Q4 2017, the 19th Party Congress. After it, quarters carry fewer cards (see dealHand). */
 export const CONTENT_END_TURN = 20;
 /** Final turn of the game (Q4 2035). Surviving it wins. */
 export const FINAL_TURN = 92;

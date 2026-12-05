@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chooseOption, endTurn, findEvent, finishPrologue, newGame, runPlan } from '../src/engine/game';
+import { chooseOption, endTurn, findEvent, finishPrologue, newGame } from '../src/engine/game';
 import {
   dip, diplomacyDefaults, diplomacyQuarter, leaseBlock, moveBlock, regionMove, regionMoveGain, russiaBlock, setRussia, setTone, signLease, softGain,
   takeMove, toneRange, unVotes,
@@ -151,16 +151,6 @@ describe('Russia, blocs, the UN and the axis', () => {
 });
 
 describe('plans, saves and text', () => {
-  it('runs through a Five-Year Plan with a foreign line', () => {
-    let s = start();
-    let guard = 0;
-    while (s.phase === 'turn' && guard++ < 40) s = quarter(s);
-    if (s.phase !== 'plan') return;
-    const r = runPlan(s, s.axes, undefined, { tone: 0, russia: 'distance', focus: 'africa' });
-    expect(dip(r).russia).toBe('distance');
-    expect(dip(r).tone).toBeLessThan(dip(s).tone);
-  });
-
   it('fills in diplomacy for older saves', () => {
     const s = start();
     const raw = JSON.parse(serialize(s));

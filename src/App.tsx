@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { Axes, BlocKey, Effects, GameState, OrganKey, Posture } from './engine/types';
+import type { BlocKey, Effects, GameState, OrganKey, Posture } from './engine/types';
 import {
   acknowledgeReport,
   appoint,
@@ -13,9 +13,7 @@ import {
   phoneCall,
   purge,
   resolveVote,
-  runPlan,
 } from './engine/game';
-import type { PlanOptions } from './engine/game';
 import { nameHeir, removeHeir, setCensorship, setDossierFocus, setPosture } from './engine/statecraft';
 import { Sidebar } from './ui/sidebar';
 import { foreignAction } from './engine/diplomacy';
@@ -28,7 +26,7 @@ import type { KeyValueStore } from './engine/save';
 import { L, dateLabel, t } from './i18n';
 import { audio } from './audio/audio';
 import { AxesPanel, EventCard, MeterBar, ReportModal, SayingBlock, StatusStrip, Ticker, Toast, VoteModal, newsText } from './ui/components';
-import { EndScreen, PlanScreen, PrologueStory, TitleScreen } from './ui/screens';
+import { EndScreen, PrologueStory, TitleScreen } from './ui/screens';
 import { ComicPanel } from './ui/Comic';
 
 // localStorage can throw (private mode, blocked storage); every access goes through this wrapper.
@@ -87,7 +85,7 @@ export default function App() {
   }, []);
 
   // Music follows the scene: anthem-like on the title, the Internationale at congresses, guzheng in meetings.
-  const scene = !game || game.phase === 'ended' || game.phase === 'prologue' ? 'title' : game.phase === 'plan' ? 'congress' : 'meeting';
+  const scene = !game || game.phase === 'ended' || game.phase === 'prologue' ? 'title' : 'meeting';
   useEffect(() => {
     audio.setScene(scene);
   }, [scene]);
@@ -132,7 +130,7 @@ export default function App() {
   };
 
   const current = useMemo(() => {
-    if (!game || game.phase === 'plan') return null;
+    if (!game) return null;
     const id = game.hand.find((h) => !acked.includes(h));
     return id ? findEvent(id) ?? null : null;
   }, [game, acked]);
@@ -210,16 +208,6 @@ export default function App() {
     setAcked([]);
     setGame(next);
     if (next.phase === 'ended') audio.play('end');
-  };
-
-  const executePlan = (axes: Axes, options: PlanOptions) => {
-    if (!game) return;
-    audio.play('turn');
-    const next = runPlan(game, axes, undefined, options);
-    setFlash(next.report ? diff(next.report.before, next.report.after) : undefined);
-    if (next.report) setTicker(next.report.news.map(newsText));
-    setGame(next);
-    if (next.phase === 'ended') audio.play(next.ending && next.turn > FINAL_TURN ? 'good' : 'end');
   };
 
   const closeReport = useCallback(() => {
@@ -323,7 +311,7 @@ export default function App() {
     <div className="app">
       {header}
       {/* In the quarter board the meters sit in the centre column (see .board > .dashboard), so both side columns start at the top. */}
-      {!showEnd && (prologue || game.phase === 'plan') && (
+      {!showEnd && prologue && (
         <div className="dashboard">
           <MeterBar meters={game.meters} flash={flash} />
           {!prologue && <StatusStrip state={game} />}
@@ -338,19 +326,6 @@ export default function App() {
             setGame(null);
             setTicker([]);
           }}
-        />
-      ) : game.phase === 'plan' ? (
-        <PlanScreen
-          key={game.planIndex}
-          state={game}
-          onExecute={executePlan}
-          onFocus={focus}
-          onStrike={investigate}
-          onNameHeir={appointHeir}
-          onRemoveHeir={dropHeir}
-          onStrait={straitAct}
-          onNdrc={ndrc}
-          onProvince={province}
         />
       ) : (
         <main className={`board ${prologue ? 'prologue' : 'with-line'}`}>
@@ -430,7 +405,7 @@ export default function App() {
         </main>
       )}
       {!showEnd && <Ticker items={ticker} />}
-      {game.report && <ReportModal report={game.report} title={game.report.toTurn - game.report.fromTurn > 1 ? t('planReport') : t('communique')} onClose={closeReport} />}
+      {game.report && <ReportModal report={game.report} title={t('communique')} onClose={closeReport} />}
       {game.vote && game.phase === 'turn' && (
         <VoteModal state={game} onConsensus={() => vote('consensus')} onForce={() => vote('force')} onCancel={() => setGame(cancelVote(game))} />
       )}

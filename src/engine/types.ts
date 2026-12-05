@@ -132,13 +132,8 @@ export interface ShockDef {
   effects: Effects;
   blocs?: BlocEffects;
   from?: number;
+  to?: number;
   weight?: number;
-}
-
-export interface PlanDef {
-  id: string;
-  from: number;
-  to: number;
 }
 
 export type EndingKind = 'loss' | 'win';
@@ -169,6 +164,7 @@ export interface Report {
   news: NewsItem[];
 }
 
+/** 'plan' is no longer entered (the Five-Year Plan screens were replaced by event cards in 2018–2035); kept so old saves load. */
 export type Phase = 'prologue' | 'turn' | 'plan' | 'ended';
 
 export interface HistoryPoint {
@@ -270,7 +266,6 @@ export interface GameState {
   pending: NewsItem[];
   report: Report | null;
   history: HistoryPoint[];
-  planIndex: number;
   choicesMade: number;
   /** Red phone calls and appointments left this quarter. */
   calls: number;

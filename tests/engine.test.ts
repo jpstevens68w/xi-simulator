@@ -3,7 +3,7 @@ import { Rng, nextRandom, seedFrom } from '../src/engine/rng';
 import { dateToTurn, turnToDate, CONTENT_END_TURN, FINAL_TURN } from '../src/engine/calendar';
 import {
   acknowledgeReport, analyzeChoice, appoint, applyEffects, canAppoint, canPurge, cancelVote, chooseOption, coupRisk, dealHand, endTurn, findEvent,
-  finishPrologue, forecast, handComplete, isEligible, newGame, perceivedAttitude, phoneCall, planAxisRange, purge, purgeChance, resolveVote, runPlan,
+  finishPrologue, forecast, handComplete, isEligible, newGame, perceivedAttitude, phoneCall, purge, purgeChance, resolveVote,
 } from '../src/engine/game';
 import { defaultContent, withEvents } from '../src/engine/content';
 import { chineseDreamScore, pickWinEnding } from '../src/engine/scoring';
@@ -92,7 +92,7 @@ describe('content integrity', () => {
       expect(CHARACTERS[ev.character], 'character').toBeDefined();
       expect(en.characters[ev.character as keyof typeof en.characters]).toBeDefined();
       expect(ev.from).toBeGreaterThanOrEqual(-1);
-      expect(ev.to).toBeLessThanOrEqual(CONTENT_END_TURN);
+      expect(ev.to).toBeLessThanOrEqual(FINAL_TURN);
       expect(ev.from).toBeLessThanOrEqual(ev.to);
       expect(ev.choices.length).toBeGreaterThanOrEqual(2);
       expect(ev.choices.length).toBeLessThanOrEqual(3);
@@ -122,17 +122,17 @@ describe('content integrity', () => {
     for (const b of BLOCS) for (const m of BLOC_DEFS[b].members) expect(CHARACTERS[m], m).toBeDefined();
     for (const o of ORGANS) expect(en.organs[o]).toBeDefined();
     for (const s of defaultContent.shocks) expect(en.shocks[s.id as keyof typeof en.shocks]).toBeDefined();
-    for (const p of defaultContent.plans) expect(en.plans[p.id as keyof typeof en.plans]).toBeDefined();
     for (const e of defaultContent.endings) expect(en.endings[e.id as keyof typeof en.endings]).toBeDefined();
     expect(defaultContent.endings.filter((e) => e.kind === 'win').length).toBe(3);
     for (const m of [...METERS, 'coup']) expect(defaultContent.endings.find((e) => e.cause === m), m).toBeDefined();
     for (const p of en.prologue) expect(SAYINGS[p.saying], p.saying).toBeDefined();
   });
 
-  it('plans cover every quarter from 2018 to 2035', () => {
-    expect(defaultContent.plans[0].from).toBe(CONTENT_END_TURN + 1);
-    for (let i = 1; i < defaultContent.plans.length; i++) expect(defaultContent.plans[i].from).toBe(defaultContent.plans[i - 1].to + 1);
-    expect(defaultContent.plans[defaultContent.plans.length - 1].to).toBe(FINAL_TURN);
+  it('every quarter from 2018 to 2035 has at least one card it can deal', () => {
+    for (let t = CONTENT_END_TURN + 1; t <= FINAL_TURN; t++) {
+      const open = defaultContent.events.filter((e) => e.from <= t && e.to >= t && !e.requires && !e.excludes);
+      expect(open.length, `turn ${t}`).toBeGreaterThan(0);
+    }
   });
 });
 
@@ -335,14 +335,21 @@ describe('turns', () => {
     expect(lost.phase).toBe('ended');
     expect(lost.ending?.id).toBe('sidelined');
   });
-  it('switches to Five-Year Plans after 2017', () => {
+  it('keeps playing quarter by quarter after 2017, with one or two cards', () => {
     const s = play(11, carefulPicker, keepAxes);
     expect(s.history.some((h) => h.turn === CONTENT_END_TURN + 1)).toBe(true);
+    let g = start(12);
+    while (g.phase === 'turn' && g.turn <= CONTENT_END_TURN + 4) g = endTurn(resolveHand(acknowledgeReport(g)));
+    if (g.phase === 'turn') {
+      expect(g.hand.length).toBeGreaterThanOrEqual(1);
+      expect(g.hand.length).toBeLessThanOrEqual(4);
+    }
   });
-  it('plans can move each axis only so far', () => {
-    const g = { ...start(1), axes: { politics: 0, economics: 0, foreign: 0 } };
-    expect(planAxisRange(g, 'politics')).toEqual([-30, 30]);
-    expect(() => runPlan(start(1))).toThrow();
+  it('loads a save made on a removed Five-Year Plan screen as a quarter', () => {
+    const g = { ...start(1), phase: 'plan' as const, hand: [], turn: CONTENT_END_TURN + 1 };
+    const loaded = deserialize(serialize(g))!;
+    expect(loaded.phase).toBe('turn');
+    expect(loaded.hand.length).toBeGreaterThan(0);
   });
   it('dealHand never repeats a one-off event', () => {
     let g = start(9);

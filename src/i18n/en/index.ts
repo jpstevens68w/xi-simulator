@@ -3,6 +3,7 @@
 import { events } from './events';
 import { events2 } from './events2';
 import { events3 } from './events3';
+import { events4 } from './events4';
 import { heirs } from './heirs';
 import { dossiers } from './dossiers';
 import { diplomacy } from './diplomacy';
@@ -322,6 +323,15 @@ export const en = {
     zhang_gaoli: { name: 'Zhang Gaoli', role: 'Executive Vice Premier' },
     han_zheng: { name: 'Han Zheng', role: 'Party Secretary of Shanghai' },
     yu_zhengsheng: { name: 'Yu Zhengsheng', role: 'Chairman, CPPCC' },
+    li_qiang: { name: 'Li Qiang', role: 'Party Secretary of Shanghai; Premier from 2023' },
+    cai_qi: { name: 'Cai Qi', role: 'Director, General Office of the Central Committee' },
+    wang_huning: { name: 'Wang Huning', role: 'Standing Committee; ideology and theory' },
+    he_lifeng: { name: 'He Lifeng', role: 'Vice Premier for the economy' },
+    pan_gongsheng: { name: 'Pan Gongsheng', role: 'Governor, People\'s Bank of China' },
+    yi_gang: { name: 'Yi Gang', role: 'Governor, People\'s Bank of China' },
+    li_xi: { name: 'Li Xi', role: 'Secretary, Central Commission for Discipline Inspection' },
+    taiwan_lin: { name: 'Lin Ruoxi', role: 'Director, Taiwan Affairs Office (fictional)' },
+    admiral_shen: { name: 'Adm. Shen Haitao', role: 'Eastern Theatre Command (fictional)' },
   },
   plans: {
     plan13: { name: '13th Five-Year Plan (2018–2020)', blurb: 'Finish building a "moderately prosperous society" by the Party\'s centenary.' },
@@ -434,7 +444,7 @@ export const en = {
     blue_skies: { name: 'Blue Skies', desc: 'Declare war on pollution and sign a climate pledge.' },
     rejuvenated: { name: 'Rejuvenated', desc: 'Earn the Great Rejuvenation ending.' },
   },
-  events: { ...events, ...events2, ...events3 },
+  events: { ...events, ...events2, ...events3, ...events4 },
   diplomacy,
   economy,
 };

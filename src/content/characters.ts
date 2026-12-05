@@ -135,4 +135,50 @@ export const CHARACTERS: Record<string, CharacterDef> = {
     real: true,
     portrait: { skin: '#e2b792', hair: 'swept', hairColor: '#bdb7b0', outfit: 'suit', accent: '#5a1a1a', bg: '#8f1d14' },
   },
+  // 2018–2035 presenters (events4.ts). Real figures in their public roles; taiwan_lin and admiral_shen are fictional.
+  li_qiang: {
+    id: 'li_qiang',
+    real: true,
+    portrait: { skin: '#e4bb95', hair: 'side', hairColor: '#1a1716', outfit: 'suit', accent: '#7a0c10', bg: '#a8301e' },
+  },
+  cai_qi: {
+    id: 'cai_qi',
+    real: true,
+    portrait: { skin: '#e2b893', hair: 'side', hairColor: '#1c1918', glasses: true, outfit: 'suit', accent: '#3a3a3a', bg: '#962a1d' },
+  },
+  wang_huning: {
+    id: 'wang_huning',
+    real: true,
+    portrait: { skin: '#e8c29e', hair: 'side', hairColor: '#232020', glasses: true, outfit: 'suit', accent: '#5a1a1a', bg: '#8f1d14' },
+  },
+  he_lifeng: {
+    id: 'he_lifeng',
+    real: true,
+    portrait: { skin: '#e0b48e', hair: 'swept', hairColor: '#1a1716', glasses: true, outfit: 'suit', accent: '#2b4a7a', bg: '#b03322' },
+  },
+  pan_gongsheng: {
+    id: 'pan_gongsheng',
+    real: true,
+    portrait: { skin: '#e6be99', hair: 'side', hairColor: '#2a2624', glasses: true, outfit: 'suit', accent: '#4b4b4b', bg: '#9e2f1f' },
+  },
+  yi_gang: {
+    id: 'yi_gang',
+    real: true,
+    portrait: { skin: '#e5bd98', hair: 'short', hairColor: '#3b3634', glasses: true, outfit: 'suit', accent: '#5a1a1a', bg: '#a4261a' },
+  },
+  li_xi: {
+    id: 'li_xi',
+    real: true,
+    portrait: { skin: '#ddb18b', hair: 'side', hairColor: '#171414', outfit: 'suit', accent: '#7a0c10', bg: '#8c2318' },
+  },
+  taiwan_lin: {
+    id: 'taiwan_lin',
+    real: false,
+    portrait: { skin: '#eec8a4', hair: 'bob', hairColor: '#241a16', glasses: true, outfit: 'suit', accent: '#1f5a3a', bg: '#b8361f' },
+  },
+  admiral_shen: {
+    id: 'admiral_shen',
+    real: false,
+    portrait: { skin: '#d8a880', hair: 'cap', hairColor: '#111', outfit: 'uniform', accent: '#1e3a8a', bg: '#7d1a12' },
+  },
 };
