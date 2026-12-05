@@ -31,7 +31,12 @@ export function t(key: keyof Locale['ui'], vars?: Record<string, string | number
 /** Text for an event: inline text (e.g. generated events) wins over the locale file. */
 export function eventText(ev: EventDef): EventText {
   const key = ev.textKey ?? ev.id;
-  return ev.inlineText ?? current.events[key] ?? en.events[key] ?? { title: ev.id, text: '', choices: {} };
+  const text = ev.inlineText ?? current.events[key] ?? en.events[key] ?? { title: ev.id, text: '', choices: {} };
+  // A follow-up card names the story it follows up.
+  const origin = ev.intrigue?.origin;
+  if (!origin) return text;
+  const story = (current.events[origin] ?? en.events[origin])?.title ?? origin;
+  return { ...text, title: fmt(text.title, { story }), text: fmt(text.text, { story }) };
 }
 
 export function dateLabel(year: number, quarter: number): string {

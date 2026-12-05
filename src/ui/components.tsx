@@ -590,7 +590,10 @@ export function newsText(item: Report['news'][number]): string {
       const heir = item.data?.heir ? loc.heirs[String(item.data.heir)]?.name ?? '' : '';
       const n = Number(item.data?.n ?? 0);
       const key = item.key === 'dossier_note' && n > 1 ? 'dossier_notes' : item.key;
-      return fmt(news[key] ?? item.key, { bloc, organ, heir, n });
+      const agendaDef = item.data?.agenda ? loc.intrigue.agendas[String(item.data.agenda)] : undefined;
+      const agenda = agendaDef ? fmt(agendaDef.name, { target: item.data?.target ? blocName(item.data.target as BlocKey) : '' }) : '';
+      const agendaLc = agenda.charAt(0).toLowerCase() + agenda.slice(1);
+      return fmt(news[key] ?? item.key, { bloc, organ, heir, n, agenda: agendaLc });
     }
     case 'beidaihe':
       return news[item.key] ?? item.key;

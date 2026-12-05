@@ -8,8 +8,9 @@ import { useEffect, useRef, useState } from 'react';
 import type { BlocKey, Effects, EventDef, GameState, PendingVote } from '../engine/types';
 import { analyzeChoice, availableChoices } from '../engine/game';
 import { sourceOf } from '../content/sources';
-import { L, eventText, t } from '../i18n';
-import { BLOC_COLOR, Deltas, METER_COLOR, METER_GLYPH, SayingBlock, choiceMeters, docNumber, meetingOf } from './components';
+import { L, eventText, fmt, t } from '../i18n';
+import { marginNote } from '../engine/intrigue';
+import { BLOC_COLOR, Deltas, blocName, METER_COLOR, METER_GLYPH, SayingBlock, choiceMeters, docNumber, meetingOf } from './components';
 import { SourceDoc, hash, roomVoices } from './scene';
 import type { Voice } from './scene';
 import './quips.css';
@@ -84,6 +85,12 @@ const JINGXI: Room = {
   speaker: 0,
 };
 
+/**
+ * Beidaihe, the summer retreat by the sea. PLACEHOLDER art (a summer grade of the Jingxi room) until Joe's own
+ * image arrives: 1672x941, about six seated figures, bottom fifth clear for the briefing paper. Re-map seats then.
+ */
+const BEIDAIHE: Room = { ...JINGXI, art: './scene/beidaihe.webp' };
+
 /** The Great Hall of the People, from the rostrum: blocs are sections of the front rows, not single people. */
 const GREAT_HALL: Room = {
   crowd: true,
@@ -157,6 +164,36 @@ function Bubble({ at, tone, who, sub, line, small, free, aside }: { at: { x: num
 /** The small tag after a bloc's name: for, against, or an aside. */
 const stanceTag = (v: Voice) => L().scene.voice[v.stance];
 
+/** Gossip is stamped as such; with a deep enough file, the inspectors pencil in their own view. */
+function IntrigueTags({ ev, state }: { ev: EventDef; state: GameState }) {
+  const ui = L().intrigue;
+  const margin = marginNote(state, ev);
+  if (!ev.intrigue?.unverified && !margin) return null;
+  return (
+    <div className="intrigue-tags">
+      {ev.intrigue?.unverified && (
+        <span className="unverified-stamp" title={ui.unverifiedHint}>
+          <span lang="zh">{ui.unverifiedCn}</span> {ui.unverified}
+        </span>
+      )}
+      {margin && ev.intrigue?.subject && <p className="margin-note">{fmt(ui.margin[margin], { bloc: blocName(ev.intrigue.subject) })}</p>}
+    </div>
+  );
+}
+
+/** After you sign a whisper: what you learned, if anything, about whether it was true. */
+function IntrigueReveal({ ev, state, choiceId }: { ev: EventDef; state: GameState; choiceId: string }) {
+  const r = state.intrigue?.rumors[ev.id];
+  const play = ev.choices.find((c) => c.id === choiceId)?.play;
+  const subject = ev.intrigue?.subject;
+  if (!r || !play || !subject) return null;
+  const ui = L().intrigue.reveal;
+  const vars = { bloc: blocName(subject), planter: r.planter ? blocName(r.planter) : '' };
+  const line =
+    play === 'probe' ? (r.truth ? ui.probeTrue : ui.probePlanted) : play === 'strike' ? (r.truth ? ui.strikeTrue : ui.strikePlanted) : ui.unknown;
+  return <p className={`intrigue-reveal ${r.revealed || play === 'strike' ? 'known' : ''}`}>{fmt(line, vars)}</p>;
+}
+
 /** Circled numbers for the options on the instruction slip, as on a typed draft. */
 const NOTE_NUMS = ['①', '②', '③', '④', '⑤', '⑥'];
 
@@ -188,7 +225,7 @@ export function BravoCard({
   const b = L().scene.bravo;
   // Before you take office you advise from a side seat; afterwards the chair is yours.
   const advising = state.phase === 'prologue' || ev.meeting === 'prologue';
-  const room = advising ? SIDE_SEAT : phone ? RED_PHONE : meeting === 'cmc' ? CMC : meeting === 'plenum' || meeting === 'cewc' ? JINGXI : meeting === 'congress' || meeting === 'two_sessions' ? GREAT_HALL : HEAD_OF_TABLE;
+  const room = advising ? SIDE_SEAT : phone ? RED_PHONE : meeting === 'cmc' ? CMC : meeting === 'beidaihe' ? BEIDAIHE : meeting === 'plenum' || meeting === 'cewc' ? JINGXI : meeting === 'congress' || meeting === 'two_sessions' ? GREAT_HALL : HEAD_OF_TABLE;
   const SEATS = room.seats;
   // Tap (or hover, or focus) an option to hear the room; tap it again, press Sign, or press the microphone to decide.
   const [picked, setPicked] = useState<string | null>(null);
@@ -248,7 +285,7 @@ export function BravoCard({
       </header>
 
       <div className={`bravo-room ${phone ? 'office' : ''} ${spot ? 'lit' : ''} ${advising ? 'advising' : ''} ${room.crowd ? 'crowd' : ''}`} aria-label={t('aroundTable')}>
-        <img className="bravo-art" src={room.art} alt={advising ? b.advise.alt : phone ? b.phone.alt : meeting === 'cmc' ? b.cmcAlt : meeting === 'plenum' || meeting === 'cewc' ? b.jingxiAlt : meeting === 'congress' || meeting === 'two_sessions' ? b.hallAlt : b.alt} draggable={false} />
+        <img className="bravo-art" src={room.art} alt={advising ? b.advise.alt : phone ? b.phone.alt : meeting === 'cmc' ? b.cmcAlt : meeting === 'beidaihe' ? L().intrigue.beidaiheAlt : meeting === 'plenum' || meeting === 'cewc' ? b.jingxiAlt : meeting === 'congress' || meeting === 'two_sessions' ? b.hallAlt : b.alt} draggable={false} />
         <div
           className={`bravo-window ${smog ? 'smog' : ''}`}
           aria-hidden
@@ -357,6 +394,7 @@ export function BravoCard({
       <div className="bravo-desk">
         <div className="bravo-brief">
           {!phone && <RoutingSlip id={ev.character} name={who.name} role={who.role} line={intro} />}
+          <IntrigueTags ev={ev} state={state} />
           <SourceDoc ev={ev} state={state} format={format} title={text.title} text={text.text} docNo={docNumber(ev, state.turn)} />
           {showSaying && <SayingBlock id={ev.saying} />}
         </div>
@@ -379,6 +417,7 @@ export function BravoCard({
               </span>
             )}
             <p>{result.outcome === 'failure' ? (text.choices[result.choiceId]?.failResult ?? text.choices[result.choiceId]?.result) : text.choices[result.choiceId]?.result}</p>
+            <IntrigueReveal ev={ev} state={state} choiceId={result.choiceId} />
             <Deltas deltas={result.deltas} />
             <button className="btn primary" onClick={onNext} autoFocus>
               {t('next')}

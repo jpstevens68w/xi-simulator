@@ -64,6 +64,10 @@ export interface Outcome {
   censorship?: number;
   hidden?: number;
   posture?: Posture;
+  /** Rumor mill: military whispers (unrest) and the rival in the provinces (engine/intrigue.ts). */
+  intrigue?: { unrest?: number; rival?: number };
+  /** Schedule a follow-up card: `event` comes back after `after` quarters with this chance. */
+  chain?: { event: string; chance: number; after?: [number, number] };
 }
 
 /** Text for an event. Authored events read it from the locale file; generated events may carry it inline. */
@@ -80,9 +84,17 @@ export interface Gamble {
   failure: Outcome;
 }
 
+/**
+ * How a choice plays a card with a hidden truth (rumors, vanished officials, whispers):
+ * probe = have the inspectors dig; bury = deny or hush it up; ignore; strike = use it against the subject;
+ * trust = stand by the subject. What happens next depends on whether the story was true or planted.
+ */
+export type IntriguePlay = 'probe' | 'bury' | 'ignore' | 'strike' | 'trust';
+
 export interface Choice extends Outcome {
   /** Key into the event's locale `choices` map. */
   id: string;
+  play?: IntriguePlay;
   /** Only offer this choice when all these flags are set. */
   requires?: string[];
   gamble?: Gamble;
@@ -98,7 +110,27 @@ export type MeetingKind =
   | 'cmc'
   | 'work_conference'
   | 'red_phone'
+  | 'beidaihe'
   | 'prologue';
+
+export type IntrigueKind = 'rumor' | 'vanish' | 'elders' | 'red_family' | 'rival' | 'military' | 'wild' | 'comeback' | 'beidaihe';
+
+/** Rumor-mill data on an event (engine/intrigue.ts). */
+export interface IntrigueDef {
+  kind: IntrigueKind;
+  /** Dealt in the quarter's one intrigue slot, from this run's deck, instead of the normal pool. */
+  slot?: boolean;
+  /** The bloc the story is about. With `truth`, the card has a hidden answer rolled when it is dealt. */
+  subject?: BlocKey;
+  /** Chance (0..1) the story is true. Otherwise a rival bloc planted it. */
+  truth?: number;
+  /** The card that returns, bigger, if a true story is buried or ignored. */
+  comeback?: string;
+  /** For comeback cards: the card this one follows up. */
+  origin?: string;
+  /** Show the 'unverified' stamp: gossip, not established fact. */
+  unverified?: boolean;
+}
 
 export interface EventDef {
   id: string;
@@ -125,6 +157,7 @@ export interface EventDef {
   source?: 'authored' | 'generated';
   /** Inline text, used instead of the locale file (e.g. for generated events). */
   inlineText?: EventText;
+  intrigue?: IntrigueDef;
 }
 
 export interface ShockDef {
@@ -300,4 +333,31 @@ export interface GameState {
   economy: EconomyState;
   /** Provincial play: secretaries, local debt, flashpoints (engine/provinces.ts). */
   provinces: ProvincesState;
+  /** Rumor mill, hidden agendas and chained consequences (engine/intrigue.ts). */
+  intrigue: IntrigueState;
+}
+
+/** The hidden answer to one dealt card. */
+export interface RumorState {
+  truth: boolean;
+  /** Who planted it, when it is not true. */
+  planter: BlocKey | null;
+  /** Whether you have learned the answer. */
+  revealed: boolean;
+}
+
+export interface IntrigueState {
+  /** Intrigue cards in play this run: a random share of them, so no two games get the same mix. */
+  deck: string[];
+  /** Each rival bloc's secret aim for this run (content/intrigue.ts AGENDAS). */
+  agendas: Partial<Record<BlocKey, string>>;
+  /** Blocs whose agenda the inspectors have uncovered. */
+  known: BlocKey[];
+  rumors: Record<string, RumorState>;
+  /** Follow-up cards waiting to come back. */
+  chains: { event: string; due: number; origin: string }[];
+  /** 0..100 military whispers. Adds to coup risk and fades. */
+  unrest: number;
+  /** 0..100 following of the rival in the provinces. 0 = no rival. */
+  rival: number;
 }

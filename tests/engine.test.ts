@@ -6,6 +6,7 @@ import {
   finishPrologue, forecast, handComplete, isEligible, newGame, perceivedAttitude, phoneCall, purge, purgeChance, resolveVote,
 } from '../src/engine/game';
 import { defaultContent, withEvents } from '../src/engine/content';
+import { engineFlags } from '../src/engine/intrigue';
 import { chineseDreamScore, pickWinEnding } from '../src/engine/scoring';
 import { earnedAchievements } from '../src/engine/achievements';
 import { deserialize, loadGame, memoryStore, saveGame, serialize, storeAchievements, loadAchievements } from '../src/engine/save';
@@ -76,7 +77,10 @@ describe('calendar', () => {
 
 describe('content integrity', () => {
   const outcomes = (o: Outcome & { gamble?: { success: Outcome; failure: Outcome } }) => [o, ...(o.gamble ? [o.gamble.success, o.gamble.failure] : [])];
-  const allFlagsSet = new Set(defaultContent.events.flatMap((e) => e.choices.flatMap((c) => outcomes(c).flatMap((o) => o.setFlags ?? []))));
+  const allFlagsSet = new Set([
+    ...defaultContent.events.flatMap((e) => e.choices.flatMap((c) => outcomes(c).flatMap((o) => o.setFlags ?? []))),
+    ...engineFlags(defaultContent.events),
+  ]);
 
   it('has 60+ events with unique ids', () => {
     const ids = defaultContent.events.map((e) => e.id);
@@ -95,7 +99,8 @@ describe('content integrity', () => {
       expect(ev.to).toBeLessThanOrEqual(FINAL_TURN);
       expect(ev.from).toBeLessThanOrEqual(ev.to);
       expect(ev.choices.length).toBeGreaterThanOrEqual(2);
-      expect(ev.choices.length).toBeLessThanOrEqual(3);
+      // Whispers can be probed, buried, ignored or used: intrigue cards may carry a fourth option.
+      expect(ev.choices.length).toBeLessThanOrEqual(ev.intrigue ? 4 : 3);
       if (ev.saying) expect(SAYINGS[ev.saying], `saying ${ev.saying}`).toBeDefined();
       if (ev.meeting) expect(en.meetings[ev.meeting]).toBeDefined();
       for (const c of ev.choices) {

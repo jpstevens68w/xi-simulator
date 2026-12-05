@@ -12,7 +12,8 @@ import { canPurge, purgeChance } from '../engine/game';
 import { DOSSIER, INFO, SUCCESSION } from '../content/statecraft';
 import { CAPITAL } from '../content/politics';
 import type { SpeechOccasion } from '../content/speeches';
-import { L, t } from '../i18n';
+import { L, fmt, t } from '../i18n';
+import { agendaId, grudgeTarget } from '../engine/intrigue';
 import { BLOC_COLOR, blocName } from './components';
 
 const r = Math.round;
@@ -362,6 +363,36 @@ const LOCK_HINT: Record<DossierSection, 'dossierLockedFigures' | 'dossierLockedC
   notes: 'dossierLockedNotes',
 };
 
+/** The faction's secret aim this game, once the inspectors have worked it out (engine/intrigue.ts). */
+export function agendaText(state: GameState, bloc: BlocKey): { name: string; desc: string } | null {
+  const agenda = state.intrigue?.agendas[bloc];
+  const def = L().intrigue.agendas[agendaId(agenda)];
+  if (!def) return null;
+  const target = grudgeTarget(agenda);
+  const vars = { target: target ? blocName(target) : '' };
+  return { name: fmt(def.name, vars), desc: fmt(def.desc, vars) };
+}
+
+function AgendaSection({ state, bloc }: { state: GameState; bloc: BlocKey }) {
+  const known = state.intrigue?.known.includes(bloc);
+  const a = known ? agendaText(state, bloc) : null;
+  const ui = L().intrigue;
+  return (
+    <section className="dossier-agenda">
+      <h3>
+        {ui.agendaTitle} <span lang="zh">隐秘意图</span>
+      </h3>
+      {a ? (
+        <p>
+          <strong>{a.name}.</strong> {a.desc}
+        </p>
+      ) : (
+        <Redacted hint={ui.agendaLocked} />
+      )}
+    </section>
+  );
+}
+
 /** A faction's file, read in a folder. Sections open as evidence and investigations build up. */
 export function DossierModal({ state, bloc, onClose }: { state: GameState; bloc: BlocKey; onClose: () => void }) {
   const file = L().dossiers[bloc];
@@ -424,6 +455,7 @@ export function DossierModal({ state, bloc, onClose }: { state: GameState; bloc:
             <p className="small muted">{t('dossierNothingYet')}</p>
           )}
         </section>
+        {bloc !== 'xi' && bloc !== 'elders' && <AgendaSection state={state} bloc={bloc} />}
         <section>
           <h3>{t('dossierNotes')}</h3>
           {access.notes ? (
