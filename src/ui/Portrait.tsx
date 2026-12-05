@@ -162,6 +162,13 @@ export const PAINTED = new Set([
   'zhang_gaoli',
   'han_zheng',
   'yu_zhengsheng',
+  // heirs
+  'chen_miner',
+  'ding_xuexiang',
+  'li_qiang',
+  'hu_chunhua',
+  'zhou_qiang',
+  'liu_yuan',
 ]);
 
 /**
