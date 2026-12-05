@@ -88,7 +88,7 @@ export function TitleScreen({
 }
 
 /** The road to 2012, told in poster panels before the prologue cards. */
-export function PrologueStory({ onDone }: { onDone: () => void }) {
+export function PrologueStory({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {
   const panels = L().prologue as Loc['prologue'];
   const [i, setI] = useState(0);
   const p = panels[i];
@@ -107,7 +107,7 @@ export function PrologueStory({ onDone }: { onDone: () => void }) {
           ))}
         </div>
         <div className="row">
-          <button className="btn ghost-dark" onClick={onDone}>
+          <button className="btn ghost-dark" onClick={onSkip} title={t('skipPrologueHint')}>
             {t('skip')}
           </button>
           <button className="btn primary big" onClick={() => (last ? onDone() : setI(i + 1))} autoFocus>

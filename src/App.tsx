@@ -8,6 +8,7 @@ import {
   endTurn,
   findEvent,
   finishPrologue,
+  skipPrologue,
   handComplete,
   newGame,
   phoneCall,
@@ -170,6 +171,16 @@ export default function App() {
     setGame(finishPrologue(game));
   };
 
+  // Skip on the story panels skips 2012 too: the four cards take their historical answers and the term begins.
+  const skipToOffice = () => {
+    if (!game) return;
+    audio.play('turn');
+    setStory(false);
+    setAcked([]);
+    setFlash(undefined);
+    setGame(skipPrologue(game));
+  };
+
   const act = (next: GameState) => {
     if (!game || next === game) return;
     const item = next.pending[next.pending.length - 1];
@@ -323,7 +334,7 @@ export default function App() {
     return (
       <div className="app">
         {header}
-        <PrologueStory onDone={() => setStory(false)} />
+        <PrologueStory onDone={() => setStory(false)} onSkip={skipToOffice} />
         <Toast message={toast} onDone={() => setToast(null)} />
       </div>
     );

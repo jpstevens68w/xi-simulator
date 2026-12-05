@@ -37,6 +37,7 @@ export const en = {
       'If any national meter reaches zero, or coup risk reaches 100, your story ends. Survive to 2035.',
     ],
     skip: 'Skip',
+    skipPrologueHint: 'Skip the story and the 2012 meetings and take office (2012 plays out as it did historically).',
     nextPanel: 'Next',
     beginPrologue: 'Play 2012',
     prologueTitle: '2012: The Year of Turbulence',
