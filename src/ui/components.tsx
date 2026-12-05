@@ -243,6 +243,7 @@ export function EventCard({
   result,
   onChoose,
   onNext,
+  showSaying = true,
 }: {
   ev: EventDef;
   state: GameState;
@@ -251,8 +252,10 @@ export function EventCard({
   result: { choiceId: string; deltas?: Effects; outcome?: string; passage?: string } | null;
   onChoose: (choiceId: string) => void;
   onNext: () => void;
+  /** False when the saying is shown in its own box in the left column instead. */
+  showSaying?: boolean;
 }) {
-  return <BravoCard ev={ev} state={state} index={index} total={total} result={result} onChoose={onChoose} onNext={onNext} />;
+  return <BravoCard ev={ev} state={state} index={index} total={total} result={result} onChoose={onChoose} onNext={onNext} showSaying={showSaying} />;
 }
 
 // ------------------------------------------------------------------ vote modal

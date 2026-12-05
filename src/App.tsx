@@ -27,7 +27,7 @@ import { AUTOSAVE_KEY, SAVE_KEY, clearSave, loadAchievements, loadGame, saveGame
 import type { KeyValueStore } from './engine/save';
 import { L, dateLabel, t } from './i18n';
 import { audio } from './audio/audio';
-import { AxesPanel, EventCard, MeterBar, ReportModal, StatusStrip, Ticker, Toast, VoteModal, newsText } from './ui/components';
+import { AxesPanel, EventCard, MeterBar, ReportModal, SayingBlock, StatusStrip, Ticker, Toast, VoteModal, newsText } from './ui/components';
 import { EndScreen, PlanScreen, PrologueStory, TitleScreen } from './ui/screens';
 import { ComicPanel } from './ui/Comic';
 
@@ -355,7 +355,15 @@ export default function App() {
         <main className={`board ${prologue ? 'prologue' : 'with-line'}`}>
           {!prologue && (
             <aside className="side-line" aria-label={t('tabLine')}>
+              <button className="btn primary wide line-advance" onClick={finishQuarter} disabled={!handComplete(game) || !!current}>
+                {handComplete(game) && !current ? t('endQuarter') : t('resolveFirst')}
+              </button>
               <AxesPanel state={game} showWorld={false} />
+              {current?.saying && (
+                <div className="panel line-saying">
+                  <SayingBlock id={current.saying} />
+                </div>
+              )}
             </aside>
           )}
           <div className="stage">
@@ -369,7 +377,7 @@ export default function App() {
               </div>
             )}
             {current ? (
-              <EventCard key={current.id} ev={current} state={game} index={cardIndex} total={game.hand.length} result={result} onChoose={choose} onNext={nextCard} />
+              <EventCard key={current.id} ev={current} showSaying={prologue} state={game} index={cardIndex} total={game.hand.length} result={result} onChoose={choose} onNext={nextCard} />
             ) : prologue ? (
               <div className="panel quarter-done">
                 <ComicPanel
@@ -395,9 +403,6 @@ export default function App() {
           </div>
           {!prologue && (
             <aside className="side">
-              <button className="btn primary wide" onClick={finishQuarter} disabled={!handComplete(game) || !!current}>
-                {handComplete(game) && !current ? t('endQuarter') : t('resolveFirst')}
-              </button>
               <Sidebar
                 state={game}
                 onCall={call}

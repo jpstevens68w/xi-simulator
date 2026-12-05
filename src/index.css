@@ -321,9 +321,22 @@ button:disabled {
   top: 12px;
   max-height: calc(100vh - 24px);
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 .side-line .axes-panel {
   padding: 12px;
+}
+/* The meeting's saying, lifted off the event card so the card fits the screen. */
+.line-saying {
+  padding: 4px 12px;
+}
+.line-saying .saying {
+  margin: 8px 0;
+}
+.line-saying .saying-cn {
+  font-size: 16px;
 }
 @media (max-width: 1200px) {
   /* Too narrow for three columns: Your Line sits above the card in the main column. */
@@ -333,14 +346,31 @@ button:disabled {
   .board.with-line > .stage {
     grid-column: 1;
   }
-  .board.with-line > .side {
-    grid-column: 2;
-    grid-row: 1 / span 2;
+  /* The left column's pieces join the main column: button and Your Line above the card, the saying below it. */
+  .board.with-line {
+    grid-template-rows: auto auto auto 1fr;
   }
   .side-line {
-    position: static;
-    max-height: none;
-    overflow: visible;
+    display: contents;
+  }
+  .side-line > * {
+    grid-column: 1;
+  }
+  .side-line > .line-advance {
+    grid-row: 1;
+  }
+  .side-line > .axes-panel {
+    grid-row: 2;
+  }
+  .board.with-line > .stage {
+    grid-row: 3;
+  }
+  .side-line > .line-saying {
+    grid-row: 4;
+  }
+  .board.with-line > .side {
+    grid-column: 2;
+    grid-row: 1 / span 4;
   }
   /* Compact strip: the three axes side by side so the card stays near the top. */
   .side-line .axes-panel {
@@ -1013,8 +1043,12 @@ button:disabled {
   .board.with-line {
     grid-template-columns: 1fr;
   }
+  .board.with-line {
+    grid-template-rows: none;
+  }
   .board.with-line > .stage,
-  .board.with-line > .side {
+  .board.with-line > .side,
+  .board.with-line > .side-line > * {
     grid-column: 1;
     grid-row: auto;
   }

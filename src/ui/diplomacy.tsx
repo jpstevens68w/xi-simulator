@@ -319,7 +319,7 @@ export function ForeignPanel({ state, onAct }: { state: GameState; onAct: (op: F
       <WorldRegions state={state} />
       <Payoffs state={state} />
       <ToneDial state={state} onChange={(v) => onAct({ kind: 'tone', value: v })} />
-      <Section title={D().regionalTitle} cn="周边与全球" note={D().regionalNote} open>
+      <Section title={D().regionalTitle} cn="周边与全球" note={D().regionalNote}>
         <RegionalMoves state={state} onAct={onAct} />
       </Section>
       <Section title={D().leasesTitle} cn="港口" note={D().leasesNote}>

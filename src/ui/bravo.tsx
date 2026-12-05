@@ -160,6 +160,7 @@ export function BravoCard({
   result,
   onChoose,
   onNext,
+  showSaying = true,
 }: {
   ev: EventDef;
   state: GameState;
@@ -168,6 +169,7 @@ export function BravoCard({
   result: { choiceId: string; deltas?: Effects; outcome?: string; passage?: string } | null;
   onChoose: (choiceId: string) => void;
   onNext: () => void;
+  showSaying?: boolean;
 }) {
   const text = eventText(ev);
   const choices = availableChoices(ev, state);
@@ -319,7 +321,7 @@ export function BravoCard({
         <div className="bravo-brief">
           {!phone && <RoutingSlip id={ev.character} name={who.name} role={who.role} line={intro} />}
           <SourceDoc ev={ev} state={state} format={format} title={text.title} text={text.text} docNo={docNumber(ev, state.turn)} />
-          <SayingBlock id={ev.saying} />
+          {showSaying && <SayingBlock id={ev.saying} />}
         </div>
 
         <aside className={`bravo-slip ${result ? 'signed' : ''} ${advising ? 'pencil' : ''}`}>
