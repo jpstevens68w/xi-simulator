@@ -218,6 +218,32 @@ export function finishPrologue(state: GameState, content: ContentPack = defaultC
   return dealHand(s, content);
 }
 
+/**
+ * What happened in 2012, used when the player skips the prologue: Bo Xilai expelled in public,
+ * the family's holdings sold off, the Ling Jihua affair left to Hu, and thanks for Hu's full handover.
+ */
+export const PROLOGUE_DEFAULTS: Record<string, string> = {
+  pro_bo: 'public',
+  pro_family: 'divest',
+  pro_ling: 'leave_to_hu',
+  pro_handover: 'thank',
+};
+
+/** Skip the 2012 cards: answer any still open with the historical choice, then take office. */
+export function skipPrologue(state: GameState, content: ContentPack = defaultContent): GameState {
+  if (state.phase !== 'prologue') throw new Error('Not in prologue');
+  let s = state;
+  for (const id of s.hand) {
+    if (s.resolved[id]) continue;
+    const ev = findEvent(id, content);
+    if (!ev) continue;
+    const options = availableChoices(ev, s);
+    const pick = options.find((c) => c.id === PROLOGUE_DEFAULTS[id]) ?? options[0];
+    s = chooseOption(s, id, pick.id, content);
+  }
+  return finishPrologue(s, content);
+}
+
 // ------------------------------------------------------------------ events
 
 export function isEligible(ev: EventDef, state: GameState, turn = state.turn): boolean {
