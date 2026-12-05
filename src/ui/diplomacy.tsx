@@ -347,7 +347,7 @@ export function ForeignPanel({ state, onAct }: { state: GameState; onAct: (op: F
       </Section>
       <Section title={D().axisTitle} cn="动荡轴心" note={D().axisNote}>
         {PARTNERS.map((p) => (
-          <div key={p} className="dip-partner">
+          <Collapsible key={p} id={`foreign:axis:${p}`} className="dip-partner dip-partner-fold" title={D().partners[p]} aside={<strong className="sc-num">{r(dip(state).partners[p])}</strong>}>
             <PartnerRow state={state} p={p} />
             <p className="small muted">{D().partnerPayoffs[p]}</p>
             <SectionMoves state={state} section={p} onAct={onAct} />
@@ -360,7 +360,7 @@ export function ForeignPanel({ state, onAct }: { state: GameState; onAct: (op: F
                 <RussiaChoice state={state} onChange={(stance) => onAct({ kind: 'russia', stance })} />
               </div>
             )}
-          </div>
+          </Collapsible>
         ))}
       </Section>
     </section>

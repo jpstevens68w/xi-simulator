@@ -361,6 +361,58 @@ button:disabled {
 .line-saying .saying-cn {
   font-size: 16px;
 }
+/* The header, folded into the left column: title, then the tools under it. */
+.board.with-line {
+  margin-top: 12px;
+}
+.side-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--gold);
+  padding: 2px 0 2px;
+}
+.side-head .tools {
+  flex-wrap: wrap;
+}
+/* The date, as a small paper panel above Your Line. */
+.panel.date-panel {
+  padding: 8px 12px;
+}
+.date-panel .date {
+  margin-left: 0;
+  justify-content: space-between;
+  color: var(--red);
+}
+.date-panel .progress {
+  flex: 1;
+  width: auto;
+  background: rgba(178, 40, 30, 0.15);
+}
+.date-panel .progress div {
+  background: var(--red);
+}
+.date-panel .date small {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+@media (max-width: 1200px) {
+  .side-head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 600px) {
+  .side-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .side-head .tools {
+    margin-left: 0;
+  }
+}
 @media (max-width: 1200px) {
   /* Too narrow for three columns: Your Line sits above the card in the main column. */
   .board.with-line {
@@ -371,34 +423,42 @@ button:disabled {
   }
   /* The left column's pieces join the main column: Your Line above the card, the saying and the agenda button below it. */
   .board.with-line {
-    grid-template-rows: auto auto auto auto 1fr;
+    grid-template-rows: auto auto auto auto auto auto 1fr;
   }
   .board.with-line > .side-line {
     display: contents;
   }
+  /* Title and tools run across the top again; the date sits above Your Line. */
+  .board.with-line > .side-line > .side-head {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
   .board.with-line > .dashboard {
     grid-column: 1;
-    grid-row: 1;
+    grid-row: 2;
   }
   .side-line > * {
     grid-column: 1;
   }
+  .side-line > .date-panel {
+    grid-row: 3;
+  }
   .side-line > .axes-panel {
-    grid-row: 2;
+    grid-row: 4;
   }
   .board.with-line > .stage {
     grid-column: 1;
-    grid-row: 3;
+    grid-row: 5;
   }
   .side-line > .line-saying {
-    grid-row: 4;
+    grid-row: 6;
   }
   .side-line > .line-advance {
-    grid-row: 5;
+    grid-row: 7;
   }
   .board.with-line > .side {
     grid-column: 2;
-    grid-row: 1 / span 5;
+    grid-row: 2 / span 6;
   }
   /* Compact strip: the three axes side by side so the card stays near the top. */
   .side-line .axes-panel {
@@ -1080,7 +1140,11 @@ button:disabled {
     grid-column: 1;
     grid-row: auto;
   }
-  .board.with-line > .dashboard {
+  .board.with-line > .side-line > .side-head {
+    order: -3;
+  }
+  .board.with-line > .dashboard,
+  .board.with-line > .side-line > .date-panel {
     order: -2;
   }
   .board.with-line > .stage {
@@ -1094,7 +1158,7 @@ button:disabled {
   .topbar {
     gap: 8px;
   }
-  .brand-name {
+  .topbar .brand-name {
     display: none;
   }
   .date {
@@ -2784,6 +2848,14 @@ button:disabled {
   border-top: 1px solid var(--line);
   padding-top: 6px;
   margin-top: 6px;
+}
+/* Each country in the Axis of upheaval folds on its own. */
+.dip-partner-fold > summary h4 {
+  font-size: 14px;
+  margin: 0;
+}
+.dip-partner-fold[open] > summary h4 {
+  margin-bottom: 4px;
 }
 .dip-tone h4 {
   font-family: var(--display);
