@@ -1,17 +1,19 @@
 // Prototype Bravo: the event card seen from your chair at the head of the Standing Committee table.
 // The illustration is the whole card. The item arrives as the briefing paper under your hands, the
 // options are drafted on an instruction slip and ink in when you sign one, and the six seated members
-// are hotspots: whoever is speaking gets a warm light and a speech bubble, the others react.
+// are hotspots: a bloc that objects gets a warm light and a speech bubble, the others react. The presenter's
+// words come on a routing slip clipped to the paper, so no named person is pinned on a generic figure.
 // Presentation only: effects and votes come from the same engine calls as Prototype Alpha.
 import { useEffect, useRef, useState } from 'react';
 import type { BlocKey, Effects, EventDef, GameState, PendingVote } from '../engine/types';
 import { analyzeChoice, availableChoices } from '../engine/game';
-import { BLOC_DEFS } from '../content/politics';
 import { sourceOf } from '../content/sources';
 import { L, eventText, t } from '../i18n';
 import { BLOC_COLOR, Deltas, METER_COLOR, METER_GLYPH, SayingBlock, choiceMeters, docNumber, meetingOf } from './components';
 import { SourceDoc, hash, interjections } from './scene';
 import { CardStyleSwitch } from './CardStyleSwitch';
+import { CHARACTERS } from '../content/characters';
+import { Portrait } from './Portrait';
 
 type Seat = { bloc: BlocKey; x: number; y: number; plateUp?: boolean; plateLow?: boolean };
 type Room = { military?: boolean; crowd?: boolean; art: string; seats: Seat[]; mic: { x: number; y: number }; window: { x: number; y: number; w: number; h: number }; speaker: number };
@@ -115,12 +117,31 @@ type Stance = 'idle' | 'support' | 'oppose' | 'silent';
 const stanceOf = (b: BlocKey, vote: PendingVote | null): Stance =>
   !vote ? 'idle' : vote.supporters.includes(b) ? 'support' : vote.opponents.includes(b) ? 'oppose' : 'silent';
 
-/** The seat the presenter speaks from: their own bloc's chair if they sit on the committee, otherwise the room's usual speaker. */
-function presenterSeat(room: Room, ev: EventDef): number {
-  const i = room.seats.findIndex((s) => BLOC_DEFS[s.bloc].members.includes(ev.character));
-  // Around the military table every seat is an officer: a civilian presenter speaks from the doorway, not from a chair.
-  if (room.military && (i < 0 || room.seats[i].bloc !== 'pla')) return -1;
-  return i >= 0 ? i : room.speaker;
+/** The cover note (呈批件) clipped to the briefing paper: who sent the item up, and what they said as they did. */
+function RoutingSlip({ id, name, role, line }: { id: string; name: string; role: string; line: string }) {
+  const c = CHARACTERS[id] ?? CHARACTERS.chief_of_staff;
+  const [art, setArt] = useState(true);
+  return (
+    <aside className="bravo-routing">
+      <span className="clip" aria-hidden />
+      <div className="routing-face">
+        {art ? (
+          // Painted portraits drop in as public/portraits/<character id>.webp; until then the drawn portrait stands in.
+          <img src={`./portraits/${id}.webp`} alt={name} onError={() => setArt(false)} />
+        ) : (
+          <Portrait traits={c.portrait} size={64} label={name} />
+        )}
+      </div>
+      <div className="routing-text">
+        <header>
+          <span lang="zh">呈批件</span> {L().scene.bravo.routing}
+        </header>
+        <strong>{name}</strong>
+        <small>{role}</small>
+        <p>“{line}”</p>
+      </div>
+    </aside>
+  );
 }
 
 function Bubble({ at, tone, who, sub, line, small, free }: { at: { x: number; y: number }; tone?: string; who: string; sub?: string; line: string; small?: boolean; free?: boolean }) {
@@ -199,8 +220,8 @@ export function BravoCard({
   const tapNote = (id: string) => (picked === id ? sign(id) : setPicked(id));
 
   const who = L().characters[ev.character as keyof ReturnType<typeof L>['characters']] ?? { name: ev.character, role: '' };
-  const pSeat = presenterSeat(room, ev);
-  const speaking = result || phone ? null : voices.length ? voices[0].seat : focused || pSeat < 0 ? null : pSeat;
+    // Only blocs speak in the room; the presenter's words travel on the routing slip clipped to the paper.
+  const speaking = result || phone ? null : voices.length ? voices[0].seat : null;
   const spot = speaking !== null ? SEATS[speaking] : advising && result ? CHAIR : phone && live ? { x: room.mic.x, y: room.mic.y - 20 } : null;
   const intro = L().scene.intro[format][hash(ev.id) % L().scene.intro[format].length];
 
@@ -214,7 +235,7 @@ export function BravoCard({
       ? { who: L().blocs[voices[0].bloc].name, line: voices[0].line, tone: BLOC_COLOR[voices[0].bloc] }
       : focused
         ? { who: '', line: inTurn ? t('sceneNoObjection') : b.advise.quiet, tone: undefined }
-        : { who: who.name, line: intro, tone: undefined };
+        : { who: '', line: b.roomHint, tone: undefined };
 
   return (
     <article className={`card bravo-card fmt-${format} ${phone ? 'phone' : ''}`} aria-live="polite">
@@ -270,8 +291,6 @@ export function BravoCard({
             );
           })}
 
-        {live && !phone && pSeat >= 0 && speaking === pSeat && !focused && <Bubble at={SEATS[pSeat]} who={who.name} sub={who.role} line={intro} />}
-        {live && !phone && pSeat < 0 && !focused && <Bubble at={{ x: 50, y: 20 }} free who={who.name} sub={who.role} line={intro} />}
         {advising && result && <Bubble at={CHAIR} who={b.advise.chair} sub={b.advise.chairRole} line={b.advise.chairLine} />}
         {live && !phone && voices.map((v, i) => <Bubble key={`${focusId}:${v.bloc}`} at={SEATS[v.seat]} tone={BLOC_COLOR[v.bloc]} who={L().blocs[v.bloc].name} line={v.line} small={i > 0} />)}
         {phone && live && (
@@ -317,6 +336,7 @@ export function BravoCard({
 
       <div className="bravo-desk">
         <div className="bravo-brief">
+          {!phone && <RoutingSlip id={ev.character} name={who.name} role={who.role} line={intro} />}
           <SourceDoc ev={ev} state={state} format={format} title={text.title} text={text.text} docNo={docNumber(ev, state.turn)} />
           <SayingBlock id={ev.saying} />
         </div>
