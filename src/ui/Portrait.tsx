@@ -164,9 +164,12 @@ export const PAINTED = new Set([
   'yu_zhengsheng',
 ]);
 
-/** A character's face: the painted portrait where there is one, otherwise the drawn one. */
-export function CharacterFace({ id, size = 120, label }: { id: string; size?: number; label: string }) {
-  const c = CHARACTERS[id] ?? CHARACTERS.chief_of_staff;
+/**
+ * A character's face: the painted portrait where there is one, otherwise the drawn one.
+ * Pass `traits` for people outside CHARACTERS (heirs, provincial cadres).
+ */
+export function CharacterFace({ id, size = 120, label, traits }: { id: string; size?: number; label: string; traits?: PortraitTraits }) {
+  const c = traits ?? (CHARACTERS[id] ?? CHARACTERS.chief_of_staff).portrait;
   if (PAINTED.has(id)) {
     return (
       <img
@@ -179,5 +182,5 @@ export function CharacterFace({ id, size = 120, label }: { id: string; size?: nu
       />
     );
   }
-  return <Portrait traits={c.portrait} size={size} label={label} />;
+  return <Portrait traits={c} size={size} label={label} />;
 }
