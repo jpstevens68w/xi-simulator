@@ -11,6 +11,7 @@ import { perceivedAttitude } from '../engine/game';
 import { turnToDate } from '../engine/calendar';
 import { L, fmt } from '../i18n';
 import { BLOC_COLOR, blocName } from './components';
+import { Collapsible } from './Collapsible';
 
 const r = Math.round;
 
@@ -106,181 +107,185 @@ export function NdrcPanel({
         <p className="small muted">{fmt(T.record, { hits: e.record.hits, misses: e.record.misses })}</p>
       </div>
 
-      <h4 className="ndrc-section">{T.dials}</h4>
-      <div className="sc-block">
-        <h4>
-          {T.target} <span lang="zh">{T.targetCn}</span>
-        </h4>
-        <p className="small muted">{T.targetNote}</p>
-        <div className="sc-postures" role="radiogroup" aria-label={T.target}>
-          {GROWTH_TARGETS.map((k) => (
-            <button
-              key={k}
-              role="radio"
-              aria-checked={e.target === k}
-              className={`btn tiny ${e.target === k ? 'on' : ''}`}
-              disabled={!targetOpen && e.target !== k}
-              title={T.targets[k].desc}
-              onClick={() => onUpdate(setGrowthTarget(state, k))}
-            >
-              {T.targets[k].name}
-            </button>
-          ))}
-        </div>
-        {active && !targetOpen && <p className="small muted">{T.targetLocked}</p>}
-      </div>
-
-      <div className="sc-block">
-        <h4>
-          {T.stimulus} <span lang="zh">{T.stimulusCn}</span> <strong className="sc-num">{e.stimulus}</strong>
-        </h4>
-        <p className="small muted">{fmt(T.stimulusNote, { low: STIMULUS.disciplineBelow, step: STIMULUS.step })}</p>
-        <div className="sc-slider">
-          <input
-            type="range"
-            min={0}
-            max={100}
-            step={STIMULUS.step}
-            value={e.stimulus}
-            disabled={!stimOpen}
-            aria-label={T.stimulus}
-            onChange={(ev) => onUpdate(setStimulus(state, Math.max(lo, Math.min(hi, Number(ev.target.value)))))}
-          />
-          {stimOpen && <div className="sc-window" style={{ left: `${lo}%`, width: `${hi - lo}%` }} aria-hidden />}
-        </div>
-      </div>
-
-      <div className="sc-block">
-        <h4>
-          {T.property} <span lang="zh">{T.propertyCn}</span>
-        </h4>
-        <p className="small muted">{T.propertyNote}</p>
-        <div className="sc-postures" role="radiogroup" aria-label={T.property}>
-          {PROPERTY_LINES.map((k) => (
-            <button
-              key={k}
-              role="radio"
-              aria-checked={e.property === k}
-              className={`btn tiny ${e.property === k ? 'on' : ''}`}
-              disabled={!propOpen && e.property !== k}
-              title={T.properties[k].desc}
-              onClick={() => onUpdate(setProperty(state, k))}
-            >
-              {T.properties[k].name}
-            </button>
-          ))}
-        </div>
-        <p className="small">
-          {T.leverage}: <strong className={e.leverage >= 75 ? 'warn' : ''}>{levWord}</strong>
-        </p>
-      </div>
-
-      <div className="sc-block ndrc-pile">
-        <h4>
-          {T.pile} <span lang="zh">{T.pileCn}</span>
-        </h4>
-        <p className="small muted">{T.pileNote}</p>
-        <p className="small">
-          {T.pile}: <strong className={e.localDebt >= 45 ? 'warn' : ''}>{T.pileWords[debtLevel(e.localDebt)]}</strong>
-        </p>
-        <ul className="ndrc-projects">
-          <ProjectRow state={state} id="debt_swap" onUpdate={onUpdate} />
-        </ul>
-      </div>
-
-      <h4 className="ndrc-section">{T.projects}</h4>
-      <p className="small muted">{T.projectsNote}</p>
-      <ul className="ndrc-projects">
-        {big.map((p) => (
-          <ProjectRow key={p.id} state={state} id={p.id} onUpdate={onUpdate} />
-        ))}
-      </ul>
-
-      <h4 className="ndrc-section">{T.pressures}</h4>
-      <div className="sc-block">
-        <h4>
-          {T.youth} <span lang="zh">{T.youthCn}</span>{' '}
-          <strong className={`sc-num ${e.youth >= 18 ? 'warn' : ''}`}>{e.youthHidden ? '—' : `${e.youth.toFixed(1)}%`}</strong>
-        </h4>
-        <p className="small muted">{T.youthNote}</p>
-        {e.youthHidden && <p className="small">{T.youthUnpublished}</p>}
-        {active && (
-          <div className="sc-actions">
-            <button className="btn tiny" onClick={() => onUpdate(setYouthHidden(state, !e.youthHidden), true)}>
-              {e.youthHidden ? T.youthShow : T.youthHide}
-            </button>
+      <Collapsible id="ndrc:dials" variant="group" title={T.dials}>
+        <div className="sc-block">
+          <h4>
+            {T.target} <span lang="zh">{T.targetCn}</span>
+          </h4>
+          <p className="small muted">{T.targetNote}</p>
+          <div className="sc-postures" role="radiogroup" aria-label={T.target}>
+            {GROWTH_TARGETS.map((k) => (
+              <button
+                key={k}
+                role="radio"
+                aria-checked={e.target === k}
+                className={`btn tiny ${e.target === k ? 'on' : ''}`}
+                disabled={!targetOpen && e.target !== k}
+                title={T.targets[k].desc}
+                onClick={() => onUpdate(setGrowthTarget(state, k))}
+              >
+                {T.targets[k].name}
+              </button>
+            ))}
           </div>
-        )}
-      </div>
-      <div className="sc-block">
-        <h4>
-          {T.overcapacity} <span lang="zh">{T.overcapacityCn}</span>
-        </h4>
-        <p className="small muted">{T.overcapacityNote}</p>
-        <div className="sc-row">
-          <span>{ocWord}</span>
-          <Bar value={e.overcapacity} tone="#8a6d3b" label={T.overcapacity} />
-          <strong>{r(e.overcapacity)}</strong>
+          {active && !targetOpen && <p className="small muted">{T.targetLocked}</p>}
         </div>
-        {active && (
-          <div className="sc-actions">
-            <button className={`btn tiny ${e.dumping ? 'on' : ''}`} aria-pressed={e.dumping} onClick={() => onUpdate(setDumping(state, !e.dumping))}>
-              {e.dumping ? T.dumpOff : T.dumpOn}
-            </button>
-          </div>
-        )}
-      </div>
-      <div className="sc-block">
-        <h4>
-          {T.demographics} <span lang="zh">{T.demographicsCn}</span>
-        </h4>
-        <p className="small muted">{T.demographicsNote}</p>
-        <p className="small">{drag > 0 ? fmt(T.demographicsDrag, { n: drag.toFixed(1) }) : T.demographicsNone}</p>
-        <ul className="ndrc-projects">
-          <ProjectRow state={state} id="three_child" onUpdate={onUpdate} />
-        </ul>
-      </div>
-      <div className="sc-block">
-        <div className="sc-row" title={T.resilienceNote}>
-          <span>{T.resilience}</span>
-          <Bar value={resilience(state) * 125} tone="#3c5a2a" label={T.resilience} />
-          <strong>{r(resilience(state) * 100)}%</strong>
-        </div>
-        <div className="sc-row">
-          <span>{T.commonProsperity}</span>
-          <Bar value={e.commonProsperity} tone="#b8281e" label={T.commonProsperity} />
-          <strong>{r(e.commonProsperity)}</strong>
-        </div>
-      </div>
 
-      <h4 className="ndrc-section">{T.groups}</h4>
-      <p className="small muted">{T.groupsNote}</p>
-      <ul className="ndrc-groups">
-        {(Object.keys(INTEREST_GROUPS) as InterestGroup[]).map((g) => {
-          const bloc: BlocKey = INTEREST_GROUPS[g];
-          const att = perceivedAttitude(state, bloc);
-          const mid = (att.low + att.high) / 2;
-          return (
-            <li key={g}>
-              <div className="bloc-head">
-                <i style={{ background: BLOC_COLOR[bloc] }} aria-hidden />
-                <strong>{T.groupList[g].name}</strong>
-                <span className="small muted">{blocName(bloc)}</span>
-              </div>
-              <p className="small muted">{T.groupList[g].wants}</p>
-              <div className="att">
-                <div className="att-track">
-                  <div className="att-zero" />
-                  <div
-                    className={`att-range ${mid < -20 ? 'hostile' : mid > 20 ? 'loyal' : ''}`}
-                    style={{ left: `${(att.low + 100) / 2}%`, width: `${Math.max(2, (att.high - att.low) / 2)}%` }}
-                  />
+        <div className="sc-block">
+          <h4>
+            {T.stimulus} <span lang="zh">{T.stimulusCn}</span> <strong className="sc-num">{e.stimulus}</strong>
+          </h4>
+          <p className="small muted">{fmt(T.stimulusNote, { low: STIMULUS.disciplineBelow, step: STIMULUS.step })}</p>
+          <div className="sc-slider">
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={STIMULUS.step}
+              value={e.stimulus}
+              disabled={!stimOpen}
+              aria-label={T.stimulus}
+              onChange={(ev) => onUpdate(setStimulus(state, Math.max(lo, Math.min(hi, Number(ev.target.value)))))}
+            />
+            {stimOpen && <div className="sc-window" style={{ left: `${lo}%`, width: `${hi - lo}%` }} aria-hidden />}
+          </div>
+        </div>
+
+        <div className="sc-block">
+          <h4>
+            {T.property} <span lang="zh">{T.propertyCn}</span>
+          </h4>
+          <p className="small muted">{T.propertyNote}</p>
+          <div className="sc-postures" role="radiogroup" aria-label={T.property}>
+            {PROPERTY_LINES.map((k) => (
+              <button
+                key={k}
+                role="radio"
+                aria-checked={e.property === k}
+                className={`btn tiny ${e.property === k ? 'on' : ''}`}
+                disabled={!propOpen && e.property !== k}
+                title={T.properties[k].desc}
+                onClick={() => onUpdate(setProperty(state, k))}
+              >
+                {T.properties[k].name}
+              </button>
+            ))}
+          </div>
+          <p className="small">
+            {T.leverage}: <strong className={e.leverage >= 75 ? 'warn' : ''}>{levWord}</strong>
+          </p>
+        </div>
+
+        <div className="sc-block ndrc-pile">
+          <h4>
+            {T.pile} <span lang="zh">{T.pileCn}</span>
+          </h4>
+          <p className="small muted">{T.pileNote}</p>
+          <p className="small">
+            {T.pile}: <strong className={e.localDebt >= 45 ? 'warn' : ''}>{T.pileWords[debtLevel(e.localDebt)]}</strong>
+          </p>
+          <ul className="ndrc-projects">
+            <ProjectRow state={state} id="debt_swap" onUpdate={onUpdate} />
+          </ul>
+        </div>
+
+      </Collapsible>
+
+      <Collapsible id="ndrc:projects" variant="group" title={T.projects} note={T.projectsNote}>
+        <ul className="ndrc-projects">
+          {big.map((p) => (
+            <ProjectRow key={p.id} state={state} id={p.id} onUpdate={onUpdate} />
+          ))}
+        </ul>
+      </Collapsible>
+
+      <Collapsible id="ndrc:pressures" variant="group" title={T.pressures}>
+        <div className="sc-block">
+          <h4>
+            {T.youth} <span lang="zh">{T.youthCn}</span>{' '}
+            <strong className={`sc-num ${e.youth >= 18 ? 'warn' : ''}`}>{e.youthHidden ? '—' : `${e.youth.toFixed(1)}%`}</strong>
+          </h4>
+          <p className="small muted">{T.youthNote}</p>
+          {e.youthHidden && <p className="small">{T.youthUnpublished}</p>}
+          {active && (
+            <div className="sc-actions">
+              <button className="btn tiny" onClick={() => onUpdate(setYouthHidden(state, !e.youthHidden), true)}>
+                {e.youthHidden ? T.youthShow : T.youthHide}
+              </button>
+            </div>
+          )}
+        </div>
+        <div className="sc-block">
+          <h4>
+            {T.overcapacity} <span lang="zh">{T.overcapacityCn}</span>
+          </h4>
+          <p className="small muted">{T.overcapacityNote}</p>
+          <div className="sc-row">
+            <span>{ocWord}</span>
+            <Bar value={e.overcapacity} tone="#8a6d3b" label={T.overcapacity} />
+            <strong>{r(e.overcapacity)}</strong>
+          </div>
+          {active && (
+            <div className="sc-actions">
+              <button className={`btn tiny ${e.dumping ? 'on' : ''}`} aria-pressed={e.dumping} onClick={() => onUpdate(setDumping(state, !e.dumping))}>
+                {e.dumping ? T.dumpOff : T.dumpOn}
+              </button>
+            </div>
+          )}
+        </div>
+        <div className="sc-block">
+          <h4>
+            {T.demographics} <span lang="zh">{T.demographicsCn}</span>
+          </h4>
+          <p className="small muted">{T.demographicsNote}</p>
+          <p className="small">{drag > 0 ? fmt(T.demographicsDrag, { n: drag.toFixed(1) }) : T.demographicsNone}</p>
+          <ul className="ndrc-projects">
+            <ProjectRow state={state} id="three_child" onUpdate={onUpdate} />
+          </ul>
+        </div>
+        <div className="sc-block">
+          <div className="sc-row" title={T.resilienceNote}>
+            <span>{T.resilience}</span>
+            <Bar value={resilience(state) * 125} tone="#3c5a2a" label={T.resilience} />
+            <strong>{r(resilience(state) * 100)}%</strong>
+          </div>
+          <div className="sc-row">
+            <span>{T.commonProsperity}</span>
+            <Bar value={e.commonProsperity} tone="#b8281e" label={T.commonProsperity} />
+            <strong>{r(e.commonProsperity)}</strong>
+          </div>
+        </div>
+
+      </Collapsible>
+
+      <Collapsible id="ndrc:groups" variant="group" title={T.groups} note={T.groupsNote}>
+        <ul className="ndrc-groups">
+          {(Object.keys(INTEREST_GROUPS) as InterestGroup[]).map((g) => {
+            const bloc: BlocKey = INTEREST_GROUPS[g];
+            const att = perceivedAttitude(state, bloc);
+            const mid = (att.low + att.high) / 2;
+            return (
+              <li key={g}>
+                <div className="bloc-head">
+                  <i style={{ background: BLOC_COLOR[bloc] }} aria-hidden />
+                  <strong>{T.groupList[g].name}</strong>
+                  <span className="small muted">{blocName(bloc)}</span>
                 </div>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+                <p className="small muted">{T.groupList[g].wants}</p>
+                <div className="att">
+                  <div className="att-track">
+                    <div className="att-zero" />
+                    <div
+                      className={`att-range ${mid < -20 ? 'hostile' : mid > 20 ? 'loyal' : ''}`}
+                      style={{ left: `${(att.low + 100) / 2}%`, width: `${Math.max(2, (att.high - att.low) / 2)}%` }}
+                    />
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </Collapsible>
     </section>
   );
 }

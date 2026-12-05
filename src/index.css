@@ -2525,21 +2525,65 @@ button:disabled {
 }
 
 /* ------------------------------------------------------------ Foreign Affairs: diplomacy */
-.dip-section > summary {
+.collapsible > summary {
   cursor: pointer;
   list-style: none;
 }
-.dip-section > summary::-webkit-details-marker {
+.collapsible > summary::-webkit-details-marker {
   display: none;
 }
-.dip-section > summary h4::before {
+.collapsible > summary h4::before {
   content: '▸';
   font-size: 11px;
   transition: transform 0.15s;
   display: inline-block;
 }
-.dip-section[open] > summary h4::before {
+.collapsible[open] > summary h4::before {
   transform: rotate(90deg);
+}
+.collapsible > summary:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+.collapsible:not([open]) > summary h4 {
+  margin-bottom: 0;
+}
+/* A heading over several cards (NDRC groups). */
+.collapsible-group > summary h4 {
+  font-family: var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin: 6px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.collapsible-group > .small {
+  margin: 6px 0 0;
+}
+.collapsible-group > .collapsible-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 8px;
+}
+/* A choice nested inside an axis partner (Russia as a choice). */
+.dip-sub {
+  margin-top: 6px;
+  padding: 6px 0 0 10px;
+  border-left: 2px solid var(--line);
+}
+.dip-sub h5 {
+  margin: 0 0 4px;
+  font-family: var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 11px;
+  color: var(--ink-soft);
 }
 .dip-moves {
   list-style: none;
@@ -2635,16 +2679,6 @@ button:disabled {
 }
 
 /* ------------------------------------------------------------ NDRC panel */
-.ndrc .ndrc-section {
-  font-family: var(--display);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-size: 12px;
-  color: var(--ink-soft);
-  margin: 6px 0 -6px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-}
 .ndrc-projects,
 .ndrc-groups {
   list-style: none;

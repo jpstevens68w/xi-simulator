@@ -1,6 +1,7 @@
 // The Provinces panel: a coloured map, a card per province, appointments, inspections, the issues desk,
 // and the dials for the centre against the regions.
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { BLOCS } from '../engine/types';
 import type { BlocKey, GameState, NewsItem } from '../engine/types';
 import {
@@ -12,6 +13,7 @@ import type { FrontierKey, Issue, ProvinceKey, ResponseKey, ShowcaseKey } from '
 import { PROV, PROVINCES, PROVINCE_DEFS, RESPONSES, SHOWCASES, cadrePortrait } from '../content/provinces';
 import { CHINA_VIEWBOX, OTHER_PATHS, PROVINCE_LABELS, PROVINCE_PATHS } from '../content/chinamap';
 import { L, fmt } from '../i18n';
+import { Collapsible } from './Collapsible';
 import { BLOC_COLOR, blocName, standingColor } from './components';
 import { Portrait } from './Portrait';
 import { Bar } from './statecraft';
@@ -289,16 +291,12 @@ function ProvinceCard({ state, p, onAct }: { state: GameState; p: ProvinceKey; o
 
 // ------------------------------------------------------------------ dials
 
-function Dial({ title, cn, note, value, range, low, high, onChange }: {
-  title: string; cn: string; note: string; value: number; range: [number, number]; low: string; high: string; onChange: (v: number) => void;
+function Dial({ id, title, cn, note, value, range, low, high, onChange, children }: {
+  id: string; title: string; cn: string; note: string; value: number; range: [number, number]; low: string; high: string; onChange: (v: number) => void; children?: ReactNode;
 }) {
   const [lo, hi] = range;
   return (
-    <div className="sc-block">
-      <h4>
-        {title} <span lang="zh">{cn}</span> <strong className="sc-num">{value}</strong>
-      </h4>
-      <p className="small muted">{note}</p>
+    <Collapsible id={id} title={title} cn={cn} aside={<strong className="sc-num">{value}</strong>} note={note}>
       <div className="sc-slider">
         <input type="range" min={0} max={100} value={value} disabled={lo === hi} aria-label={title} onChange={(e) => onChange(Math.max(lo, Math.min(hi, Number(e.target.value))))} />
         <div className="sc-window" style={{ left: `${lo}%`, width: `${hi - lo}%` }} aria-hidden />
@@ -307,7 +305,8 @@ function Dial({ title, cn, note, value, range, low, high, onChange }: {
         <span>{low}</span>
         <span>{high}</span>
       </div>
-    </div>
+      {children}
+    </Collapsible>
   );
 }
 
@@ -349,10 +348,7 @@ export function ProvincesPanel({ state, onAct, onSet }: { state: GameState; onAc
         {selected && <ProvinceCard state={state} p={selected} onAct={onAct} />}
       </div>
 
-      <div className="sc-block">
-        <h4>
-          {u.issuesTitle} <span lang="zh">维稳</span>
-        </h4>
+      <Collapsible id="prov:issues" title={u.issuesTitle} cn="维稳">
         {ps.issues.length ? (
           <ul className="prov-issues">
             {ps.issues.map((i) => (
@@ -381,12 +377,9 @@ export function ProvincesPanel({ state, onAct, onSet }: { state: GameState; onAc
             ))}
           </div>
         </div>
-      </div>
+      </Collapsible>
 
-      <div className="sc-block">
-        <h4>
-          {u.postsTitle} <span lang="zh">人事</span>
-        </h4>
+      <Collapsible id="prov:posts" title={u.postsTitle} cn="人事">
         <div className="prov-posts" aria-label={u.postsTitle}>
           {BLOCS.filter((b) => posts[b]).map((b) => (
             <span key={b} style={{ flex: posts[b], background: BLOC_COLOR[b] }} title={`${blocName(b)}: ${posts[b]}`}>
@@ -395,9 +388,10 @@ export function ProvincesPanel({ state, onAct, onSet }: { state: GameState; onAc
           ))}
         </div>
         <p className="small muted">{u.keyPostHint}</p>
-      </div>
+      </Collapsible>
 
       <Dial
+        id="prov:fiscal"
         title={u.fiscalTitle}
         cn="央地财权"
         note={u.fiscalNote}
@@ -406,14 +400,16 @@ export function ProvincesPanel({ state, onAct, onSet }: { state: GameState; onAc
         low={u.fiscalLow}
         high={u.fiscalHigh}
         onChange={(v) => onSet(setFiscal(state, v))}
-      />
-      <div className="sc-row">
-        <span>{u.localDebt}</span>
-        <Bar value={localDebt(state)} tone="#9a5a1a" label={u.localDebt} />
-        <strong>{r(localDebt(state))}</strong>
-      </div>
+      >
+        <div className="sc-row">
+          <span>{u.localDebt}</span>
+          <Bar value={localDebt(state)} tone="#9a5a1a" label={u.localDebt} />
+          <strong>{r(localDebt(state))}</strong>
+        </div>
+      </Dial>
 
       <Dial
+        id="prov:hongkong"
         title={u.hkTitle}
         cn="香港"
         note={u.hkNote}
@@ -424,11 +420,7 @@ export function ProvincesPanel({ state, onAct, onSet }: { state: GameState; onAc
         onChange={(v) => onSet(setHongKong(state, v))}
       />
 
-      <div className="sc-block">
-        <h4>
-          {u.frontierTitle} <span lang="zh">边疆</span>
-        </h4>
-        <p className="small muted">{u.frontierNote}</p>
+      <Collapsible id="prov:frontier" title={u.frontierTitle} cn="边疆" note={u.frontierNote}>
         {(['xinjiang', 'tibet'] as FrontierKey[]).map((f) => (
           <div key={f} className="prov-frontier">
             <span className="small">{placeName(f)}</span>
@@ -441,13 +433,9 @@ export function ProvincesPanel({ state, onAct, onSet }: { state: GameState; onAc
             </div>
           </div>
         ))}
-      </div>
+      </Collapsible>
 
-      <div className="sc-block">
-        <h4>
-          {u.showcaseTitle} <span lang="zh">示范区</span>
-        </h4>
-        <p className="small muted">{fmt(u.showcaseNote, { cost: PROV.showcaseCost })}</p>
+      <Collapsible id="prov:showcase" title={u.showcaseTitle} cn="示范区" note={fmt(u.showcaseNote, { cost: PROV.showcaseCost })}>
         <ul className="prov-showcases">
           {(Object.keys(SHOWCASES) as ShowcaseKey[]).map((k) => {
             const sc = P().showcases[k];
@@ -469,13 +457,9 @@ export function ProvincesPanel({ state, onAct, onSet }: { state: GameState; onAc
             );
           })}
         </ul>
-      </div>
+      </Collapsible>
 
-      <div className="sc-block">
-        <h4>
-          {u.povertyTitle} <span lang="zh">脱贫攻坚</span>
-        </h4>
-        <p className="small muted">{fmt(u.povertyNote, { cost: PROV.povertyCost })}</p>
+      <Collapsible id="prov:poverty" title={u.povertyTitle} cn="脱贫攻坚" note={fmt(u.povertyNote, { cost: PROV.povertyCost })}>
         <div className="sc-row">
           <span>{u.prosperity}</span>
           <Bar value={ps.prosperity} tone="#c8281e" label={u.prosperity} />
@@ -485,7 +469,7 @@ export function ProvincesPanel({ state, onAct, onSet }: { state: GameState; onAc
           {ps.poverty ? u.povertyStop : u.povertyOff}
         </button>
         {ps.poverty && <span className="small"> {u.povertyOn}</span>}
-      </div>
+      </Collapsible>
     </section>
   );
 }
