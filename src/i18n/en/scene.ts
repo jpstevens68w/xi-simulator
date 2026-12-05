@@ -48,10 +48,8 @@ export const scene = {
     pla: ['The army must not be an afterthought.', 'Our officers will ask why they were not consulted.', 'This leaves our flank exposed.'],
     elders: ['The old comrades will hear of this at Beidaihe.'],
   },
-  /** Prototype Bravo: the room seen from your chair (src/ui/bravo.tsx). */
+  /** The event card: the room seen from your chair (src/ui/bravo.tsx). */
   bravo: {
-    switchLabel: 'Event card prototype',
-    names: { alpha: 'Alpha', bravo: 'Bravo' },
     alt: 'Qinzheng Hall, seen from your chair at the head of the table: six members of the Standing Committee around a lacquered table, tea cups, a microphone, and the briefing paper under your hands.',
     cmcAlt: 'The Central Military Commission meeting room: the red Bayi star above a Great Wall painting, red flags, and six officers in army, navy and air force uniform around a long table.',
     jingxiAlt: 'A conference hall at the Jingxi Hotel: long tables in green cloth with name cards and microphones, a red banner on the far wall, rows of officials, and winter trees beyond tall windows.',

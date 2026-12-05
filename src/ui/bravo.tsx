@@ -11,7 +11,6 @@ import { sourceOf } from '../content/sources';
 import { L, eventText, t } from '../i18n';
 import { BLOC_COLOR, Deltas, METER_COLOR, METER_GLYPH, SayingBlock, choiceMeters, docNumber, meetingOf } from './components';
 import { SourceDoc, hash, interjections } from './scene';
-import { CardStyleSwitch } from './CardStyleSwitch';
 import { CHARACTERS } from '../content/characters';
 import { Portrait } from './Portrait';
 
@@ -209,7 +208,7 @@ export function BravoCard({
   const inTurn = state.phase === 'turn';
   const vote = inTurn && focused ? analyzeChoice(state, ev.id, focused) : null;
   const live = !result && !inking;
-  const voices = live && focused && vote ? interjections(state, ev, focused, vote).map((v) => ({ ...v, seat: SEATS.findIndex((s) => s.bloc === v.bloc) })) : [];
+  const voices = live && focused && vote ? interjections(state, ev, focused, vote).map((v) => ({ ...v, seat: SEATS.findIndex((s) => s.bloc === v.bloc) })).filter((v) => v.seat >= 0) : [];
 
   const sign = (id: string) => {
     if (result || inking) return;
@@ -243,10 +242,7 @@ export function BravoCard({
         <span>
           <strong>{mtext.name}</strong> <span lang="zh">{mtext.cn}</span> · {mtext.place}
         </span>
-        <span className="scene-head-right">
-          <CardStyleSwitch />
-          <span className="card-count">{t('cardOf', { n: index + 1, total })}</span>
-        </span>
+        <span className="card-count">{t('cardOf', { n: index + 1, total })}</span>
       </header>
 
       <div className={`bravo-room ${phone ? 'office' : ''} ${spot ? 'lit' : ''} ${advising ? 'advising' : ''} ${moving ? 'moving' : ''} ${room.crowd ? 'crowd' : ''}`} aria-label={t('aroundTable')}>

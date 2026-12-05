@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { AXES, BLOCS, METERS, ORGANS, REGIONS } from '../engine/types';
 import type { Axes, AxisKey, BlocKey, Choice, Effects, EventDef, GameState, MeetingKind, MeterKey, Meters, OrganKey, PendingVote, Report } from '../engine/types';
 import {
-  analyzeChoice,
-  availableChoices,
   canAppoint,
   canCall,
   coupRisk,
@@ -21,11 +19,7 @@ import { REGION_LABELS, WORLD_PATHS, WORLD_VIEWBOX } from '../content/worldmap';
 import { L, dateLabel, eventText, fmt, t } from '../i18n';
 import { Portrait } from './Portrait';
 import { doctrineOf } from './doctrine';
-import { Presenter, SourceDoc, TableScene } from './scene';
 import { BravoCard } from './bravo';
-import { CardStyleSwitch } from './CardStyleSwitch';
-import { useCardStyle } from './cardStyle';
-import { sourceOf } from '../content/sources';
 import { diplomacyNewsText } from './diplomacy';
 import { provinceNewsText } from './provinces';
 export { doctrineOf };
@@ -240,7 +234,7 @@ export function MeetingTable({ state, stance }: { state: GameState; stance: Pend
   );
 }
 
-// ------------------------------------------------------------------ event card (a meeting scene)
+// ------------------------------------------------------------------ event card (the room seen from your chair: see bravo.tsx)
 
 export function EventCard({
   ev,
@@ -259,102 +253,7 @@ export function EventCard({
   onChoose: (choiceId: string) => void;
   onNext: () => void;
 }) {
-  const style = useCardStyle();
-  if (style === 'bravo') return <BravoCard ev={ev} state={state} index={index} total={total} result={result} onChoose={onChoose} onNext={onNext} />;
-  return <AlphaCard ev={ev} state={state} index={index} total={total} result={result} onChoose={onChoose} onNext={onNext} />;
-}
-
-function AlphaCard({
-  ev,
-  state,
-  index,
-  total,
-  result,
-  onChoose,
-  onNext,
-}: {
-  ev: EventDef;
-  state: GameState;
-  index: number;
-  total: number;
-  result: { choiceId: string; deltas?: Effects; outcome?: string; passage?: string } | null;
-  onChoose: (choiceId: string) => void;
-  onNext: () => void;
-}) {
-  const text = eventText(ev);
-  const choices = availableChoices(ev, state);
-  const [hover, setHover] = useState<string | null>(null);
-  const chosen = result ? text.choices[result.choiceId] : null;
-  const meeting = meetingOf(ev);
-  const mtext = L().meetings[meeting];
-  const format = sourceOf(ev);
-  const phone = format === 'phone';
-  // While deciding, the room reacts to the option under the cursor; once decided, it keeps the faces it made for your choice.
-  const focusId = result ? result.choiceId : hover;
-  const focused = focusId ? ev.choices.find((c) => c.id === focusId) : undefined;
-  const vote = state.phase === 'turn' && focused ? analyzeChoice(state, ev.id, focused) : null;
-  return (
-    <article className={`card scene-card fmt-${format} ${phone ? 'phone' : ''}`} aria-live="polite">
-      <header className="scene-head">
-        <span>
-          <strong>{mtext.name}</strong> <span lang="zh">{mtext.cn}</span> · {mtext.place}
-        </span>
-        <span className="scene-head-right">
-          <CardStyleSwitch />
-          <span className="card-count">{t('cardOf', { n: index + 1, total })}</span>
-        </span>
-      </header>
-      <Presenter ev={ev} format={format} done={!!result} />
-      <SourceDoc ev={ev} state={state} format={format} title={text.title} text={text.text} docNo={docNumber(ev, state.turn)} />
-      <SayingBlock id={ev.saying} />
-      {!result ? (
-        <div className="choices">
-          {choices.map((c) => {
-            const touched = choiceMeters(c);
-            return (
-              <button
-                key={c.id}
-                className={`choice ${hover === c.id ? 'hovered' : ''}`}
-                onClick={() => onChoose(c.id)}
-                onMouseEnter={() => setHover(c.id)}
-                onMouseLeave={() => setHover(null)}
-                onFocus={() => setHover(c.id)}
-                onBlur={() => setHover(null)}
-              >
-                <span>
-                  {phone && <b className="you-tag">{L().scene.formats.phone.you}: </b>}
-                  {text.choices[c.id]?.label ?? c.id}
-                </span>
-                <span className={`hint ${hover === c.id ? 'show' : ''}`} aria-label={t('affects')}>
-                  {c.gamble && <i className="gamble">?</i>}
-                  {touched.map((k) => (
-                    <b key={k} style={{ background: METER_COLOR[k] }} title={L().meters[k].name}>
-                      {METER_GLYPH[k]}
-                    </b>
-                  ))}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="result">
-          {result.passage && (
-            <span className={`stamp ${result.passage}`}>
-              {result.passage === 'forced' ? t('passedForced') : result.passage === 'consensus' ? t('passedConsensus') : t('passedUnopposed')}
-            </span>
-          )}
-          <p className="result-choice">“{chosen?.label}”</p>
-          <p>{result.outcome === 'failure' ? chosen?.failResult ?? chosen?.result : chosen?.result}</p>
-          <Deltas deltas={result.deltas} />
-          <button className="btn primary" onClick={onNext} autoFocus>
-            {t('next')}
-          </button>
-        </div>
-      )}
-      {state.phase === 'turn' && !phone && <TableScene state={state} ev={ev} choice={focused} vote={vote} live={!result} />}
-    </article>
-  );
+  return <BravoCard ev={ev} state={state} index={index} total={total} result={result} onChoose={onChoose} onNext={onNext} />;
 }
 
 // ------------------------------------------------------------------ vote modal
