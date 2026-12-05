@@ -4106,3 +4106,22 @@ button:disabled {
 .bravo-seat.plate-low .plate {
   bottom: -9%;
 }
+/* the Great Hall: a bloc is a section of the front rows */
+.bravo-room.crowd .bravo-seat {
+  width: 12cqw;
+  height: 11cqw;
+  transform: translate(-50%, -40%);
+}
+.bravo-room.crowd .bravo-seat .glow {
+  inset: 0;
+  filter: blur(2cqw);
+}
+.bravo-room.crowd .bravo-bubble.second {
+  top: calc(var(--y) - 50%);
+}
+.bravo-room.crowd .bravo-bubble.second::after {
+  top: auto;
+  bottom: -11px;
+  border-bottom: 6px solid transparent;
+  border-top: 9px solid #2a1a14;
+}

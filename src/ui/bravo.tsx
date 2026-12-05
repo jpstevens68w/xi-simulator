@@ -14,7 +14,7 @@ import { SourceDoc, hash, interjections } from './scene';
 import { CardStyleSwitch } from './CardStyleSwitch';
 
 type Seat = { bloc: BlocKey; x: number; y: number; plateUp?: boolean; plateLow?: boolean };
-type Room = { military?: boolean; art: string; seats: Seat[]; mic: { x: number; y: number }; window: { x: number; y: number; w: number; h: number }; speaker: number };
+type Room = { military?: boolean; crowd?: boolean; art: string; seats: Seat[]; mic: { x: number; y: number }; window: { x: number; y: number; w: number; h: number }; speaker: number };
 
 /** From 15 November 2012: your chair at the head of the table. Seat positions are where heads are, in percent of the image. */
 const HEAD_OF_TABLE: Room = {
@@ -78,6 +78,23 @@ const JINGXI: Room = {
   mic: { x: 49.5, y: 73 },
   window: { x: 79, y: 2, w: 21, h: 40 },
   speaker: 0,
+};
+
+/** The Great Hall of the People, from the rostrum: blocs are sections of the front rows, not single people. */
+const GREAT_HALL: Room = {
+  crowd: true,
+  art: './scene/great-hall.webp',
+  seats: [
+    { bloc: 'tuanpai', x: 15, y: 64 },
+    { bloc: 'pla', x: 30, y: 64 }, // the delegate in uniform
+    { bloc: 'princelings', x: 45, y: 63 },
+    { bloc: 'xi', x: 60, y: 63 },
+    { bloc: 'jiang', x: 75, y: 63 },
+    { bloc: 'security', x: 89, y: 63 },
+  ],
+  mic: { x: 50, y: 72 },
+  window: { x: 0, y: 0, w: 0, h: 0 },
+  speaker: 2,
 };
 
 /** The red phone: your office after midnight. Nobody else is in the room; the handset is where you answer. */
@@ -148,7 +165,7 @@ export function BravoCard({
   const b = L().scene.bravo;
   // Before you take office you advise from a side seat; afterwards the chair is yours.
   const advising = state.phase === 'prologue' || ev.meeting === 'prologue';
-  const room = advising ? SIDE_SEAT : phone ? RED_PHONE : meeting === 'cmc' ? CMC : meeting === 'plenum' || meeting === 'cewc' ? JINGXI : HEAD_OF_TABLE;
+  const room = advising ? SIDE_SEAT : phone ? RED_PHONE : meeting === 'cmc' ? CMC : meeting === 'plenum' || meeting === 'cewc' ? JINGXI : meeting === 'congress' || meeting === 'two_sessions' ? GREAT_HALL : HEAD_OF_TABLE;
   const SEATS = room.seats;
   const [moving, setMoving] = useState(() => !advising && !phone && !seated && state.turn === 0 && index === 0 && !result);
   useEffect(() => {
@@ -211,8 +228,8 @@ export function BravoCard({
         </span>
       </header>
 
-      <div className={`bravo-room ${phone ? 'office' : ''} ${spot ? 'lit' : ''} ${advising ? 'advising' : ''} ${moving ? 'moving' : ''}`} aria-label={t('aroundTable')}>
-        <img className="bravo-art" src={room.art} alt={advising ? b.advise.alt : phone ? b.phone.alt : meeting === 'cmc' ? b.cmcAlt : meeting === 'plenum' || meeting === 'cewc' ? b.jingxiAlt : b.alt} draggable={false} />
+      <div className={`bravo-room ${phone ? 'office' : ''} ${spot ? 'lit' : ''} ${advising ? 'advising' : ''} ${moving ? 'moving' : ''} ${room.crowd ? 'crowd' : ''}`} aria-label={t('aroundTable')}>
+        <img className="bravo-art" src={room.art} alt={advising ? b.advise.alt : phone ? b.phone.alt : meeting === 'cmc' ? b.cmcAlt : meeting === 'plenum' || meeting === 'cewc' ? b.jingxiAlt : meeting === 'congress' || meeting === 'two_sessions' ? b.hallAlt : b.alt} draggable={false} />
         <div
           className={`bravo-window ${smog ? 'smog' : ''}`}
           aria-hidden
