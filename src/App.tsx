@@ -322,7 +322,8 @@ export default function App() {
   return (
     <div className="app">
       {header}
-      {!showEnd && (
+      {/* In the quarter board the meters sit in the centre column (see .board > .dashboard), so both side columns start at the top. */}
+      {!showEnd && (prologue || game.phase === 'plan') && (
         <div className="dashboard">
           <MeterBar meters={game.meters} flash={flash} />
           {!prologue && <StatusStrip state={game} />}
@@ -353,6 +354,12 @@ export default function App() {
         />
       ) : (
         <main className={`board ${prologue ? 'prologue' : 'with-line'}`}>
+          {!prologue && (
+            <div className="dashboard">
+              <MeterBar meters={game.meters} flash={flash} />
+              <StatusStrip state={game} />
+            </div>
+          )}
           {!prologue && (
             <aside className="side-line" aria-label={t('tabLine')}>
               <button className="btn primary wide line-advance" onClick={finishQuarter} disabled={!handComplete(game) || !!current}>

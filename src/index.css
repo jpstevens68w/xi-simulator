@@ -315,6 +315,29 @@ button:disabled {
 }
 .board.with-line {
   grid-template-columns: 260px minmax(0, 1fr) 340px;
+  grid-template-rows: auto 1fr;
+}
+/* The meters sit in the centre column over the card; both side columns start at the top. */
+.board.with-line > .dashboard {
+  grid-column: 2;
+  grid-row: 1;
+  margin-bottom: 0;
+}
+.board.with-line > .stage {
+  grid-column: 2;
+  grid-row: 2;
+}
+.board.with-line > .side-line {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+.board.with-line > .side {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+/* Narrow centre column: chip labels may wrap to two lines. */
+.board.with-line > .dashboard .chip-label {
+  line-height: 1.1;
 }
 .side-line {
   position: sticky;
@@ -348,29 +371,34 @@ button:disabled {
   }
   /* The left column's pieces join the main column: button and Your Line above the card, the saying below it. */
   .board.with-line {
-    grid-template-rows: auto auto auto 1fr;
+    grid-template-rows: auto auto auto auto 1fr;
   }
-  .side-line {
+  .board.with-line > .side-line {
     display: contents;
+  }
+  .board.with-line > .dashboard {
+    grid-column: 1;
+    grid-row: 1;
   }
   .side-line > * {
     grid-column: 1;
   }
   .side-line > .line-advance {
-    grid-row: 1;
-  }
-  .side-line > .axes-panel {
     grid-row: 2;
   }
-  .board.with-line > .stage {
+  .side-line > .axes-panel {
     grid-row: 3;
   }
-  .side-line > .line-saying {
+  .board.with-line > .stage {
+    grid-column: 1;
     grid-row: 4;
+  }
+  .side-line > .line-saying {
+    grid-row: 5;
   }
   .board.with-line > .side {
     grid-column: 2;
-    grid-row: 1 / span 4;
+    grid-row: 1 / span 5;
   }
   /* Compact strip: the three axes side by side so the card stays near the top. */
   .side-line .axes-panel {
@@ -1046,11 +1074,15 @@ button:disabled {
   .board.with-line {
     grid-template-rows: none;
   }
+  .board.with-line > .dashboard,
   .board.with-line > .stage,
   .board.with-line > .side,
   .board.with-line > .side-line > * {
     grid-column: 1;
     grid-row: auto;
+  }
+  .board.with-line > .dashboard {
+    order: -2;
   }
   .board.with-line > .stage {
     order: -1;
