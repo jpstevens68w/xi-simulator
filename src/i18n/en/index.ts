@@ -13,6 +13,7 @@ import { quips, stanceLines } from './quips';
 import { quips4 } from './quips4';
 import { intrigueEvents, intrigueUi } from './intrigue';
 import { quipsIntrigue } from './quipsIntrigue';
+import { phoneEvents, phoneUi, quipsPhone } from './phone';
 import { headlines } from './headlines';
 import { economy } from './economy';
 import { cadreHeirs, provinces } from './provinces';
@@ -377,8 +378,9 @@ export const en = {
   },
   taiwan,
   scene,
-  quips: { ...quips, ...quips4, ...quipsIntrigue },
+  quips: { ...quips, ...quips4, ...quipsIntrigue, ...quipsPhone },
   intrigue: intrigueUi,
+  phone: phoneUi,
   stanceLines,
   headlines,
   heirs: { ...heirs, ...cadreHeirs },
@@ -456,7 +458,7 @@ export const en = {
     blue_skies: { name: 'Blue Skies', desc: 'Declare war on pollution and sign a climate pledge.' },
     rejuvenated: { name: 'Rejuvenated', desc: 'Earn the Great Rejuvenation ending.' },
   },
-  events: { ...events, ...events2, ...events3, ...events4, ...intrigueEvents },
+  events: { ...events, ...events2, ...events3, ...events4, ...intrigueEvents, ...phoneEvents },
   diplomacy,
   economy,
 };

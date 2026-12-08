@@ -3,16 +3,20 @@ import { Rng, seedFrom } from './rng';
 import { CONTENT_END_TURN, FINAL_TURN, turnToDate } from './calendar';
 import { AXES, BLOCS, METERS, ORGANS, REGIONS } from './types';
 import type {
-  Axes, BlocKey, Choice, Effects, EventDef, GameState, Meters, NewsItem, OrganKey, Outcome, PendingVote,
+  Axes, BlocKey, Choice, Effects, EventDef, GameState, Meters, NewsItem, OrganKey, Outcome, PendingVote, PromiseKind,
 } from './types';
 import {
   applyHeir, dossierQuarter, newNotesNews, notesOpen, infoQuarter, statecraftDefaults, straitQuarter, strikeRisks, successionCoupTerm, successionQuarter,
 } from './statecraft';
 import { cushionShock, taiwanQuarter } from './taiwan';
 import { cushionShock as economyCushion, economyDefaults, economyQuarter } from './economy';
-import { newProvinces, provincesCoupTerm, provincesQuarter } from './provinces';
+import { newProvinces, postsByBloc, provincesCoupTerm, provincesQuarter } from './provinces';
 import { applyIntrigue, inNormalPool, intrigueCoupTerm, intrigueDefaults, intrigueQuarter, pickIntrigue, resolveIntrigue, ripenChains, rollTruth } from './intrigue';
 import { DOSSIER } from '../content/statecraft';
+import {
+  askIntel, breakWord, canWiretap, spendPledges, intelBlock, intelTargets, isPledged, makeDeal, offerBlock, phoneDefaults, phoneQuarter, pickIncoming, resolvePlot, wiretap as tapLines,
+} from './phone';
+import type { IntelTarget } from './phone';
 import { diplomacyDefaults, diplomacyQuarter, resetDiplomacyQuarter } from './diplomacy';
 import type { ContentPack } from './content';
 import { defaultContent } from './content';
@@ -112,6 +116,11 @@ export function blocStance(state: GameState, o: Outcome, b: BlocKey): number {
   return blocDelta(o, b) + axisGain;
 }
 
+/** Blocs that would object to this choice but hold their tongue because of a red-phone deal. */
+export function quietedBy(state: GameState, choice: Choice): BlocKey[] {
+  return BLOCS.filter((b) => b !== 'elders' && isPledged(state, b) && blocStance(state, choice, b) <= -3);
+}
+
 export function analyzeChoice(state: GameState, eventId: string, choice: Choice): PendingVote {
   const supporters: BlocKey[] = [];
   const opponents: BlocKey[] = [];
@@ -119,7 +128,8 @@ export function analyzeChoice(state: GameState, eventId: string, choice: Choice)
     if (b === 'elders') continue; // elders are not in the room; they judge at Beidaihe
     const s = blocStance(state, choice, b);
     if (s >= 3) supporters.push(b);
-    else if (s <= -3) opponents.push(b);
+    // A bloc that took a deal on the red phone keeps quiet this quarter.
+    else if (s <= -3 && !isPledged(state, b)) opponents.push(b);
   }
   const opposing = opponents.reduce((s, b) => s + state.blocs[b].strength, 0);
   return { eventId, choiceId: choice.id, supporters, opponents, consensusCost: Math.ceil(opposing * CAPITAL.consensusPerStrength) };
@@ -203,6 +213,7 @@ export function newGame(seedInput: string | number = Date.now(), content: Conten
     economy: economyDefaults(),
     provinces: newProvinces(),
     intrigue: intrigueDefaults(seed),
+    phone: phoneDefaults(),
   };
   return dealHand(base, content);
 }
@@ -264,7 +275,7 @@ export function dealHand(state: GameState, content: ContentPack = defaultContent
   const rng = new Rng(s.rng);
   ripenChains(s);
   const eligible = content.events.filter((e) => isEligible(e, s));
-  const pool = eligible.filter(inNormalPool);
+  const pool = eligible.filter((e) => inNormalPool(e) && !e.phone);
   // Intrigue follow-ups (comebacks, ultimatums, the rival's next move) have open-ended windows, but they are overdue
   // the moment they ripen: rank them just behind items that must be settled this quarter.
   const due = (e: EventDef) => (e.intrigue && e.to > s.turn ? s.turn + 0.5 : e.to);
@@ -291,6 +302,12 @@ export function dealHand(state: GameState, content: ContentPack = defaultContent
       const i = hand.map((e) => e.priority !== 'must').lastIndexOf(true);
       if (i >= 0) hand[i] = whisper;
     }
+  }
+  // An incoming call on the red phone takes an optional card's place, so it never lengthens the quarter.
+  const incoming = pickIncoming(s, rng, eligible);
+  if (incoming) {
+    const i = hand.map((e) => e.priority !== 'must' && !e.intrigue).lastIndexOf(true);
+    if (i >= 0) hand[i] = incoming;
   }
   // The Beidaihe retreat sits on top of the quarter's agenda every summer.
   hand.push(...eligible.filter((e) => e.intrigue?.kind === 'beidaihe'));
@@ -368,6 +385,8 @@ export function cancelVote(state: GameState): GameState {
 function enact(state: GameState, eventId: string, choice: Choice, passage: 'consensus' | 'forced' | 'unopposed', content: ContentPack): GameState {
   const s = clone(state);
   s.vote = null;
+  // A bloc that promised on the red phone to stay quiet does so once; then the deal is spent.
+  if (s.phase === 'turn') spendPledges(s, quietedBy(state, choice));
   const before = s.meters;
   applyOutcome(s, choice);
   if (choice.gamble) {
@@ -382,6 +401,15 @@ function enact(state: GameState, eventId: string, choice: Choice, passage: 'cons
     const rng = new Rng(s.rng);
     resolveIntrigue(s, ev!, choice, rng, applyOutcome);
     s.rng = rng.state;
+    // Striking at a bloc you promised to go easy on breaks your word.
+    if (choice.play === 'strike' && ev?.intrigue?.subject) breakWord(s, 'leniency', ev.intrigue.subject);
+  }
+  const plot = ev?.phone?.kind === 'plot' ? s.phone.plot : null;
+  if (plot && choice.plot) {
+    const rng = new Rng(s.rng);
+    resolvePlot(s, ev!, choice, rng, applyOutcome);
+    s.rng = rng.state;
+    if (choice.plot !== 'report') breakWord(s, 'leniency', choice.plot === 'join' ? plot.against : plot.by);
   }
   s.resolved[eventId] = choice.id;
   if (eventId.startsWith('speech_')) s.speeches[eventId] = choice.id;
@@ -392,7 +420,12 @@ function enact(state: GameState, eventId: string, choice: Choice, passage: 'cons
     key: eventId,
     turn: s.turn,
     deltas: diffMeters(before, s.meters),
-    data: { choice: choice.id, passage, ...(s.outcomes[eventId] ? { outcome: s.outcomes[eventId] } : {}) },
+    data: {
+      choice: choice.id,
+      passage,
+      ...(s.outcomes[eventId] ? { outcome: s.outcomes[eventId] } : {}),
+      ...(plot ? { plotter: plot.by, target: plot.against } : {}),
+    },
   });
   return checkLoss(s, content);
 }
@@ -403,24 +436,52 @@ export function handComplete(state: GameState): boolean {
 
 // ------------------------------------------------------------------ actions: red phone, appointments, purges
 
-export type CallKind = 'deal' | 'warn';
+export type CallKind = 'deal' | 'warn' | 'intel';
 
-export function canCall(state: GameState, kind: CallKind): boolean {
-  return state.phase === 'turn' && state.calls > 0 && (kind === 'warn' || state.capital >= CAPITAL.callCost);
+export function canCall(state: GameState, kind: CallKind, bloc?: BlocKey, offer: PromiseKind = 'ministry'): boolean {
+  if (state.phase !== 'turn' || state.calls <= 0) return false;
+  if (!bloc) return kind !== 'deal' || state.capital >= CAPITAL.callCost;
+  if (bloc === 'xi') return false;
+  if (kind === 'deal') return offerBlock(state, bloc, offer, postsByBloc(state)[bloc] ?? 0) === null;
+  if (kind === 'intel') return intelBlock(state, bloc) === null && intelTargets(state, bloc).length > 0;
+  return answersBloc(state, bloc);
 }
 
-/** A private call on the red phone. A deal buys goodwill. A warning works only if you hold something on them. */
-export function phoneCall(state: GameState, bloc: BlocKey, kind: CallKind): GameState {
-  if (!canCall(state, kind) || bloc === 'xi') return state;
+const answersBloc = (state: GameState, bloc: BlocKey) => offerBlock(state, bloc, 'leniency') !== 'silent';
+
+/**
+ * A call on the red phone. A deal: offer a bloc a provincial post kept, a ministry, or leniency, and it stays quiet on
+ * this quarter's votes (keep your word, or it remembers). Intel: ask a friendly chief about a whisper or another bloc's
+ * aim (they may lie). A warning works only if you hold something on them. A bloc that has stopped trusting you lets it ring.
+ */
+export function phoneCall(
+  state: GameState,
+  bloc: BlocKey,
+  kind: CallKind,
+  arg?: PromiseKind | IntelTarget,
+  content: ContentPack = defaultContent,
+): GameState {
+  const offer = kind === 'deal' ? ((arg as PromiseKind | undefined) ?? 'ministry') : undefined;
+  if (!canCall(state, kind, bloc, offer)) return state;
   const s = clone(state);
+  s.phone ??= phoneDefaults();
   s.calls -= 1;
+  if (kind === 'deal') {
+    makeDeal(s, bloc, offer!);
+    return s;
+  }
+  if (kind === 'intel') {
+    const targets = intelTargets(s, bloc);
+    const want = arg as IntelTarget | undefined;
+    const target = targets.find((t) => JSON.stringify(t) === JSON.stringify(want)) ?? targets[0];
+    const rng = new Rng(s.rng);
+    askIntel(s, bloc, target, rng, (id) => findEvent(id, content)?.intrigue?.subject);
+    s.rng = rng.state;
+    return s;
+  }
   const b = s.blocs[bloc];
   let result: string;
-  if (kind === 'deal') {
-    s.capital -= CAPITAL.callCost;
-    b.attitude = Math.round(clamp(b.attitude + 12, -100, 100));
-    result = 'deal';
-  } else if (b.dirt >= 50) {
+  if (b.dirt >= 50) {
     b.attitude = Math.round(clamp(b.attitude + 10, -100, 100));
     s.backlash += 2;
     result = 'warn_folds';
@@ -430,6 +491,18 @@ export function phoneCall(state: GameState, bloc: BlocKey, kind: CallKind): Game
     result = 'warn_backfires';
   }
   s.pending.push({ kind: 'action', key: `call_${result}`, turn: s.turn, data: { bloc } });
+  return s;
+}
+
+/** Tap the lines between the two least friendly blocs. Uses one of the quarter's calls. */
+export function wiretap(state: GameState): GameState {
+  if (!canWiretap(state)) return state;
+  const s = clone(state);
+  s.phone ??= phoneDefaults();
+  s.calls -= 1;
+  const rng = new Rng(s.rng);
+  tapLines(s, rng);
+  s.rng = rng.state;
   return s;
 }
 
@@ -456,6 +529,7 @@ export function appoint(state: GameState, organ: OrganKey): GameState {
   s.capital -= CAPITAL.appointCost;
   s.organs[organ] = true;
   s.backlash += 4;
+  breakWord(s, 'ministry', ORGAN_OWNER[organ]);
   const owner = s.blocs[ORGAN_OWNER[organ]];
   owner.attitude = Math.round(clamp(owner.attitude - 8, -100, 100));
   s.pending.push({ kind: 'action', key: 'appoint', turn: s.turn, data: { organ } });
@@ -480,6 +554,7 @@ export function purge(state: GameState, bloc: BlocKey, content: ContentPack = de
   s.strikeTurns = [...s.strikeTurns.filter((t) => s.turn - t < DOSSIER.window), s.turn];
   const notesBefore = notesOpen(s, bloc);
   s.investigations = { ...s.investigations, [bloc]: (s.investigations[bloc] ?? 0) + 1 };
+  breakWord(s, 'leniency', bloc);
   // A strike on thin evidence looks like a vendetta; strikes in quick succession make everyone feel next.
   if (risks.premature || risks.tooSoon) {
     const loss = DOSSIER.closeRanks * (Number(risks.premature) + Number(risks.tooSoon));
@@ -580,6 +655,7 @@ function simulateQuarter(s: GameState, rng: Rng, content: ContentPack): NewsItem
   news.push(...economyQuarter(s, rng));
   news.push(...provincesQuarter(s, rng));
   news.push(...intrigueQuarter(s));
+  news.push(...phoneQuarter(s));
   const burst = infoQuarter(s, moodBefore, rng);
   if (burst) news.push(burst);
   return news;

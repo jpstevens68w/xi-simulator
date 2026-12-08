@@ -14,6 +14,7 @@ import { CAPITAL } from '../content/politics';
 import type { SpeechOccasion } from '../content/speeches';
 import { L, fmt, t } from '../i18n';
 import { agendaId, grudgeTarget } from '../engine/intrigue';
+import { AgendaTip } from './phone';
 import { BLOC_COLOR, blocName } from './components';
 
 const r = Math.round;
@@ -419,6 +420,7 @@ function AgendaSection({ state, bloc }: { state: GameState; bloc: BlocKey }) {
       ) : (
         <Redacted hint={ui.agendaLocked} />
       )}
+      <AgendaTip state={state} bloc={bloc} />
     </section>
   );
 }

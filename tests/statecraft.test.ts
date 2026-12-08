@@ -20,10 +20,12 @@ function start(seed: number | string = 1): GameState {
 function quarter(s: GameState): GameState {
   for (const id of s.hand) {
     if (s.resolved[id]) continue;
+    // A card can end the game mid-quarter (a meter hits zero).
+    if (s.phase !== 'turn') return s;
     s = chooseOption(s, id, findEvent(id)!.choices[0].id);
     if (s.vote) s = { ...s, vote: null, resolved: { ...s.resolved, [id]: findEvent(id)!.choices[0].id } };
   }
-  return endTurn(s);
+  return s.phase === 'turn' ? endTurn(s) : s;
 }
 
 describe('information control', () => {
