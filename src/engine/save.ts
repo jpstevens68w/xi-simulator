@@ -26,7 +26,7 @@ export function deserialize(raw: string): GameState | null {
     const data = JSON.parse(raw);
     if (!data || data.version !== 2 || !data.meters || !Array.isArray(data.history)) return null;
     // Saves from before the v3 systems get their starting values.
-    const state = { ...statecraftDefaults(), provinces: newProvinces(), ...data, diplomacy: { ...diplomacyDefaults(), ...data.diplomacy } } as GameState;
+    const state = { ...statecraftDefaults(), provinces: newProvinces(), endYear: 2035, ...data, diplomacy: { ...diplomacyDefaults(), ...data.diplomacy } } as GameState;
     state.economy = { ...economyDefaults(), ...data.economy };
     state.intrigue = { ...intrigueDefaults(state.seed ?? 0), ...data.intrigue };
     // Saves made on a Five-Year Plan screen (removed): pick up in that quarter with a fresh hand.

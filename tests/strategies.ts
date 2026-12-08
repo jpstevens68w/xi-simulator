@@ -1,3 +1,4 @@
+import type { EndYear } from '../src/engine/calendar';
 import { canNameHeir, nameHeir, setDossierFocus, strikeRisks } from '../src/engine/statecraft';
 import { AXES, BLOCS, METERS } from '../src/engine/types';
 import type { Axes, GameState } from '../src/engine/types';
@@ -136,8 +137,8 @@ export const hawkActor = straitActor(['joint_sword', 'air_incursions', 'rare_ear
 export const doveActor = straitActor(['summit', 'kmt_forum', 'trade_perks', 'hotline', 'influence_ops', 'cips', 'stockpile_oil', 'soybeans']);
 
 /** `_plan` and `_planAct` drove the Five-Year Plan screens, which are gone; kept so the balance table's rows stay the same. */
-export function play(seed: number | string, pick: Picker, _plan: Planner = keepAxes, vote: VotePolicy = preferConsensus, act: Actor = passiveActor, _planAct: Actor = passiveActor): GameState {
-  let s = newGame(seed);
+export function play(seed: number | string, pick: Picker, _plan: Planner = keepAxes, vote: VotePolicy = preferConsensus, act: Actor = passiveActor, _planAct: Actor = passiveActor, endYear: EndYear = 2035): GameState {
+  let s = newGame(seed, undefined, endYear);
   for (const id of s.hand) s = chooseOption(s, id, pick(s, id));
   s = finishPrologue(s);
   let guard = 0;

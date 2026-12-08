@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { AXES } from '../engine/types';
 import type { GameState } from '../engine/types';
-import { turnToDate, FINAL_TURN } from '../engine/calendar';
+import { END_YEARS, endYearOf, finalTurn, turnToDate } from '../engine/calendar';
+import type { EndYear } from '../engine/calendar';
 import { defaultContent } from '../engine/content';
 import { scoreBreakdown } from '../engine/scoring';
 import { ACHIEVEMENTS } from '../engine/achievements';
 import { verdict } from '../engine/verdict';
-import { L, dateLabel, t } from '../i18n';
+import { L, dateLabel, fmt, t } from '../i18n';
 import { AxisRow, DoctrineTag, MeterChart, SayingBlock } from './components';
 import { ComicPanel } from './Comic';
 
@@ -16,6 +17,7 @@ export function TitleScreen({
   canContinue,
   canLoad,
   unlocked,
+  endYear: initialEndYear,
   onNew,
   onContinue,
   onLoad,
@@ -23,11 +25,14 @@ export function TitleScreen({
   canContinue: boolean;
   canLoad: boolean;
   unlocked: string[];
-  onNew: (seed: string) => void;
+  /** The game length picked last time. */
+  endYear: EndYear;
+  onNew: (seed: string, endYear: EndYear) => void;
   onContinue: () => void;
   onLoad: () => void;
 }) {
   const [seed, setSeed] = useState('');
+  const [endYear, setEndYear] = useState<EndYear>(initialEndYear);
   return (
     <main className="title-screen">
       <div className="poster">
@@ -46,7 +51,17 @@ export function TitleScreen({
               {t('continue')}
             </button>
           )}
-          <button className="btn gold" onClick={() => onNew(seed.trim())}>
+          <fieldset className="length-pick">
+            <legend>{t('lengthLabel')}</legend>
+            {END_YEARS.map((y) => (
+              <label key={y} className={endYear === y ? 'on' : undefined}>
+                <input type="radio" name="end-year" value={y} checked={endYear === y} onChange={() => setEndYear(y)} />
+                <strong>{t(y === 2022 ? 'length2022' : 'length2035')}</strong>
+                <small>{t(y === 2022 ? 'length2022Note' : 'length2035Note')}</small>
+              </label>
+            ))}
+          </fieldset>
+          <button className="btn gold" onClick={() => onNew(seed.trim(), endYear)}>
             {t('newGame')}
           </button>
           {canLoad && (
@@ -112,12 +127,27 @@ export function PrologueStory({ onDone, onSkip }: { onDone: () => void; onSkip: 
 /** Ending images that already carry their title in the artwork. */
 const TITLED_ART = ['revolt', 'isolation', 'sidelined'];
 
-export function EndScreen({ state, newly, unlocked, onRestart }: { state: GameState; newly: string[]; unlocked: string[]; onRestart: () => void }) {
+export function EndScreen({
+  state,
+  newly,
+  unlocked,
+  onRestart,
+  onContinue,
+}: {
+  state: GameState;
+  newly: string[];
+  unlocked: string[];
+  onRestart: () => void;
+  /** Offered after winning the short game: play on to 2035. */
+  onContinue?: () => void;
+}) {
   const ending = state.ending!;
   const def = defaultContent.endings.find((e) => e.id === ending.id);
-  const text = L().endings[ending.id as keyof Loc['endings']];
+  const year = endYearOf(state);
+  const shortWin = def?.kind === 'win' && year === 2022;
+  const text = (shortWin && L().endingsShort[ending.id as keyof Loc['endingsShort']]) || L().endings[ending.id as keyof Loc['endings']];
   const sb = scoreBreakdown(state, defaultContent);
-  const last = turnToDate(Math.min(Math.max(state.turn, 0), FINAL_TURN));
+  const last = turnToDate(Math.min(Math.max(state.turn, 0), finalTurn(state)));
   const [artFailed, setArtFailed] = useState(false);
   return (
     <main className="end-screen">
@@ -127,7 +157,7 @@ export function EndScreen({ state, newly, unlocked, onRestart }: { state: GameSt
             <img src={`./endings/${ending.id}.webp`} alt={text.title} onError={() => setArtFailed(true)} />
           </figure>
         )}
-        <span className="eyebrow">{def?.kind === 'win' ? t('victory') : t('gameOver')}</span>
+        <span className="eyebrow">{def?.kind === 'win' ? t('victory', { year }) : t('gameOver')}</span>
         <h1 className={!artFailed && TITLED_ART.includes(ending.id) ? 'sr-only' : undefined}>{text.title}</h1>
         <p className="ending-text">{text.text}</p>
         <div className="score">
@@ -175,9 +205,19 @@ export function EndScreen({ state, newly, unlocked, onRestart }: { state: GameSt
           })}
         </ul>
       </section>
-      <button className="btn primary big" onClick={onRestart}>
-        {t('playAgain')}
-      </button>
+      <div className="end-actions">
+        {shortWin && onContinue && (
+          <div className="continue-on">
+            <button className="btn gold big" onClick={onContinue}>
+              {t('continueTo2035')}
+            </button>
+            <p className="small">{t('continueTo2035Note')}</p>
+          </div>
+        )}
+        <button className="btn primary big" onClick={onRestart}>
+          {t('playAgain')}
+        </button>
+      </div>
     </main>
   );
 }
@@ -197,7 +237,7 @@ function Verdict({ state }: { state: GameState }) {
         </article>
         <article className="verdict-scholar">
           <h4>{t('verdictScholar')}</h4>
-          <p>{v.scholar.map((k) => text.scholar[k as keyof typeof text.scholar]).join(' ')}</p>
+          <p>{v.scholar.map((k) => fmt(text.scholar[k as keyof typeof text.scholar], { year: endYearOf(state) })).join(' ')}</p>
         </article>
       </div>
     </section>
