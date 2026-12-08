@@ -17,7 +17,8 @@ import './quips.css';
 import { CharacterFace } from './Portrait';
 
 type Seat = { bloc: BlocKey; x: number; y: number; plateUp?: boolean; plateLow?: boolean };
-type Room = { military?: boolean; crowd?: boolean; art: string; seats: Seat[]; mic: { x: number; y: number }; window: { x: number; y: number; w: number; h: number }; speaker: number };
+/** `proxy`: the people at the table are not the blocs themselves but speak for them (the Beidaihe elders). */
+type Room = { military?: boolean; crowd?: boolean; proxy?: boolean; art: string; seats: Seat[]; mic: { x: number; y: number }; window: { x: number; y: number; w: number; h: number }; speaker: number };
 
 /** From 15 November 2012: your chair at the head of the table. Seat positions are where heads are, in percent of the image. */
 const HEAD_OF_TABLE: Room = {
@@ -91,6 +92,7 @@ const JINGXI: Room = {
  * speaks for the elders as a whole and holds no seat. Figures are generic retired cadres, never named people.
  */
 const BEIDAIHE: Room = {
+  proxy: true,
   art: './scene/beidaihe.webp',
   seats: [
     { bloc: 'security', x: 7, y: 40 }, // far left, glasses, hands folded
@@ -334,6 +336,7 @@ export function BravoCard({
                   {st === 'support' ? t('sceneAgreed') : st === 'oppose' ? '!' : st === 'silent' ? '…' : ''}
                 </span>
                 <span className="plate">
+                  {room.proxy && <small className="plate-for">{t('sceneSpeaksFor')}</small>}
                   {L().blocs[s.bloc].name} <i>{Math.round(state.blocs[s.bloc].strength)}%</i>
                 </span>
                 {inspect === s.bloc && (

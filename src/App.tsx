@@ -63,6 +63,8 @@ export default function App() {
   const [acked, setAcked] = useState<string[]>([]);
   const [flash, setFlash] = useState<Effects | undefined>();
   const [toast, setToast] = useState<string | null>(null);
+  // On phones, Your Line and the meeting's saying fold away behind a button (see .line-folded in index.css).
+  const [lineOpen, setLineOpen] = useState(false);
   const [muted, setMuted] = useState(() => storage.getItem(MUTE_KEY) === '1');
   const [unlocked, setUnlocked] = useState<string[]>(() => loadAchievements(storage));
   const [newly, setNewly] = useState<string[]>([]);
@@ -349,7 +351,7 @@ export default function App() {
           }}
         />
       ) : (
-        <main className={`board ${prologue ? 'prologue' : 'with-line'}`}>
+        <main className={`board ${prologue ? 'prologue' : 'with-line'} ${lineOpen ? '' : 'line-folded'}`}>
           {!prologue && (
             <div className="dashboard">
               <MeterBar meters={game.meters} flash={flash} />
@@ -362,7 +364,16 @@ export default function App() {
                 {brand}
                 {tools}
               </header>
-              <div className="panel date-panel">{dateBlock}</div>
+              <div className="panel date-panel">
+                {dateBlock}
+                <button className="btn small line-toggle" aria-expanded={lineOpen} onClick={() => {
+                    setLineOpen(!lineOpen);
+                    // On a phone Your Line sits under the card, so bring it into view when it opens.
+                    if (!lineOpen) requestAnimationFrame(() => document.querySelector('.side-line .axes-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+                  }}>
+                  {t('tabLine')} <span lang="zh">路线</span> {lineOpen ? '▴' : '▾'}
+                </button>
+              </div>
               <AxesPanel state={game} showWorld={false} />
               {current?.saying && (
                 <div className="panel line-saying">

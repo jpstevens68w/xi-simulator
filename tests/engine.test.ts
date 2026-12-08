@@ -128,7 +128,7 @@ describe('content integrity', () => {
     for (const o of ORGANS) expect(en.organs[o]).toBeDefined();
     for (const s of defaultContent.shocks) expect(en.shocks[s.id as keyof typeof en.shocks]).toBeDefined();
     for (const e of defaultContent.endings) expect(en.endings[e.id as keyof typeof en.endings]).toBeDefined();
-    expect(defaultContent.endings.filter((e) => e.kind === 'win').length).toBe(3);
+    expect(defaultContent.endings.filter((e) => e.kind === 'win').length).toBe(4);
     for (const m of [...METERS, 'coup']) expect(defaultContent.endings.find((e) => e.cause === m), m).toBeDefined();
     for (const p of en.prologue) expect(SAYINGS[p.saying], p.saying).toBeDefined();
   });

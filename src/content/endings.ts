@@ -13,6 +13,8 @@ export const ENDINGS: EndingDef[] = [
 
   { id: 'rejuvenation', kind: 'win', minScore: 74 },
   { id: 'moderately_prosperous', kind: 'win', minScore: 45 },
+  // Survive on the hard line without reaching Rejuvenation: its own ending instead of the middle two.
+  { id: 'new_era', kind: 'win', minScore: 30, maxScore: 73, requiresHardLine: true },
   { id: 'middle_income_trap', kind: 'win', minScore: 0 },
 ];
 

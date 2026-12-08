@@ -2,6 +2,7 @@ import { METERS } from './types';
 import type { EndingDef, GameState } from './types';
 import type { ContentPack } from './content';
 import { FINAL_TURN } from './calendar';
+import { heldHardLine } from './hardline';
 
 export interface ScoreBreakdown {
   prosperity: number;
@@ -46,7 +47,15 @@ export function pickWinEnding(score: number, state: GameState, content: ContentP
   const wins = content.endings
     .filter((e) => e.kind === 'win')
     .sort((a, b) => (b.minScore ?? 0) - (a.minScore ?? 0));
-  const special = wins.find((e) => e.requiresFlags && e.requiresFlags.every((f) => state.flags.includes(f)) && score >= (e.minScore ?? 0));
+  const isSpecial = (e: EndingDef) => !!e.requiresFlags || !!e.requiresHardLine;
+  const special = wins.find(
+    (e) =>
+      isSpecial(e) &&
+      (e.requiresFlags ?? []).every((f) => state.flags.includes(f)) &&
+      (!e.requiresHardLine || heldHardLine(state)) &&
+      score >= (e.minScore ?? 0) &&
+      score <= (e.maxScore ?? 100),
+  );
   if (special) return special;
-  return wins.find((e) => !e.requiresFlags && score >= (e.minScore ?? 0)) ?? wins[wins.length - 1];
+  return wins.find((e) => !isSpecial(e) && score >= (e.minScore ?? 0)) ?? wins[wins.length - 1];
 }

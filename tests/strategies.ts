@@ -59,6 +59,15 @@ export const axisPicker = (axis: (typeof AXES)[number], dir = 1): Picker => (s, 
   return cs.slice().sort((a, b) => dir * ((b.axes?.[axis] ?? 0) - (a.axes?.[axis] ?? 0)))[0].id;
 };
 
+/** Xi's own line, played with care: the most Leninist-and-nationalist option that keeps every meter at `floor` or above. */
+export const hardLinePicker = (floor = 20): Picker => (s, id) => {
+  const cs = availableChoices(findEvent(id)!, s);
+  const ok = cs.filter((c) => minAfter(s, c as never) >= floor);
+  if (!ok.length) return carefulPicker(s, id);
+  const lean = (c: (typeof cs)[number]) => (c.axes?.politics ?? 0) + (c.axes?.foreign ?? 0);
+  return ok.slice().sort((a, b) => lean(b) - lean(a))[0].id;
+};
+
 export const preferConsensus: VotePolicy = (s) => (s.vote && s.capital >= s.vote.consensusCost ? 'consensus' : 'force');
 export const alwaysForce: VotePolicy = () => 'force';
 
@@ -182,6 +191,9 @@ export const wolfActor: Actor = (s0) => {
   for (const id of ['dual_use', 'joint_patrol', 'discount_oil']) if (!moveBlock(s, id)) { s = takeMove(s, id); break; }
   return s;
 };
+
+/** Runs several actors in turn each quarter. */
+export const both = (...actors: Actor[]): Actor => (s) => actors.reduce((x, a) => (x.phase === 'turn' ? a(x) : x), s);
 
 /** Uses the panel when the situation calls for it, and keeps capital for votes. */
 export const smartStraitActor: Actor = (s0) => {

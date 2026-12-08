@@ -1,5 +1,6 @@
 // The Foreign Affairs panel: the world map first, then the tone dial, regional moves, ports, blocs,
 // the United Nations and the axis of upheaval (the Russia line sits under Russia there).
+import { globalSouthPush } from '../engine/hardline';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { REGIONS } from '../engine/types';
@@ -321,6 +322,21 @@ function PartnerRow({ state, p }: { state: GameState; p: PartnerKey }) {
 }
 
 /** The whole Foreign Affairs panel. */
+/** On a nationalist line, the Global South props up your standing (engine/hardline.ts). Shown only when it is in play. */
+function GlobalSouth({ state }: { state: GameState }) {
+  if (state.axes.foreign < 20) return null;
+  const v = Math.round(globalSouthPush(state) * 10) / 10;
+  return (
+    <p className={`small global-south ${v < 0 ? 'bad' : ''}`}>
+      <strong>
+        {t('globalSouthTitle')} <span lang="zh">全球南方</span>: {v >= 0 ? '+' : '−'}
+        {Math.abs(v)}
+      </strong>{' '}
+      {t('globalSouthNote')}
+    </p>
+  );
+}
+
 export function ForeignPanel({ state, onAct }: { state: GameState; onAct: (op: ForeignOp) => void }) {
   return (
     <section className="panel statecraft foreign">
@@ -328,6 +344,7 @@ export function ForeignPanel({ state, onAct }: { state: GameState; onAct: (op: F
         {t('tabForeign')} <span lang="zh">外交</span>
       </h3>
       <WorldRegions state={state} />
+      <GlobalSouth state={state} />
       <Payoffs state={state} />
       <ToneDial state={state} onChange={(v) => onAct({ kind: 'tone', value: v })} foldId="foreign:tone" />
       <Section title={D().regionalTitle} cn="周边与全球" note={D().regionalNote}>

@@ -178,7 +178,11 @@ export interface EndingDef {
   cause?: MeterKey | 'coup';
   /** For wins: minimum Chinese Dream score (checked from highest down). */
   minScore?: number;
+  /** Highest score that still gets this ending (a special ending that a better score outranks). */
+  maxScore?: number;
   requiresFlags?: string[];
+  /** Only when the game ends on Xi's own hard line (Leninist, nationalist); see engine/hardline.ts. */
+  requiresHardLine?: boolean;
 }
 
 export interface NewsItem {

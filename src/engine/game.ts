@@ -1,4 +1,5 @@
 // Pure game-state transitions. Each function takes a state and returns a new one.
+import { globalSouthPush } from './hardline';
 import { Rng, seedFrom } from './rng';
 import { CONTENT_END_TURN, FINAL_TURN, turnToDate } from './calendar';
 import { AXES, BLOCS, METERS, ORGANS, REGIONS } from './types';
@@ -537,7 +538,7 @@ export function axisPush(state: GameState, content: ContentPack = defaultContent
     total = addEffects(total, scaled);
   }
   const avgRegion = REGIONS.reduce((s, r) => s + state.regions[r], 0) / REGIONS.length;
-  total = addEffects(total, { international: (avgRegion - 50) * 0.03 });
+  total = addEffects(total, { international: (avgRegion - 50) * 0.03 + globalSouthPush(state) });
   return total;
 }
 
