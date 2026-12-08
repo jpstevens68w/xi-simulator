@@ -3,7 +3,9 @@ import { METERS } from '../src/engine/types';
 import { turnToDate } from '../src/engine/calendar';
 import { carefulPicker, balancedPlanner, play, randomPicker, keepAxes, ambitiousPicker, shrewdActor, smartStraitActor, diplomatActor } from './strategies';
 
-test('diag', { timeout: 600000 }, () => {
+// How close games come to the edge after 2015: ending mix, how many dip below 20, the lowest weakest meter (p10/50/90),
+// and meters by year. Run: BALANCE=1 BALANCE_FILE=tests/danger.sim.test.ts N=60 npx vitest run --reporter=verbose
+test('danger report', { timeout: 600000 }, () => {
   const N = Number(process.env.N ?? 60);
   const strats: [string, (i: number) => ReturnType<typeof play>][] = [
     ['careful', (i) => play(i, carefulPicker, balancedPlanner)],

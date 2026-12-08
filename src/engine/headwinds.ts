@@ -1,4 +1,4 @@
-// Headwinds: why the years after 2018 get harder, not easier.
+// Headwinds: why the years after 2016 get harder, not easier.
 // Before this, a careful player's meters sat at 60–90 from 2018 to 2035 and nothing could reach them.
 // Five pressures grow from 2016 to 2035, all scaled by `headwind(turn)` (0 → 1):
 //  1. The ground sinks: the level each meter drifts back to falls (an aging population, debt, a rival superpower).

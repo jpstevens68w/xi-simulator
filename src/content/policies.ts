@@ -8,9 +8,8 @@ import { dateToTurn } from '../engine/calendar';
 export const BASE_DRIFT: Effects = { economy: -0.2 };
 
 /**
- * From 2018 the headwinds pile up: an aging population, debt, a rival superpower. This also offsets the
- * cards that 2018–2035 now deals each quarter (before, those years ran as Five-Year Plans with no cards).
- * Tuned with `npm run balance`.
+ * A flat push from 2018 that offsets the cards 2018–2035 deals each quarter. Most late pressure now comes from
+ * HEADWINDS below, which grows over time; this was cut from economy -0.8 / mood -0.7 when they were added.
  */
 export const LATE_DRIFT: Effects = { economy: -0.5, mood: -0.4, international: -0.1, military: -0.5, power: -0.5 };
 
@@ -24,7 +23,7 @@ export const LATE_HAND = { from: dateToTurn(2023, 1), base: 1, second: 0.6, thir
 /** Party Congress turns after 2017: bloc strength shifts toward you in proportion to your power. */
 export const CONGRESS_TURNS = [dateToTurn(2022, 4), dateToTurn(2027, 4), dateToTurn(2032, 4)];
 
-/** Chance per quarter, from 2018, of an unscheduled shock between the event cards. */
+/** Chance per quarter, from 2016, of an unscheduled shock between the event cards (HEADWINDS.shockChance adds to it). */
 export const SHOCK_CHANCE = 0.22;
 
 /**
@@ -47,7 +46,8 @@ export const SHOCKS: ShockDef[] = [
 
 /**
  * Headwinds from 2016 (engine/headwinds.ts). Every value is reached in full by Q4 2035, following `ramp`.
- * Tuned with `npm run balance` so careful play is in real danger after 2018 instead of coasting.
+ * Tuned with `npm run balance`, `tests/short.sim.test.ts` and `tests/danger.sim.test.ts` so careful play is in real danger
+ * after 2016 instead of coasting, while a hole can still be climbed out of. Strongest 2020–2022 (trade war, COVID years).
  */
 export const HEADWINDS: {
   /** [year, quarter, strength] knots, 0 → 1; straight lines between them. */
@@ -70,10 +70,10 @@ export const HEADWINDS: {
   spread: Partial<Record<MeterKey, Effects>>;
 } = {
   ramp: [[2015, 4, 0], [2019, 4, 1.15], [2022, 4, 1.15], [2023, 4, 1], [2035, 4, 1]],
-  reversion: 0.05,
-  sag: { economy: 8, mood: 8, power: 8, international: 6, military: 4 },
+  reversion: 0.065,
+  sag: { economy: 10, mood: 10, power: 9, international: 7, military: 4 },
   costs: 0.2,
-  shockCosts: 1.0,
+  shockCosts: 1.15,
   shockChance: 0.18,
   dangerLine: 25,
   spreadScale: 0.5,
