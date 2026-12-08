@@ -220,6 +220,40 @@ describe('historian verdict', () => {
     expect(v.daily.length).toBeGreaterThan(2);
     expect(v.scholar.length).toBeGreaterThan(2);
   });
+
+  // Every ending, with each succession state and both censorship extremes: the text must exist and match how the game ended.
+  const endingCases = defaultContent.endings.flatMap((e) =>
+    (['open', 'named', 'removed'] as const).flatMap((status) =>
+      [80, 10].map((censorship) => ({ e, status, censorship })),
+    ),
+  );
+  it.each(endingCases)('fits the $e.id ending (heir $status, censorship $censorship)', ({ e, status, censorship }) => {
+    const base = start();
+    const s: GameState = {
+      ...base,
+      phase: 'ended',
+      censorship,
+      chronicle: { ...base.chronicle, quarters: 0 },
+      succession: { ...base.succession, status },
+      ending: { id: e.id, score: e.kind === 'win' ? (e.minScore ?? 0) : 30, turn: base.turn },
+    };
+    const v = verdict(s);
+    const daily = v.daily.map((k) => en.verdict.daily[k as keyof typeof en.verdict.daily]);
+    const scholar = v.scholar.map((k) => en.verdict.scholar[k as keyof typeof en.verdict.scholar]);
+    v.daily.forEach((k, i) => expect(daily[i], k).toBeDefined());
+    v.scholar.forEach((k, i) => expect(scholar[i], k).toBeDefined());
+    const text = [...daily, ...scholar].join(' ');
+    if (e.kind === 'loss') {
+      expect(v.daily[0]).toBe(`open_${e.id}`);
+      expect(v.scholar[0]).toBe(`open_${e.id}`);
+      expect(text).not.toMatch(/transition held|could still be fixed|survived to 2035|By 2035|stood up, grown rich/);
+      expect(v.daily).not.toContain('core');
+      if (e.id === 'unrest') expect(text).not.toMatch(/mood remarkably steady|positive energy/);
+    } else {
+      expect(v.daily[0]).toBe('open_win');
+      expect(text).not.toMatch(/fell|retirement|step down|step aside/);
+    }
+  });
 });
 
 describe('saves', () => {
