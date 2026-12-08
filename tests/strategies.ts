@@ -14,6 +14,7 @@ import { canTakeStraitAction, straitAction, takeStraitAction } from '../src/engi
 import { canLaunch, launchProject, setGrowthTarget, setProperty, setStimulus, trendGrowth } from '../src/engine/economy';
 import { appointSecretary, bossOf, canAppointSecretary, reserveCadres } from '../src/engine/provinces';
 import { PROVINCES, PROVINCE_DEFS } from '../src/content/provinces';
+import { harden } from '../src/engine/headwinds';
 
 export type Picker = (s: GameState, eventId: string) => string;
 export type Planner = (s: GameState) => Axes;
@@ -31,7 +32,8 @@ export const randomPicker = (seed: number): Picker => {
 };
 
 const minAfter = (s: GameState, c: { effects?: Record<string, number> }) => {
-  const m = applyEffects(s.meters, c.effects ?? {});
+  // The engine raises late costs (headwinds), so judge a choice by what it will really do.
+  const m = applyEffects(s.meters, harden(c.effects, s.turn) ?? {});
   return Math.min(...METERS.map((k) => m[k]));
 };
 export const carefulPicker: Picker = (s, id) => {

@@ -1,4 +1,4 @@
-import type { Effects, ShockDef } from '../engine/types';
+import type { Effects, MeterKey, ShockDef } from '../engine/types';
 import { dateToTurn } from '../engine/calendar';
 
 // v2 replaces v1's standing policies with the three ideology axes (content/politics.ts).
@@ -12,7 +12,7 @@ export const BASE_DRIFT: Effects = { economy: -0.2 };
  * cards that 2018–2035 now deals each quarter (before, those years ran as Five-Year Plans with no cards).
  * Tuned with `npm run balance`.
  */
-export const LATE_DRIFT: Effects = { economy: -0.8, mood: -0.7, international: -0.1, military: -0.5, power: -0.5 };
+export const LATE_DRIFT: Effects = { economy: -0.5, mood: -0.4, international: -0.1, military: -0.5, power: -0.5 };
 
 /**
  * From 2023, the years only the full game reaches, agendas are shorter: one or two items (plus any that must be
@@ -44,3 +44,44 @@ export const SHOCKS: ShockDef[] = [
   { id: 'pandemic', effects: { economy: -10, mood: -8, international: -6, power: 3 }, from: dateToTurn(2029, 1), weight: 0.5 },
   { id: 'property_default', effects: { economy: -10, mood: -5 }, blocs: { jiang: -4 }, from: dateToTurn(2023, 1), weight: 1 },
 ];
+
+/**
+ * Headwinds from 2016 (engine/headwinds.ts). Every value is reached in full by Q4 2035, following `ramp`.
+ * Tuned with `npm run balance` so careful play is in real danger after 2018 instead of coasting.
+ */
+export const HEADWINDS: {
+  /** [year, quarter, strength] knots, 0 → 1; straight lines between them. */
+  ramp: [number, number, number][];
+  /** How far each meter's resting level falls by 2035. */
+  sag: Effects;
+  /** Added to the base 0.05 pull back toward the resting level. */
+  reversion: number;
+  /** Late choice costs are multiplied by (1 + costs × headwind). */
+  costs: number;
+  /** Shock losses are multiplied by (1 + shockCosts × headwind). */
+  shockCosts: number;
+  /** Added to SHOCK_CHANCE by 2035. */
+  shockChance: number;
+  /** A meter below this line starts dragging the others down. */
+  dangerLine: number;
+  /** Overall strength of the spread below (tuning knob). */
+  spreadScale: number;
+  /** Per point below the danger line, how much each other meter loses per quarter. */
+  spread: Partial<Record<MeterKey, Effects>>;
+} = {
+  ramp: [[2015, 4, 0], [2019, 4, 1.15], [2022, 4, 1.15], [2023, 4, 1], [2035, 4, 1]],
+  reversion: 0.05,
+  sag: { economy: 8, mood: 8, power: 8, international: 6, military: 4 },
+  costs: 0.2,
+  shockCosts: 1.0,
+  shockChance: 0.18,
+  dangerLine: 25,
+  spreadScale: 0.5,
+  spread: {
+    economy: { mood: 0.12, power: 0.05, military: 0.04 },
+    mood: { power: 0.1, economy: 0.05 },
+    international: { economy: 0.08 },
+    military: { power: 0.06, international: 0.03 },
+    power: { mood: 0.04 },
+  },
+};

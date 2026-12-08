@@ -14,6 +14,8 @@ import { cushionShock as economyCushion, economyDefaults, economyQuarter } from 
 import { newProvinces, provincesCoupTerm, provincesQuarter } from './provinces';
 import { applyIntrigue, inNormalPool, intrigueCoupTerm, intrigueDefaults, intrigueQuarter, pickIntrigue, resolveIntrigue, ripenChains, rollTruth } from './intrigue';
 import { DOSSIER } from '../content/statecraft';
+import { HEADWINDS } from '../content/policies';
+import { contagion, equilibriumSag, harden, headwind, reversion, shockChance } from './headwinds';
 import { diplomacyDefaults, diplomacyQuarter, resetDiplomacyQuarter } from './diplomacy';
 import type { ContentPack } from './content';
 import { defaultContent } from './content';
@@ -375,13 +377,14 @@ function enact(state: GameState, eventId: string, choice: Choice, passage: 'cons
   const s = clone(state);
   s.vote = null;
   const before = s.meters;
-  applyOutcome(s, choice);
+  applyOutcome(s, { ...choice, effects: harden(choice.effects, s.turn) });
   if (choice.gamble) {
     const rng = new Rng(s.rng);
     const win = rng.chance(choice.gamble.chance);
     s.rng = rng.state;
     s.outcomes[eventId] = win ? 'success' : 'failure';
-    applyOutcome(s, win ? choice.gamble.success : choice.gamble.failure);
+    const branch = win ? choice.gamble.success : choice.gamble.failure;
+    applyOutcome(s, { ...branch, effects: harden(branch.effects, s.turn) });
   }
   const ev = findEvent(eventId, content);
   if (ev?.intrigue || choice.chain) {
@@ -526,6 +529,7 @@ export function purge(state: GameState, bloc: BlocKey, content: ContentPack = de
 export function equilibrium(state: GameState, content: ContentPack = defaultContent): Meters {
   let shift: Effects = {};
   for (const f of state.flags) if (content.legacy[f]) shift = addEffects(shift, content.legacy[f]);
+  shift = addEffects(shift, equilibriumSag(state.turn));
   const out = {} as Meters;
   for (const k of METERS) out[k] = Math.max(15, Math.min(85, EQUILIBRIUM + (shift[k] ?? 0)));
   return out;
@@ -552,7 +556,7 @@ export function forecast(state: GameState, content: ContentPack = defaultContent
   const eq = equilibrium(state, content);
   const push = axisPush(state, content);
   const out = {} as Meters;
-  for (const k of METERS) out[k] = Math.round(clamp(eq[k] + (push[k] ?? 0) / REVERSION));
+  for (const k of METERS) out[k] = Math.round(clamp(eq[k] + (push[k] ?? 0) / reversion(state.turn)));
   return out;
 }
 
@@ -560,10 +564,13 @@ function simulateQuarter(s: GameState, rng: Rng, content: ContentPack): NewsItem
   const moodBefore = s.meters.mood;
   const push = axisPush(s, content);
   const eq = equilibrium(s, content);
+  const pull = reversion(s.turn);
   for (const k of METERS) {
     const noise = (rng.next() * 2 - 1) * NOISE;
-    s.meters[k] = round1(clamp(s.meters[k] + (push[k] ?? 0) + (eq[k] - s.meters[k]) * REVERSION + noise));
+    s.meters[k] = round1(clamp(s.meters[k] + (push[k] ?? 0) + (eq[k] - s.meters[k]) * pull + noise));
   }
+  // From 2018 a meter in the red drags the others down (engine/headwinds.ts).
+  s.meters = applyEffects(s.meters, contagion(s.meters, s.turn));
   // Blocs drift toward approval when your line matches what they want; grudges slowly fade.
   // Rival networks also fear your rise: the more power you hold, the more they resent you.
   for (const b of BLOCS) {
@@ -608,7 +615,8 @@ export function endTurn(state: GameState, content: ContentPack = defaultContent)
   const startOfTurn = s.history[s.history.length - 1].meters;
   const beforeDrift = s.meters;
   const quarterNews = simulateQuarter(s, rng, content);
-  if (s.turn > CONTENT_END_TURN) {
+  // Unscheduled shocks start with the headwinds, in 2016 (engine/headwinds.ts).
+  if (headwind(s.turn) > 0) {
     const shock = lateShock(s, rng, content);
     if (shock) quarterNews.push(shock);
   }
@@ -636,14 +644,14 @@ export function acknowledgeReport(state: GameState): GameState {
   return { ...state, report: null };
 }
 
-/** A random shock from 2018 on, between the scheduled events: harvests, floods, sanctions and the like. */
+/** A random shock from 2016 on, between the scheduled events: harvests, floods, sanctions and the like. */
 function lateShock(s: GameState, rng: Rng, content: ContentPack): NewsItem | null {
-  if (!rng.chance(content.shockChance)) return null;
+  if (!rng.chance(shockChance(content.shockChance, s.turn))) return null;
   const options = content.shocks.filter((sh) => (sh.from ?? 0) <= s.turn && (sh.to ?? FINAL_TURN) >= s.turn);
   const shock = rng.weighted(options, (sh) => sh.weight ?? 1);
   if (!shock) return null;
   const pre = s.meters;
-  const effects = cushionShock(s, shock.id, shock.effects);
+  const effects = cushionShock(s, shock.id, harden(shock.effects, s.turn, HEADWINDS.shockCosts)!);
   applyOutcome(s, { effects, blocs: shock.blocs });
   economyCushion(s, shock.id, effects);
   return { kind: 'shock', key: shock.id, turn: s.turn, deltas: diffMeters(pre, s.meters) };
