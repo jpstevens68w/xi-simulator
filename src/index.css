@@ -4230,3 +4230,36 @@ img.portrait.painted {
 .dossier-agenda .redacted { opacity: 0.9; }
 .intrigue-readout { margin: 10px 0; }
 .intrigue-readout h4 { margin: 0 0 4px; font-size: 0.9rem; }
+/* Which way each choice moves a meter: an arrow tucked into the chip, green up, red down. */
+.bravo-slip .note .hint b {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.bravo-slip .note .hint b .dir {
+  font: 700 10px/1 system-ui, sans-serif;
+  font-style: normal;
+  background: #fffaf0;
+  border-radius: 2px;
+  padding: 1px 2px 2px;
+  min-width: 11px;
+  text-align: center;
+}
+.bravo-slip .note .hint {
+  gap: 4px;
+}
+.bravo-slip .note .hint b {
+  width: auto;
+  height: auto;
+  font-size: 11px;
+  padding: 2px 2px 2px 4px;
+}
+.bravo-slip .note .hint b.dir-up .dir {
+  color: #1f7a4a;
+}
+.bravo-slip .note .hint b.dir-down .dir {
+  color: #b3121a;
+}
+.bravo-slip .note .hint b.dir-mixed .dir {
+  color: #6b5a1a;
+}

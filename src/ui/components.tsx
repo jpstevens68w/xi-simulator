@@ -202,6 +202,28 @@ export function choiceMeters(c: Choice): MeterKey[] {
   return METERS.filter((k) => c.effects?.[k] !== undefined || c.gamble?.success.effects?.[k] !== undefined || c.gamble?.failure.effects?.[k] !== undefined);
 }
 
+export type MeterDir = 'up' | 'down' | 'mixed';
+
+/**
+ * Which way a choice moves each meter it touches. A gamble adds its branch on top of the base
+ * effects, so a meter is 'mixed' when one branch leaves it higher and the other lower.
+ * Every meter is better higher, so up is good news.
+ */
+export function choiceMeterDirs(c: Choice): { key: MeterKey; dir: MeterDir }[] {
+  const sign = (n: number) => (n > 0 ? 1 : n < 0 ? -1 : 0);
+  const out: { key: MeterKey; dir: MeterDir }[] = [];
+  for (const k of choiceMeters(c)) {
+    const base = c.effects?.[k] ?? 0;
+    const totals = c.gamble ? [base + (c.gamble.success.effects?.[k] ?? 0), base + (c.gamble.failure.effects?.[k] ?? 0)] : [base];
+    const signs = new Set(totals.map(sign).filter((x) => x !== 0));
+    if (signs.size === 0) continue;
+    out.push({ key: k, dir: signs.size > 1 ? 'mixed' : signs.has(1) ? 'up' : 'down' });
+  }
+  return out;
+}
+
+export const DIR_ARROW: Record<MeterDir, string> = { up: '▲', down: '▼', mixed: '±' };
+
 /** Seats around the table: one per bloc in the room, colored by its stance on the option under the cursor. */
 export function MeetingTable({ state, stance }: { state: GameState; stance: PendingVote | null }) {
   const seats = BLOCS.filter((b) => b !== 'elders');

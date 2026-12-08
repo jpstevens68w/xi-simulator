@@ -215,6 +215,9 @@ export const en = {
     purgesMade: '{n} investigations opened',
     finalLine: 'Your final line',
     affects: 'Affects:',
+    meterUp: 'goes up',
+    meterDown: 'goes down',
+    meterMixed: 'up or down, depending on luck',
   },
   meters: {
     mood: { name: 'Public mood', short: 'Public', cn: '民心', desc: 'How the people feel about their lives and their leaders.' },
