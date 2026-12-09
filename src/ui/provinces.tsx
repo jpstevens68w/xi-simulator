@@ -15,7 +15,7 @@ import { CHINA_VIEWBOX, OTHER_PATHS, PROVINCE_LABELS, PROVINCE_PATHS } from '../
 import { L, fmt } from '../i18n';
 import { Collapsible } from './Collapsible';
 import { BLOC_COLOR, blocName, standingColor } from './components';
-import { Portrait } from './Portrait';
+import { CharacterFace } from './Portrait';
 import { Bar } from './statecraft';
 
 const r = Math.round;
@@ -196,7 +196,7 @@ function ProvinceCard({ state, p, onAct }: { state: GameState; p: ProvinceKey; o
         )}
       </header>
       <div className="prov-boss">
-        <Portrait traits={cadrePortrait(boss)} size={40} label={cadreName(boss.id)} />
+        <CharacterFace id={boss.id} traits={cadrePortrait(boss)} size={40} label={cadreName(boss.id)} />
         <div>
           <span className="small muted">{p === 'hongkong' ? U().hkBoss : U().secretary}</span>
           <div>
@@ -263,7 +263,7 @@ function ProvinceCard({ state, p, onAct }: { state: GameState; p: ProvinceKey; o
         <ul className="cadre-list" aria-label={U().pickCadre}>
           {reserveCadres(state).map((c) => (
             <li key={c.id}>
-              <Portrait traits={cadrePortrait(c)} size={28} label={cadreName(c.id)} />
+              <CharacterFace id={c.id} traits={cadrePortrait(c)} size={28} label={cadreName(c.id)} />
               <span>
                 <strong>{cadreName(c.id)}</strong>
                 <span className="small">

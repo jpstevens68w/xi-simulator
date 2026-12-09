@@ -178,6 +178,11 @@ export const PAINTED = new Set([
   'li_xi',
   'taiwan_lin',
   'admiral_shen',
+  // fictional provincial cadres (heir candidates once they hold a key post); batch 1: the four starting key-post chiefs
+  'c01',
+  'c09',
+  'c19',
+  'c22',
 ]);
 
 /**
