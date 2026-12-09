@@ -193,7 +193,10 @@ describe('incoming calls', () => {
         expect(incoming.length).toBeLessThanOrEqual(1);
         calls += incoming.length;
         expect(s.hand.length).toBeLessThanOrEqual(5);
-        s = endTurn(finishHand({ ...s, report: null }));
+        // Always taking the first option can lose the game mid-quarter (headwinds), so stop when it does.
+        const played = finishHand({ ...s, report: null });
+        if (played.phase !== 'turn') break;
+        s = endTurn(played);
       }
     }
     expect(calls).toBeGreaterThan(20);

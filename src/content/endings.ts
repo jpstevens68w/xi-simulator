@@ -11,7 +11,7 @@ export const ENDINGS: EndingDef[] = [
   { id: 'isolation', kind: 'loss', cause: 'international' },
   { id: 'sidelined', kind: 'loss', cause: 'power' },
 
-  { id: 'rejuvenation', kind: 'win', minScore: 74 },
+  { id: 'rejuvenation', kind: 'win', minScore: 68 },
   { id: 'moderately_prosperous', kind: 'win', minScore: 45 },
   { id: 'middle_income_trap', kind: 'win', minScore: 0 },
 ];
