@@ -205,6 +205,8 @@ export const PAINTED = new Set([
   'c31',
   'c38',
   'c50',
+  'c29',
+  'c44',
 ]);
 
 /**
