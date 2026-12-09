@@ -14,6 +14,13 @@ export const BASE_DRIFT: Effects = { economy: -0.2 };
  */
 export const LATE_DRIFT: Effects = { economy: -0.8, mood: -0.7, international: -0.1, military: -0.5, power: -0.5 };
 
+/**
+ * From 2023, the years only the full game reaches, agendas are shorter: one or two items (plus any that must be
+ * settled now, a whisper from the rumor mill, and Beidaihe in summer) instead of two to four. Without this a
+ * full game ran to about 300 decisions.
+ */
+export const LATE_HAND = { from: dateToTurn(2023, 1), base: 1, second: 0.6, third: 0 };
+
 /** Party Congress turns after 2017: bloc strength shifts toward you in proportion to your power. */
 export const CONGRESS_TURNS = [dateToTurn(2022, 4), dateToTurn(2027, 4), dateToTurn(2032, 4)];
 

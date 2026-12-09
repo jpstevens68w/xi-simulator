@@ -1,6 +1,6 @@
 import { AXES, METERS } from './types';
 import type { GameState } from './types';
-import { dateToTurn, FINAL_TURN } from './calendar';
+import { dateToTurn, finalTurn } from './calendar';
 import { RUDD_MARKER } from '../content/politics';
 
 export interface AchievementDef {
@@ -11,11 +11,12 @@ export interface AchievementDef {
 const minEver = (s: GameState) => Math.min(...s.history.flatMap((p) => METERS.map((k) => p.meters[k])));
 const maxOf = (s: GameState, k: (typeof METERS)[number]) => Math.max(...s.history.map((p) => p.meters[k]), s.meters[k]);
 const maxCoup = (s: GameState) => Math.max(0, ...s.history.map((p) => p.coup));
-const won = (s: GameState) => s.phase === 'ended' && s.turn > FINAL_TURN;
+const won = (s: GameState) => s.phase === 'ended' && s.turn > finalTurn(s);
 
 // Checked when a game ends. Text lives under `achievements` in the locale file.
 export const ACHIEVEMENTS: AchievementDef[] = [
-  { id: 'long_march', test: won },
+  { id: 'long_march', test: (s) => won(s) && s.endYear !== 2022 },
+  { id: 'third_term', test: (s) => won(s) && s.endYear === 2022 },
   { id: 'short_march', test: (s) => s.phase === 'ended' && !won(s) && s.turn < dateToTurn(2014, 1) },
   { id: 'tigers_and_flies', test: (s) => s.flags.includes('big_tiger') && s.flags.includes('anticorruption') },
   { id: 'all_roads', test: (s) => ['bri', 'aiib', 'brf'].every((f) => s.flags.includes(f)) },

@@ -1,7 +1,7 @@
 import { METERS } from './types';
 import type { EndingDef, GameState } from './types';
 import type { ContentPack } from './content';
-import { FINAL_TURN } from './calendar';
+import { finalTurn } from './calendar';
 import { heldHardLine } from './hardline';
 
 export interface ScoreBreakdown {
@@ -26,7 +26,7 @@ export function scoreBreakdown(state: GameState, content: ContentPack): ScoreBre
   const balance = h.reduce((sum, p) => sum + Math.min(...METERS.map((k) => p.meters[k])), 0) / h.length;
   const flagPoints = state.flags.reduce((sum, f) => sum + (content.milestones[f] ?? 0), 0);
   const milestones = Math.max(-10, Math.min(20, flagPoints * 0.6));
-  const longevity = Math.min(1, state.turn / FINAL_TURN);
+  const longevity = Math.min(1, state.turn / finalTurn(state));
   // Raw values cluster around 40–65, so stretch them onto 0–100 for a more readable score.
   const raw = (prosperity * 0.5 + balance * 0.3 + milestones) * longevity;
   const total = Math.round(Math.max(0, Math.min(100, (raw - 30) * 2)));
