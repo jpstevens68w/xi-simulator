@@ -203,6 +203,28 @@ export function choiceMeters(c: Choice): MeterKey[] {
   return METERS.filter((k) => c.effects?.[k] !== undefined || c.gamble?.success.effects?.[k] !== undefined || c.gamble?.failure.effects?.[k] !== undefined);
 }
 
+export type MeterDir = 'up' | 'down' | 'mixed';
+
+/**
+ * Which way a choice moves each meter it touches. A gamble adds its branch on top of the base
+ * effects, so a meter is 'mixed' when one branch leaves it higher and the other lower.
+ * Every meter is better higher, so up is good news.
+ */
+export function choiceMeterDirs(c: Choice): { key: MeterKey; dir: MeterDir }[] {
+  const sign = (n: number) => (n > 0 ? 1 : n < 0 ? -1 : 0);
+  const out: { key: MeterKey; dir: MeterDir }[] = [];
+  for (const k of choiceMeters(c)) {
+    const base = c.effects?.[k] ?? 0;
+    const totals = c.gamble ? [base + (c.gamble.success.effects?.[k] ?? 0), base + (c.gamble.failure.effects?.[k] ?? 0)] : [base];
+    const signs = new Set(totals.map(sign).filter((x) => x !== 0));
+    if (signs.size === 0) continue;
+    out.push({ key: k, dir: signs.size > 1 ? 'mixed' : signs.has(1) ? 'up' : 'down' });
+  }
+  return out;
+}
+
+export const DIR_ARROW: Record<MeterDir, string> = { up: '▲', down: '▼', mixed: '±' };
+
 /** Seats around the table: one per bloc in the room, colored by its stance on the option under the cursor. */
 export function MeetingTable({ state, stance }: { state: GameState; stance: PendingVote | null }) {
   const seats = BLOCS.filter((b) => b !== 'elders');
@@ -636,14 +658,39 @@ export function ReportModal({ report, title, onClose }: { report: Report; title:
   );
 }
 
+/** Crawl speed in pixels per second: slow enough to read a headline at a glance. */
+export const TICKER_PX_PER_SEC = 45;
+
 export function Ticker({ items }: { items: string[] }) {
-  if (!items.length) return null;
+  const spanRef = useRef<HTMLSpanElement>(null);
+  const [duration, setDuration] = useState<number | null>(null);
+  const [held, setHeld] = useState(false);
   const line = items.join('   ★   ');
+
+  // The crawl distance grows with the number of headlines, so a fixed duration made
+  // a busy quarter fly by. Derive the duration from the measured width instead.
+  useEffect(() => {
+    const el = spanRef.current;
+    if (!el) return;
+    const measure = () => setDuration(Math.max(20, el.scrollWidth / TICKER_PX_PER_SEC));
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [line]);
+
+  if (!items.length) return null;
   return (
-    <div className="ticker" aria-hidden>
+    <div
+      className={held ? 'ticker held' : 'ticker'}
+      aria-hidden
+      title={t('tickerHold')}
+      onClick={() => setHeld((h) => !h)}
+    >
       <span className="ticker-label">{t('xinhua')}</span>
       <div className="ticker-track">
-        <span>
+        <span key={line} ref={spanRef} style={duration ? { animationDuration: `${duration}s` } : undefined}>
           {line}   ★   {line}
         </span>
       </div>

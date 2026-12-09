@@ -26,8 +26,8 @@ describe('game length: 2022 or 2035', () => {
   });
 
   it('a careful short game wins right after Q4 2022, in about half the decisions', () => {
-    const short = play('short', carefulPicker, undefined, undefined, undefined, undefined, 2022);
-    const full = play('short', carefulPicker);
+    const short = play('on', carefulPicker, undefined, undefined, undefined, undefined, 2022);
+    const full = play('on', carefulPicker);
     expect(short.phase).toBe('ended');
     expect(short.turn).toBe(SHORT_FINAL_TURN + 1);
     expect(isWin(short.ending?.id)).toBe(true);

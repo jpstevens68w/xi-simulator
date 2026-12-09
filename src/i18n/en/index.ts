@@ -196,6 +196,7 @@ export const en = {
     communique: 'Communiqué',
     communiqueOf: 'Communiqué of the {meeting}',
     xinhua: 'Xinhua News Agency',
+    tickerHold: 'Hover or tap to hold the ticker',
     meetingHeld: 'The meeting held that:',
     planReport: 'Five-Year Plan report',
     continueBtn: 'Continue',
@@ -223,6 +224,9 @@ export const en = {
     purgesMade: '{n} investigations opened',
     finalLine: 'Your final line',
     affects: 'Affects:',
+    meterUp: 'goes up',
+    meterDown: 'goes down',
+    meterMixed: 'up or down, depending on luck',
   },
   meters: {
     mood: { name: 'Public mood', short: 'Public', cn: '民心', desc: 'How the people feel about their lives and their leaders.' },
