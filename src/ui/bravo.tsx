@@ -10,8 +10,8 @@ import { analyzeChoice, availableChoices } from '../engine/game';
 import { sourceOf } from '../content/sources';
 import { L, eventText, fmt, t } from '../i18n';
 import { marginNote } from '../engine/intrigue';
+import { BLOC_COLOR, Deltas, blocName, METER_COLOR, METER_GLYPH, SayingBlock, choiceMeterDirs, DIR_ARROW, docNumber, meetingOf } from './components';
 import { PhoneTip, plotVars } from './phone';
-import { BLOC_COLOR, Deltas, blocName, METER_COLOR, METER_GLYPH, SayingBlock, choiceMeters, docNumber, meetingOf } from './components';
 import { SourceDoc, hash, roomVoices } from './scene';
 import type { Voice } from './scene';
 import './quips.css';
@@ -492,11 +492,17 @@ export function BravoCard({
                       ) : null}
                       <span className="hint show" aria-label={t('affects')}>
                         {c.gamble && <i className="gamble">?</i>}
-                        {choiceMeters(c).map((k) => (
-                          <b key={k} style={{ background: METER_COLOR[k] }} title={L().meters[k].name}>
-                            {METER_GLYPH[k]}
-                          </b>
-                        ))}
+                        {choiceMeterDirs(c).map(({ key: k, dir }) => {
+                          const label = `${L().meters[k].name} ${t(dir === 'up' ? 'meterUp' : dir === 'down' ? 'meterDown' : 'meterMixed')}`;
+                          return (
+                            <b key={k} className={`dir-${dir}`} style={{ background: METER_COLOR[k] }} title={label} aria-label={label}>
+                              {METER_GLYPH[k]}
+                              <i className="dir" aria-hidden>
+                                {DIR_ARROW[dir]}
+                              </i>
+                            </b>
+                          );
+                        })}
                       </span>
                     </button>
                     {mine && !inking && (
