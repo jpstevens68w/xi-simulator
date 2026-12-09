@@ -8,7 +8,7 @@ const NAMES: Record<string, [string, string]> = {
   c17: ['Guo Ruisheng', '郭瑞生'], c18: ['Gao Deming', '高德明'], c19: ['Luo Chengzhi', '罗承志'], c20: ['Zheng Baoshan', '郑宝山'],
   c21: ['Liang Jinsong', '梁劲松'], c22: ['Xie Wenhua', '谢文华'], c23: ['Song Liqun', '宋立群'], c24: ['Tang Shaohua', '唐少华'],
   c25: ['Han Dongsheng', '韩东升'], c26: ['Feng Yiming', '冯一鸣'], c27: ['Deng Xuefeng', '邓雪峰'], c28: ['Cao Jingyu', '曹敬宇'],
-  c29: ['Peng Zhaohui', '彭朝晖'], c30: ['Lin Qiuyun', '林秋云'], c31: ['Zeng Fanrong', '曾繁荣'], c32: ['Xiao Yunfei', '肖云飞'],
+  c29: ['Peng Zhaohui', '彭朝晖'], c30: ['Ma Xiulan', '马秀兰'], c31: ['Abdurehim Tursun', '阿不都热依木·吐尔逊'], c32: ['Xiao Yunfei', '肖云飞'],
   c33: ['Tian Shoucheng', '田守成'], c34: ['Dong Huimin', '董慧敏'], c35: ['Pan Weidong', '潘卫东'], c36: ['Yuan Kaiming', '袁开明'],
   c37: ['Cai Zhenbang', '蔡振邦'], c38: ['Jiang Mingde', '蒋明德'], c39: ['Yu Haoran', '于浩然'], c40: ['Du Chunlei', '杜春雷'],
   c41: ['Ye Qingshan', '叶青山'], c42: ['Cheng Hanlin', '程汉林'], c43: ['Wei Jianmin', '魏建民'], c44: ['Su Liying', '苏丽英'],
