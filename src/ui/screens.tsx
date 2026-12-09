@@ -193,11 +193,11 @@ function Verdict({ state }: { state: GameState }) {
           <h4>
             <span lang="zh">人民日报</span> {t('verdictDaily')}
           </h4>
-          <p>{v.daily.map((k) => text.daily[k as keyof typeof text.daily]).join(' ')}</p>
+          <p>{v.daily.map((k) => text.daily[k as keyof typeof text.daily] ?? (k.startsWith('open_') ? text.daily.open_loss : '')).join(' ')}</p>
         </article>
         <article className="verdict-scholar">
           <h4>{t('verdictScholar')}</h4>
-          <p>{v.scholar.map((k) => text.scholar[k as keyof typeof text.scholar]).join(' ')}</p>
+          <p>{v.scholar.map((k) => text.scholar[k as keyof typeof text.scholar] ?? (k.startsWith('open_') ? text.scholar.open_loss : '')).join(' ')}</p>
         </article>
       </div>
     </section>
