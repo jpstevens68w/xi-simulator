@@ -3,7 +3,6 @@ import { AXES, BLOCS, METERS, ORGANS, REGIONS } from '../engine/types';
 import type { Axes, AxisKey, BlocKey, Choice, Effects, EventDef, GameState, MeetingKind, MeterKey, Meters, OrganKey, PendingVote, Report } from '../engine/types';
 import {
   canAppoint,
-  canCall,
   coupRisk,
   forecast,
   perceivedAttitude,
@@ -22,6 +21,8 @@ import { doctrineOf } from './doctrine';
 import { BravoCard } from './bravo';
 import { diplomacyNewsText } from './diplomacy';
 import { provinceNewsText } from './provinces';
+import { BlocPhone, PhoneLine, phoneNewsText, plotVars } from './phone';
+import type { PhoneAct } from './phone';
 export { doctrineOf };
 
 type Loc = ReturnType<typeof L>;
@@ -273,7 +274,7 @@ export function VoteModal({
 }) {
   const vote = state.vote!;
   const ev = defaultContent.events.find((e) => e.id === vote.eventId);
-  const label = ev ? eventText(ev).choices[vote.choiceId]?.label : vote.choiceId;
+  const label = ev ? eventText(ev, plotVars(state, ev)).choices[vote.choiceId]?.label : vote.choiceId;
   const afford = state.capital >= vote.consensusCost;
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={t('contested')}>
@@ -307,24 +308,19 @@ export function VoteModal({
 export function PowerPanel({
   state,
   onCall,
+  onTap,
 }: {
   state: GameState;
-  onCall: (b: BlocKey, kind: 'deal' | 'warn') => void;
+  onCall: (b: BlocKey, act: PhoneAct) => void;
+  onTap: () => void;
 }) {
-  const active = state.phase === 'turn';
   return (
     <section className="panel power">
       <h3>
         {t('blocsTitle')} <span lang="zh">派系</span>
       </h3>
       <p className="small muted">{t('blocsNote')}</p>
-      <div className="phone-line">
-        <span className="phone-icon" aria-hidden>
-          ☎
-        </span>
-        <strong>{t('redPhone')}</strong>
-        <span className="small">{t('callsLeft', { n: state.calls })}</span>
-      </div>
+      <PhoneLine state={state} onTap={onTap} />
       <ul className="blocs">
         {BLOCS.map((b) => {
           const att = b === 'xi' ? { low: state.blocs.xi.attitude, high: state.blocs.xi.attitude } : perceivedAttitude(state, b);
@@ -350,16 +346,7 @@ export function PowerPanel({
                   />
                 </div>
               </div>
-              {b !== 'xi' && active && (
-                <div className="bloc-actions">
-                  <button className="btn tiny" disabled={!canCall(state, 'deal')} onClick={() => onCall(b, 'deal')} title={`${t('callDeal')} (−${CAPITAL.callCost})`}>
-                    ☎ {t('callDeal')}
-                  </button>
-                  <button className="btn tiny" disabled={!canCall(state, 'warn')} onClick={() => onCall(b, 'warn')} title={t('callWarn')}>
-                    ☎ {t('callWarn')}
-                  </button>
-                </div>
-              )}
+              {b !== 'xi' && <BlocPhone state={state} bloc={b} onCall={onCall} />}
             </li>
           );
         })}
@@ -565,6 +552,7 @@ export function DoctrineTag({ axes }: { axes: Axes }) {
 
 export function newsText(item: Report['news'][number]): string {
   if (item.key.startsWith('dip_')) return diplomacyNewsText(item);
+  if (item.key.startsWith('phone_')) return phoneNewsText(item);
   const provincial = provinceNewsText(item);
   if (provincial !== null) return provincial;
   const loc = L();
@@ -575,7 +563,8 @@ export function newsText(item: Report['news'][number]): string {
   switch (item.kind) {
     case 'event': {
       const ev = defaultContent.events.find((e) => e.id === item.key);
-      const text = ev ? eventText(ev) : loc.events[item.key as keyof Loc['events']];
+      const vars = item.data?.plotter ? { plotter: blocName(item.data.plotter as BlocKey), target: blocName(item.data.target as BlocKey) } : undefined;
+      const text = ev ? eventText(ev, vars) : loc.events[item.key as keyof Loc['events']];
       const c = text?.choices[String(item.data?.choice)];
       const body = item.data?.outcome === 'failure' ? c?.failResult ?? c?.result : c?.result;
       return `${text?.title ?? item.key}: ${body ?? ''}`;

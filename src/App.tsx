@@ -14,6 +14,7 @@ import {
   continueTo2035,
   phoneCall,
   purge,
+  wiretap,
   resolveVote,
 } from './engine/game';
 import { nameHeir, removeHeir, setCensorship, setDossierFocus, setPosture } from './engine/statecraft';
@@ -32,6 +33,7 @@ import { AxesPanel, EventCard, MeterBar, ReportModal, SayingBlock, StatusStrip, 
 import { EndScreen, PrologueStory, TitleScreen } from './ui/screens';
 import { ComicPanel } from './ui/Comic';
 import { withHeadlines } from './ui/headlines';
+import type { PhoneAct } from './ui/phone';
 
 /** The game length picked last time on the title screen. First-time players start with the short game. */
 const END_YEAR_KEY = 'xi-sim/end-year';
@@ -204,7 +206,8 @@ export default function App() {
     audio.play(item?.key.includes('fail') || item?.key.includes('backfire') ? 'bad' : 'choose');
     setGame(next);
   };
-  const call = (b: BlocKey, kind: 'deal' | 'warn') => game && act(phoneCall(game, b, kind));
+  const call = (b: BlocKey, a: PhoneAct) => game && act(phoneCall(game, b, a.kind, a.kind === 'deal' ? a.offer : a.kind === 'intel' ? a.target : undefined));
+  const tap = () => game && act(wiretap(game));
   const install = (o: OrganKey) => game && act(appoint(game, o));
   const investigate = (b: BlocKey) => game && act(purge(game, b));
   const censor = (v: number) => game && setGame(setCensorship(game, v));
@@ -433,6 +436,7 @@ export default function App() {
               <Sidebar
                 state={game}
                 onCall={call}
+                onTap={tap}
                 onCensorship={censor}
                 onPosture={posture}
                 onName={appointHeir}

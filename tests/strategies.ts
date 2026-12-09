@@ -1,5 +1,6 @@
 import type { EndYear } from '../src/engine/calendar';
 import { canNameHeir, nameHeir, setDossierFocus, strikeRisks } from '../src/engine/statecraft';
+import { answersPhone } from '../src/engine/phone';
 import { AXES, BLOCS, METERS } from '../src/engine/types';
 import type { Axes, GameState } from '../src/engine/types';
 import {
@@ -80,15 +81,18 @@ export const pushPlanner = (d: Partial<Axes>): Planner => (s) => ({ politics: s.
 /** Uses the red phone on the most hostile bloc, appoints loyalists, and purges when coup risk climbs. */
 export const shrewdActor: Actor = (s0) => {
   let s = s0;
-  const hostile = BLOCS.filter((b) => b !== 'xi').sort((a, b) => s.blocs[a].attitude - s.blocs[b].attitude)[0];
-  if (s.blocs[hostile].attitude < 0) s = phoneCall(s, hostile, s.blocs[hostile].dirt >= 50 ? 'warn' : 'deal');
+  // Red phone: before the votes, buy the quiet of the least friendly faction that still answers, promising to go easy on them.
+  const hostile = BLOCS.filter((b) => b !== 'xi' && answersPhone(s, b)).sort((a, b) => s.blocs[a].attitude - s.blocs[b].attitude)[0];
+  if (hostile && s.blocs[hostile].attitude < 0) s = phoneCall(s, hostile, 'deal', 'leniency');
+  const promised = (b: string) => s.phone.promises.some((p) => p.bloc === b && p.kind === 'leniency');
   const organ = ORGANS.find((o) => canAppoint(s, o));
   if (organ && s.capital > 30) s = appoint(s, organ);
   // A shrewd player builds a file first and strikes at most once a year.
   const richest = BLOCS.filter((b) => b !== 'xi').sort((a, b) => s.blocs[b].dirt - s.blocs[a].dirt)[0];
   if (s.dossierFocus === null && s.organs.ccdi) s = setDossierFocus(s, richest);
   if (coupRisk(s) > 40) {
-    const target = BLOCS.filter((b) => b !== 'xi' && canPurge(s, b) && !strikeRisks(s, b).premature && !strikeRisks(s, b).tooSoon).sort(
+    // A shrewd player keeps their word.
+    const target = BLOCS.filter((b) => b !== 'xi' && !promised(b) && canPurge(s, b) && !strikeRisks(s, b).premature && !strikeRisks(s, b).tooSoon).sort(
       (a, b) => s.blocs[b].dirt - s.blocs[a].dirt,
     )[0];
     if (target) s = purge(s, target);

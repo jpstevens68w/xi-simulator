@@ -13,6 +13,7 @@ import { quips, stanceLines } from './quips';
 import { quips4 } from './quips4';
 import { intrigueEvents, intrigueUi } from './intrigue';
 import { quipsIntrigue } from './quipsIntrigue';
+import { phoneEvents, phoneUi, quipsPhone } from './phone';
 import { headlines } from './headlines';
 import { economy } from './economy';
 import { cadreHeirs, provinces } from './provinces';
@@ -384,8 +385,9 @@ export const en = {
   },
   taiwan,
   scene,
-  quips: { ...quips, ...quips4, ...quipsIntrigue },
+  quips: { ...quips, ...quips4, ...quipsIntrigue, ...quipsPhone },
   intrigue: intrigueUi,
+  phone: phoneUi,
   stanceLines,
   headlines,
   heirs: { ...heirs, ...cadreHeirs },
@@ -400,6 +402,12 @@ export const en = {
     daily: {
       open_win: 'Under the strong leadership of the Party Central Committee with you at its core, the Chinese nation has stood up, grown rich and become strong.',
       open_loss: 'The Party thanks you for your service and wishes you good health in your retirement.',
+      open_coup: 'After full deliberation, the Central Committee has accepted your request to step down for reasons of health. The Party thanks you for your service.',
+      open_unrest: 'Order has been restored in every city. The Central Committee has accepted your resignation and will draw the lessons of the past period.',
+      open_collapse: 'The economy faces temporary difficulties. The Central Committee has accepted your request to step aside so that new comrades can steady the course.',
+      open_revolt: 'The People\'s Liberation Army remains absolutely loyal to the Party. The Central Committee has accepted your request to retire for reasons of health.',
+      open_isolation: 'Some countries, misled by Cold War thinking, turned their backs on China. The Central Committee has accepted your request to step down so that old friendships can be renewed.',
+      open_sidelined: 'You continue to serve the Party in an honorary capacity, and your important speeches will continue to be studied.',
       discipline: 'Party discipline was restored and the Party\'s leadership over all work was upheld without wavering.',
       democracy: 'Whole-process people\'s democracy was developed, and the voice of the masses was heard.',
       common: 'The people shared ever more fairly in the fruits of development, on the road to common prosperity.',
@@ -412,6 +420,7 @@ export const en = {
       positive_energy: 'Cyberspace was filled with positive energy, and the main theme rang out.',
       successor: 'A new generation of leadership was trained with care, and the cause has its successors.',
       core: 'Upholding the core is the fundamental guarantee of all our victories.',
+      collective: 'Collective leadership under the Central Committee is the fundamental guarantee of all our victories.',
       close: 'History will remember. The people will remember.',
     },
     scholar: {
@@ -419,6 +428,12 @@ export const en = {
       open_mid: 'The record is mixed: real gains in wealth and reach, bought at costs that will take decades to count.',
       open_low: 'The leader survived to {year}. Whether the country was better for it is a harder question.',
       open_loss: 'The leader fell before his work was done, a reminder that even a Leninist system has its limits.',
+      open_coup: 'His own colleagues removed him before his work was done, proof that even the most powerful man in a Leninist system rules at the pleasure of the Politburo.',
+      open_unrest: 'He fell when the public\'s patience ran out and protests spread from city to city faster than the censors could follow.',
+      open_collapse: 'He fell when the debt came due and the growth that had justified the whole system stopped.',
+      open_revolt: 'He fell when the army stopped taking his orders, the one failure a Party that commands the gun cannot survive.',
+      open_isolation: 'He fell when China\'s isolation grew too costly, and his colleagues decided the world needed a new face to deal with.',
+      open_sidelined: 'He kept the title but lost the power, and the real decisions passed to others long before the newspapers admitted it.',
       leninist: 'Power was recentralized in the Party, and in the Party in one man, on a scale not seen in two generations.',
       opening: 'Surprisingly, the period saw a cautious loosening of the Party\'s grip, which some still call a missed turning point.',
       state: 'The state took back the commanding heights of the economy, trading dynamism for control.',
@@ -428,6 +443,7 @@ export const en = {
       censorship: 'Censorship reached a sophistication the world had not seen, and kept the public mood remarkably steady.',
       bursts: 'Censorship kept bad news out of view until it could not, and the moments when it broke through shook the system.',
       open_info: 'The information space stayed looser than many expected, and problems surfaced while they could still be fixed.',
+      open_info_loss: 'The information space stayed looser than many expected, and problems surfaced, though not in time to save him.',
       strait_lost: 'A crisis over Taiwan exposed the gap between rhetoric and capability, and cost Beijing friends and markets.',
       strait_won: 'In a crisis over Taiwan, Washington and Taipei blinked first, a moment Beijing has not forgotten.',
       strait_tense: 'The Taiwan Strait became the most dangerous flashpoint in the world.',
@@ -435,6 +451,8 @@ export const en = {
       heir_named: 'Unlike many strongmen, he named a successor, and the transition held.',
       heir_removed: 'He named a successor and then removed him, and the Party drew its own conclusions.',
       heir_open: 'He never named a successor, leaving the question every one-party state fears most.',
+      heir_named_loss: 'He had named a successor, who inherited the crisis along with the office.',
+      heir_open_loss: 'He never named a successor, and his fall left the Party to settle the question in a hurry.',
       close: 'Historians will argue about the balance for a long time.',
     },
   },
@@ -470,7 +488,7 @@ export const en = {
     blue_skies: { name: 'Blue Skies', desc: 'Declare war on pollution and sign a climate pledge.' },
     rejuvenated: { name: 'Rejuvenated', desc: 'Earn the Great Rejuvenation ending.' },
   },
-  events: { ...events, ...events2, ...events3, ...events4, ...intrigueEvents },
+  events: { ...events, ...events2, ...events3, ...events4, ...intrigueEvents, ...phoneEvents },
   diplomacy,
   economy,
 };

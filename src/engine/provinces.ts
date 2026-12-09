@@ -9,6 +9,7 @@
 //  - provincesCoupTerm(state) is added to coup risk; provincialHeirs(state) joins the heir pool.
 import type { Rng } from './rng';
 import { BLOCS } from './types';
+import { breakWord } from './phone';
 import type { BlocKey, GameState, NewsItem, RegionKey } from './types';
 import {
   CADRES, FIXED_ISSUES, PARTY_CONGRESS_TURNS, PROV, PROVINCES, PROVINCE_DEFS, RESPONSES, SHOWCASES, WEST, cadre,
@@ -519,6 +520,8 @@ export function appointSecretary(state: GameState, p: ProvinceKey, cadreId: stri
   s.capital -= appointCost(s, p);
   ps.appointments -= 1;
   if (old.bloc !== next.bloc) attitude(s, old.bloc, -PROV.removeAnger * (key ? 2 : 1) * (old.bloc === 'xi' ? 0.5 : 1));
+  // Moving one of their secretaries breaks a promise made on the red phone.
+  if (old.bloc !== next.bloc) breakWord(s, 'province', old.bloc);
   if (next.bloc !== 'xi') attitude(s, next.bloc, 3);
   if (pr.strongman) {
     s.backlash += PROV.strongmanBacklash;
