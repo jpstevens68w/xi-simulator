@@ -6,6 +6,7 @@ import { canAppoint, canPurge } from '../engine/game';
 import { strikeRisks } from '../engine/statecraft';
 import { t } from '../i18n';
 import { OrgansPanel, PowerPanel } from './components';
+import type { PhoneAct } from './phone';
 import { ForeignPanel } from './diplomacy';
 import type { ForeignOp } from '../engine/diplomacy';
 import { DossierPanel, InfoControl, IntrigueReadout, SuccessionControl } from './statecraft';
@@ -76,6 +77,7 @@ function initialTab(): SidebarTab {
 export function Sidebar({
   state,
   onCall,
+  onTap,
   onCensorship,
   onPosture,
   onName,
@@ -89,7 +91,8 @@ export function Sidebar({
   onProvince,
 }: {
   state: GameState;
-  onCall: (b: BlocKey, kind: 'deal' | 'warn') => void;
+  onCall: (b: BlocKey, act: PhoneAct) => void;
+  onTap: () => void;
   onCensorship: (v: number) => void;
   onPosture: (p: Posture) => void;
   onName: (id: string) => void;
@@ -139,7 +142,7 @@ export function Sidebar({
       </div>
       {tab && (
         <div className="tab-panel" role="tabpanel" id={`tabpanel-${tab}`} aria-labelledby={`tab-${tab}`}>
-          {tab === 'networks' && <PowerPanel state={state} onCall={onCall} />}
+          {tab === 'networks' && <PowerPanel state={state} onCall={onCall} onTap={onTap} />}
           {tab === 'foreign' && <ForeignPanel state={state} onAct={onForeign} />}
           {tab === 'strait' && <TaiwanUsPanel state={state} onPosture={onPosture} onAct={onStrait} />}
           {tab === 'security' && (
