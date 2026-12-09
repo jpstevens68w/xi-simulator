@@ -1368,9 +1368,9 @@ button:disabled {
 }
 .chip.coup.critical {
   border-color: #8b0000;
-  animation: pulse 1.4s ease-in-out infinite;
+  animation: pulse-red 1.4s ease-in-out infinite;
 }
-@keyframes pulse {
+@keyframes pulse-red {
   50% {
     box-shadow: 0 0 0 4px rgba(200, 0, 0, 0.35);
   }
@@ -1866,8 +1866,9 @@ button:disabled {
   padding-top: 4px;
 }
 .doctrine {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
+  /* Label, English name and Chinese name wrap as whole pieces, so neither name breaks mid-word in a narrow column. */
+  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 2px 8px;
   border: 2px solid #b3121a;
@@ -1885,9 +1886,14 @@ button:disabled {
 .doctrine span[lang='zh'] {
   color: #b3121a;
   font-weight: 700;
+  /* Keep the Chinese name whole (it used to break as 集体领 / 导); the English name wraps instead. */
+  white-space: nowrap;
+}
+.doctrine strong {
+  min-width: 0;
 }
 .doctrine p {
-  grid-column: 1 / -1;
+  flex-basis: 100%;
   margin: 0;
 }
 .axis-track input[type='range'] {
@@ -2349,13 +2355,72 @@ button:disabled {
 }
 .tab-alert.warn {
   background: #d1260f;
-  animation: pulse 1.4s ease-in-out infinite;
+  animation: pulse-red 1.4s ease-in-out infinite;
 }
 .tab-alert.ready {
   background: #c9962a;
 }
 .tab-panel > .panel {
   margin: 0;
+}
+/* Panels that have not opened yet: dimmed, with the date in the tooltip. */
+.tab-icon.locked {
+  cursor: default;
+  opacity: 0.38;
+  filter: grayscale(0.8);
+}
+.tab-icon.locked:hover {
+  background: none;
+}
+.tab-icon.fresh .tab-glyph {
+  animation: ring 1.6s ease-out 3;
+}
+.tab-new {
+  position: absolute;
+  top: -6px;
+  right: 2px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--gold);
+  color: var(--red);
+  font: 700 8.5px/1.5 var(--display);
+  font-style: normal;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.unlock-note {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 10px;
+  align-items: start;
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 4px solid var(--gold-deep);
+}
+.unlock-note .portrait {
+  width: 44px;
+  height: auto;
+  border-radius: 4px;
+}
+.unlock-note p {
+  margin: 2px 0 8px;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.unlock-note .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.btn.link {
+  border: none;
+  background: none;
+  box-shadow: none;
+  padding: 2px 4px;
+  text-decoration: underline;
+  color: var(--ink);
+  opacity: 0.75;
 }
 
 .statecraft > h3 {
@@ -3577,12 +3642,12 @@ button:disabled {
   background: radial-gradient(circle, rgba(255, 60, 40, 0.85), transparent 65%);
 }
 .bravo-seat.support {
-  animation: nod 0.6s ease-out;
+  animation: seat-nod 0.6s ease-out;
 }
 .bravo-seat.oppose {
   animation: bristle 0.4s ease-out;
 }
-@keyframes nod {
+@keyframes seat-nod {
   40% {
     transform: translate(-50%, -27%);
   }
@@ -3981,9 +4046,9 @@ button:disabled {
   stroke-linecap: round;
   stroke-dasharray: 400;
   stroke-dashoffset: 400;
-  animation: ring 0.6s 0.1s ease-out forwards;
+  animation: ink-ring 0.6s 0.1s ease-out forwards;
 }
-@keyframes ring {
+@keyframes ink-ring {
   to {
     stroke-dashoffset: 0;
   }
@@ -4238,6 +4303,126 @@ img.portrait.painted {
 .dossier-agenda .redacted { opacity: 0.9; }
 .intrigue-readout { margin: 10px 0; }
 .intrigue-readout h4 { margin: 0 0 4px; font-size: 0.9rem; }
+
+/* ------------------------------------------------------------ phones */
+.line-toggle {
+  display: none;
+}
+@media (max-width: 720px) {
+  /* Your Line and the saying fold behind a button in the date panel, so the card comes first. */
+  .date-panel {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .date-panel .date {
+    flex: 1;
+    min-width: 0;
+  }
+  .line-toggle {
+    display: inline-flex;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .board.line-folded .side-line > .axes-panel,
+  .board.line-folded .side-line > .line-saying {
+    display: none;
+  }
+  /* The panels: a tab bar pinned above the ticker, each panel opening as a sheet over the page. */
+  .app:has(.board.with-line) {
+    padding-bottom: 150px;
+  }
+  .sidebar-tabs .tab-rail {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 12;
+    border-radius: 0;
+    border-width: 3px 0 0;
+    padding: 4px 4px 3px;
+    box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.3);
+  }
+  /* With the Xinhua ticker running, the bar and sheet sit on top of it. */
+  .app:has(.ticker) .sidebar-tabs .tab-rail {
+    bottom: 36px;
+  }
+  .app:has(.ticker) .sidebar-tabs .tab-panel {
+    bottom: 104px;
+  }
+  .sidebar-tabs .tab-icon {
+    padding: 3px 0 2px;
+  }
+  .sidebar-tabs .tab-glyph {
+    width: 28px;
+    height: 28px;
+    font-size: 15px;
+  }
+  .sidebar-tabs .tab-label {
+    font-size: 8px;
+  }
+  .sidebar-tabs .tab-panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 68px;
+    z-index: 11;
+    max-height: min(68vh, calc(100vh - 150px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-top: 3px solid var(--gold-deep);
+    border-radius: 12px 12px 0 0;
+    background: var(--paper);
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45);
+    animation: sheet-up 0.18s ease-out;
+  }
+  .sidebar-tabs .tab-panel > .panel {
+    border: none;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .sheet-close {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: flex-end;
+    padding: 6px 8px 0;
+    background: var(--paper);
+  }
+}
+@media (min-width: 721px) {
+  .sheet-close {
+    display: none;
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+/* Wide screens: cap the room art at about 42% of the window height (keeping its shape), so the slip and options start higher. */
+@media (min-width: 1201px) {
+  .bravo-room {
+    width: 100%;
+    /* Never below 600px wide, where the seat labels hide (see the @container rule). */
+    max-width: max(600px, calc(42vh * 1672 / 941));
+    margin-inline: auto;
+  }
+}
+
+/* Beidaihe: the elders speak for the blocs, they are not the blocs. */
+.bravo-seat .plate .plate-for {
+  display: block;
+  font-size: 0.8em;
+  text-transform: none;
+  font-style: italic;
+  letter-spacing: 0;
+  opacity: 0.8;
+}
+
 /* Which way each choice moves a meter: an arrow tucked into the chip, green up, red down. */
 .bravo-slip .note .hint b {
   display: inline-flex;

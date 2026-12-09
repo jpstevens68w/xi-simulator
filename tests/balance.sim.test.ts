@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import { coupRisk } from '../src/engine/game';
-import { alwaysForce, ambitiousPicker, recklessActor, axisPicker, hawkActor, doveActor, smartStraitActor, balancedPlanner, carefulPicker, keepAxes, play, pushPlanner, randomPicker, shrewdActor, diplomatActor, wolfActor } from './strategies';
+import { both, hardLinePicker, alwaysForce, ambitiousPicker, recklessActor, axisPicker, hawkActor, doveActor, smartStraitActor, balancedPlanner, carefulPicker, keepAxes, play, pushPlanner, randomPicker, shrewdActor, diplomatActor, wolfActor } from './strategies';
 
 test('balance report', { timeout: 300000 }, () => {
   const rows: Record<string, Record<string, number>> = {};
@@ -15,7 +15,6 @@ test('balance report', { timeout: 300000 }, () => {
   const N = 150;
   for (let i = 0; i < N; i++) {
     add('random/keep', play(i, randomPicker(i), keepAxes));
-    add('random/balanced', play(i, randomPicker(i), balancedPlanner));
     add('careful/balanced', play(i, carefulPicker, balancedPlanner));
     add('ambitious/balanced/shrewd', play(i, ambitiousPicker, balancedPlanner, undefined, shrewdActor));
     add('ambitious/balanced/diplomat', play(i, ambitiousPicker, balancedPlanner, undefined, diplomatActor));
@@ -24,6 +23,8 @@ test('balance report', { timeout: 300000 }, () => {
     add('random/force', play(i, randomPicker(i), keepAxes, alwaysForce));
     add('leninist/force', play(i, axisPicker('politics'), pushPlanner({ politics: 30 }), alwaysForce));
     add('nationalist', play(i, axisPicker('foreign'), pushPlanner({ foreign: 30 })));
+    add('nationalist/panels', play(i, axisPicker('foreign'), keepAxes, undefined, both(diplomatActor, smartStraitActor)));
+    add('hard line/panels', play(i, hardLinePicker(20), keepAxes, undefined, both(diplomatActor, smartStraitActor)));
     add('careful/hawk', play(i, carefulPicker, balancedPlanner, undefined, hawkActor, hawkActor));
     add('careful/dove', play(i, carefulPicker, balancedPlanner, undefined, doveActor, doveActor));
     add('careful/smart-strait', play(i, carefulPicker, balancedPlanner, undefined, smartStraitActor, smartStraitActor));
