@@ -636,14 +636,39 @@ export function ReportModal({ report, title, onClose }: { report: Report; title:
   );
 }
 
+/** Crawl speed in pixels per second: slow enough to read a headline at a glance. */
+export const TICKER_PX_PER_SEC = 45;
+
 export function Ticker({ items }: { items: string[] }) {
-  if (!items.length) return null;
+  const spanRef = useRef<HTMLSpanElement>(null);
+  const [duration, setDuration] = useState<number | null>(null);
+  const [held, setHeld] = useState(false);
   const line = items.join('   ★   ');
+
+  // The crawl distance grows with the number of headlines, so a fixed duration made
+  // a busy quarter fly by. Derive the duration from the measured width instead.
+  useEffect(() => {
+    const el = spanRef.current;
+    if (!el) return;
+    const measure = () => setDuration(Math.max(20, el.scrollWidth / TICKER_PX_PER_SEC));
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [line]);
+
+  if (!items.length) return null;
   return (
-    <div className="ticker" aria-hidden>
+    <div
+      className={held ? 'ticker held' : 'ticker'}
+      aria-hidden
+      title={t('tickerHold')}
+      onClick={() => setHeld((h) => !h)}
+    >
       <span className="ticker-label">{t('xinhua')}</span>
       <div className="ticker-track">
-        <span>
+        <span key={line} ref={spanRef} style={duration ? { animationDuration: `${duration}s` } : undefined}>
           {line}   ★   {line}
         </span>
       </div>

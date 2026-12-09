@@ -189,6 +189,7 @@ export const en = {
     communique: 'Communiqué',
     communiqueOf: 'Communiqué of the {meeting}',
     xinhua: 'Xinhua News Agency',
+    tickerHold: 'Hover or tap to hold the ticker',
     meetingHeld: 'The meeting held that:',
     planReport: 'Five-Year Plan report',
     continueBtn: 'Continue',
