@@ -91,10 +91,15 @@ export interface Gamble {
  */
 export type IntriguePlay = 'probe' | 'bury' | 'ignore' | 'strike' | 'trust';
 
+/** join the plot; pretend to join, then expose the plotter; or report it to the Politburo. */
+export type PlotPlay = 'join' | 'feign' | 'report';
+
 export interface Choice extends Outcome {
   /** Key into the event's locale `choices` map. */
   id: string;
   play?: IntriguePlay;
+  /** How you answer a bloc that calls to propose a move against a third bloc (engine/phone.ts). */
+  plot?: PlotPlay;
   /** Only offer this choice when all these flags are set. */
   requires?: string[];
   gamble?: Gamble;
@@ -158,6 +163,8 @@ export interface EventDef {
   /** Inline text, used instead of the locale file (e.g. for generated events). */
   inlineText?: EventText;
   intrigue?: IntrigueDef;
+  /** An incoming red-phone call, dealt in the phone slot instead of the normal pool (engine/phone.ts). */
+  phone?: { kind: 'plot' | 'military' };
 }
 
 export interface ShockDef {
@@ -339,6 +346,41 @@ export interface GameState {
   provinces: ProvincesState;
   /** Rumor mill, hidden agendas and chained consequences (engine/intrigue.ts). */
   intrigue: IntrigueState;
+  /** The red phone: deals and promises, tips, wiretaps and who still answers (engine/phone.ts). */
+  phone: PhoneState;
+}
+
+/** What you can offer a bloc for its support: a provincial post kept, a ministry, or going easy on one of theirs. */
+export type PromiseKind = 'province' | 'ministry' | 'leniency';
+
+export interface PhonePromise {
+  bloc: BlocKey;
+  kind: PromiseKind;
+  made: number;
+  /** Last turn the promise binds. Kept to the end, it earns a little trust. */
+  until: number;
+}
+
+export interface PhoneState {
+  /** Blocs that agreed by phone to stay quiet on this quarter's votes. */
+  pledged: BlocKey[];
+  promises: PhonePromise[];
+  /** Broken promises each bloc remembers. Fades slowly. */
+  grudges: Partial<Record<BlocKey, number>>;
+  /** Promises broken this game. */
+  broken: number;
+  /** Blocs that let the phone ring. */
+  silent: BlocKey[];
+  /** What a source told you on the phone about a whisper on the agenda (event id). Sources can lie. */
+  tips: Record<string, { from: BlocKey; says: 'true' | 'planted'; turn: number }>;
+  /** What a source told you a bloc is really after (an agenda id, with grudge target). */
+  agendaTips: Partial<Record<BlocKey, { from: BlocKey; says: string; turn: number }>>;
+  /** Turns you tapped the lines. */
+  taps: number[];
+  /** What the last wiretap picked up. */
+  heard: { turn: number; blocs: BlocKey[]; against: boolean; attitudes: number[] } | null;
+  /** The plot on the line: who called, and against whom. */
+  plot: { by: BlocKey; against: BlocKey } | null;
 }
 
 /** The hidden answer to one dealt card. */

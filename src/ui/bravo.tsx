@@ -10,7 +10,8 @@ import { analyzeChoice, availableChoices } from '../engine/game';
 import { sourceOf } from '../content/sources';
 import { L, eventText, fmt, t } from '../i18n';
 import { marginNote } from '../engine/intrigue';
-import { BLOC_COLOR, Deltas, blocName, METER_COLOR, METER_GLYPH, SayingBlock, choiceMeters, docNumber, meetingOf } from './components';
+import { BLOC_COLOR, Deltas, blocName, METER_COLOR, METER_GLYPH, SayingBlock, choiceMeterDirs, DIR_ARROW, docNumber, meetingOf } from './components';
+import { PhoneTip, plotVars } from './phone';
 import { SourceDoc, hash, roomVoices } from './scene';
 import type { Voice } from './scene';
 import './quips.css';
@@ -184,7 +185,8 @@ const stanceTag = (v: Voice) => L().scene.voice[v.stance];
 function IntrigueTags({ ev, state }: { ev: EventDef; state: GameState }) {
   const ui = L().intrigue;
   const margin = marginNote(state, ev);
-  if (!ev.intrigue?.unverified && !margin) return null;
+  const tip = state.phone?.tips[ev.id];
+  if (!ev.intrigue?.unverified && !margin && !tip) return null;
   return (
     <div className="intrigue-tags">
       {ev.intrigue?.unverified && (
@@ -193,6 +195,7 @@ function IntrigueTags({ ev, state }: { ev: EventDef; state: GameState }) {
         </span>
       )}
       {margin && ev.intrigue?.subject && <p className="margin-note">{fmt(ui.margin[margin], { bloc: blocName(ev.intrigue.subject) })}</p>}
+      <PhoneTip state={state} ev={ev} />
     </div>
   );
 }
@@ -232,7 +235,7 @@ export function BravoCard({
   onNext: () => void;
   showSaying?: boolean;
 }) {
-  const text = eventText(ev);
+  const text = eventText(ev, plotVars(state, ev));
   const choices = availableChoices(ev, state);
   const meeting = meetingOf(ev);
   const mtext = L().meetings[meeting];
@@ -266,7 +269,10 @@ export function BravoCard({
   };
   const tapNote = (id: string) => (picked === id ? sign(id) : setPicked(id));
 
-  const who = L().characters[ev.character as keyof ReturnType<typeof L>['characters']] ?? { name: ev.character, role: '' };
+  const plot = plotVars(state, ev);
+  const who = plot
+    ? { name: fmt(L().phone.callerPlot, { bloc: plot.plotter }), role: '' }
+    : (L().characters[ev.character as keyof ReturnType<typeof L>['characters']] ?? { name: ev.character, role: '' });
     // Only blocs speak in the room; the presenter's words travel on the routing slip clipped to the paper.
   const speaking = result || phone ? null : voices.length ? voices[0].seat : null;
   const spot = advising && result ? CHAIR : phone && live ? { x: room.mic.x, y: room.mic.y - 20 } : null;
@@ -489,11 +495,17 @@ export function BravoCard({
                       ) : null}
                       <span className="hint show" aria-label={t('affects')}>
                         {c.gamble && <i className="gamble">?</i>}
-                        {choiceMeters(c).map((k) => (
-                          <b key={k} style={{ background: METER_COLOR[k] }} title={L().meters[k].name}>
-                            {METER_GLYPH[k]}
-                          </b>
-                        ))}
+                        {choiceMeterDirs(c).map(({ key: k, dir }) => {
+                          const label = `${L().meters[k].name} ${t(dir === 'up' ? 'meterUp' : dir === 'down' ? 'meterDown' : 'meterMixed')}`;
+                          return (
+                            <b key={k} className={`dir-${dir}`} style={{ background: METER_COLOR[k] }} title={label} aria-label={label}>
+                              {METER_GLYPH[k]}
+                              <i className="dir" aria-hidden>
+                                {DIR_ARROW[dir]}
+                              </i>
+                            </b>
+                          );
+                        })}
                       </span>
                     </button>
                     {mine && !inking && (

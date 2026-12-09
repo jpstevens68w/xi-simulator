@@ -3,7 +3,6 @@ import { AXES, BLOCS, METERS, ORGANS, REGIONS } from '../engine/types';
 import type { Axes, AxisKey, BlocKey, Choice, Effects, EventDef, GameState, MeetingKind, MeterKey, Meters, OrganKey, PendingVote, Report } from '../engine/types';
 import {
   canAppoint,
-  canCall,
   coupRisk,
   forecast,
   perceivedAttitude,
@@ -22,6 +21,8 @@ import { doctrineOf } from './doctrine';
 import { BravoCard } from './bravo';
 import { diplomacyNewsText } from './diplomacy';
 import { provinceNewsText } from './provinces';
+import { BlocPhone, PhoneLine, phoneNewsText, plotVars } from './phone';
+import type { PhoneAct } from './phone';
 export { doctrineOf };
 
 type Loc = ReturnType<typeof L>;
@@ -202,6 +203,28 @@ export function choiceMeters(c: Choice): MeterKey[] {
   return METERS.filter((k) => c.effects?.[k] !== undefined || c.gamble?.success.effects?.[k] !== undefined || c.gamble?.failure.effects?.[k] !== undefined);
 }
 
+export type MeterDir = 'up' | 'down' | 'mixed';
+
+/**
+ * Which way a choice moves each meter it touches. A gamble adds its branch on top of the base
+ * effects, so a meter is 'mixed' when one branch leaves it higher and the other lower.
+ * Every meter is better higher, so up is good news.
+ */
+export function choiceMeterDirs(c: Choice): { key: MeterKey; dir: MeterDir }[] {
+  const sign = (n: number) => (n > 0 ? 1 : n < 0 ? -1 : 0);
+  const out: { key: MeterKey; dir: MeterDir }[] = [];
+  for (const k of choiceMeters(c)) {
+    const base = c.effects?.[k] ?? 0;
+    const totals = c.gamble ? [base + (c.gamble.success.effects?.[k] ?? 0), base + (c.gamble.failure.effects?.[k] ?? 0)] : [base];
+    const signs = new Set(totals.map(sign).filter((x) => x !== 0));
+    if (signs.size === 0) continue;
+    out.push({ key: k, dir: signs.size > 1 ? 'mixed' : signs.has(1) ? 'up' : 'down' });
+  }
+  return out;
+}
+
+export const DIR_ARROW: Record<MeterDir, string> = { up: '▲', down: '▼', mixed: '±' };
+
 /** Seats around the table: one per bloc in the room, colored by its stance on the option under the cursor. */
 export function MeetingTable({ state, stance }: { state: GameState; stance: PendingVote | null }) {
   const seats = BLOCS.filter((b) => b !== 'elders');
@@ -273,7 +296,7 @@ export function VoteModal({
 }) {
   const vote = state.vote!;
   const ev = defaultContent.events.find((e) => e.id === vote.eventId);
-  const label = ev ? eventText(ev).choices[vote.choiceId]?.label : vote.choiceId;
+  const label = ev ? eventText(ev, plotVars(state, ev)).choices[vote.choiceId]?.label : vote.choiceId;
   const afford = state.capital >= vote.consensusCost;
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={t('contested')}>
@@ -307,24 +330,19 @@ export function VoteModal({
 export function PowerPanel({
   state,
   onCall,
+  onTap,
 }: {
   state: GameState;
-  onCall: (b: BlocKey, kind: 'deal' | 'warn') => void;
+  onCall: (b: BlocKey, act: PhoneAct) => void;
+  onTap: () => void;
 }) {
-  const active = state.phase === 'turn';
   return (
     <section className="panel power">
       <h3>
         {t('blocsTitle')} <span lang="zh">派系</span>
       </h3>
       <p className="small muted">{t('blocsNote')}</p>
-      <div className="phone-line">
-        <span className="phone-icon" aria-hidden>
-          ☎
-        </span>
-        <strong>{t('redPhone')}</strong>
-        <span className="small">{t('callsLeft', { n: state.calls })}</span>
-      </div>
+      <PhoneLine state={state} onTap={onTap} />
       <ul className="blocs">
         {BLOCS.map((b) => {
           const att = b === 'xi' ? { low: state.blocs.xi.attitude, high: state.blocs.xi.attitude } : perceivedAttitude(state, b);
@@ -350,16 +368,7 @@ export function PowerPanel({
                   />
                 </div>
               </div>
-              {b !== 'xi' && active && (
-                <div className="bloc-actions">
-                  <button className="btn tiny" disabled={!canCall(state, 'deal')} onClick={() => onCall(b, 'deal')} title={`${t('callDeal')} (−${CAPITAL.callCost})`}>
-                    ☎ {t('callDeal')}
-                  </button>
-                  <button className="btn tiny" disabled={!canCall(state, 'warn')} onClick={() => onCall(b, 'warn')} title={t('callWarn')}>
-                    ☎ {t('callWarn')}
-                  </button>
-                </div>
-              )}
+              {b !== 'xi' && <BlocPhone state={state} bloc={b} onCall={onCall} />}
             </li>
           );
         })}
@@ -565,6 +574,7 @@ export function DoctrineTag({ axes }: { axes: Axes }) {
 
 export function newsText(item: Report['news'][number]): string {
   if (item.key.startsWith('dip_')) return diplomacyNewsText(item);
+  if (item.key.startsWith('phone_')) return phoneNewsText(item);
   const provincial = provinceNewsText(item);
   if (provincial !== null) return provincial;
   const loc = L();
@@ -575,7 +585,8 @@ export function newsText(item: Report['news'][number]): string {
   switch (item.kind) {
     case 'event': {
       const ev = defaultContent.events.find((e) => e.id === item.key);
-      const text = ev ? eventText(ev) : loc.events[item.key as keyof Loc['events']];
+      const vars = item.data?.plotter ? { plotter: blocName(item.data.plotter as BlocKey), target: blocName(item.data.target as BlocKey) } : undefined;
+      const text = ev ? eventText(ev, vars) : loc.events[item.key as keyof Loc['events']];
       const c = text?.choices[String(item.data?.choice)];
       const body = item.data?.outcome === 'failure' ? c?.failResult ?? c?.result : c?.result;
       return `${text?.title ?? item.key}: ${body ?? ''}`;
@@ -647,14 +658,39 @@ export function ReportModal({ report, title, onClose }: { report: Report; title:
   );
 }
 
+/** Crawl speed in pixels per second: slow enough to read a headline at a glance. */
+export const TICKER_PX_PER_SEC = 45;
+
 export function Ticker({ items }: { items: string[] }) {
-  if (!items.length) return null;
+  const spanRef = useRef<HTMLSpanElement>(null);
+  const [duration, setDuration] = useState<number | null>(null);
+  const [held, setHeld] = useState(false);
   const line = items.join('   ★   ');
+
+  // The crawl distance grows with the number of headlines, so a fixed duration made
+  // a busy quarter fly by. Derive the duration from the measured width instead.
+  useEffect(() => {
+    const el = spanRef.current;
+    if (!el) return;
+    const measure = () => setDuration(Math.max(20, el.scrollWidth / TICKER_PX_PER_SEC));
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [line]);
+
+  if (!items.length) return null;
   return (
-    <div className="ticker" aria-hidden>
+    <div
+      className={held ? 'ticker held' : 'ticker'}
+      aria-hidden
+      title={t('tickerHold')}
+      onClick={() => setHeld((h) => !h)}
+    >
       <span className="ticker-label">{t('xinhua')}</span>
       <div className="ticker-track">
-        <span>
+        <span key={line} ref={spanRef} style={duration ? { animationDuration: `${duration}s` } : undefined}>
           {line}   ★   {line}
         </span>
       </div>

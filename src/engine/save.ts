@@ -5,6 +5,7 @@ import { diplomacyDefaults } from './diplomacy';
 import { economyDefaults } from './economy';
 import { newProvinces } from './provinces';
 import { intrigueDefaults } from './intrigue';
+import { phoneDefaults } from './phone';
 
 // Save/load is pure apart from the storage passed in, so tests can use an in-memory store.
 export interface KeyValueStore {
@@ -29,6 +30,7 @@ export function deserialize(raw: string): GameState | null {
     const state = { ...statecraftDefaults(), provinces: newProvinces(), ...data, diplomacy: { ...diplomacyDefaults(), ...data.diplomacy } } as GameState;
     state.economy = { ...economyDefaults(), ...data.economy };
     state.intrigue = { ...intrigueDefaults(state.seed ?? 0), ...data.intrigue };
+    state.phone = { ...phoneDefaults(), ...data.phone };
     // Saves made on a Five-Year Plan screen (removed): pick up in that quarter with a fresh hand.
     if (state.phase === 'plan') return dealHand({ ...state, phase: 'turn', report: null });
     return state;
