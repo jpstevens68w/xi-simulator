@@ -11,6 +11,7 @@ import {
   skipPrologue,
   handComplete,
   newGame,
+  continueTo2035,
   phoneCall,
   purge,
   wiretap,
@@ -21,7 +22,8 @@ import { Sidebar } from './ui/sidebar';
 import { foreignAction } from './engine/diplomacy';
 import type { ForeignOp } from './engine/diplomacy';
 import { takeStraitAction } from './engine/taiwan';
-import { turnToDate, FINAL_TURN, START_YEAR } from './engine/calendar';
+import { endYearOf, finalTurn, turnToDate, START_YEAR } from './engine/calendar';
+import type { EndYear } from './engine/calendar';
 import { earnedAchievements } from './engine/achievements';
 import { AUTOSAVE_KEY, SAVE_KEY, clearSave, loadAchievements, loadGame, saveGame, storeAchievements } from './engine/save';
 import type { KeyValueStore } from './engine/save';
@@ -32,6 +34,16 @@ import { EndScreen, PrologueStory, TitleScreen } from './ui/screens';
 import { ComicPanel } from './ui/Comic';
 import { withHeadlines } from './ui/headlines';
 import type { PhoneAct } from './ui/phone';
+
+/** The game length picked last time on the title screen. First-time players start with the short game. */
+const END_YEAR_KEY = 'xi-sim/end-year';
+function savedEndYear(): EndYear {
+  try {
+    return window.localStorage.getItem(END_YEAR_KEY) === '2035' ? 2035 : 2022;
+  } catch {
+    return 2022;
+  }
+}
 
 // localStorage can throw (private mode, blocked storage); every access goes through this wrapper.
 const storage: KeyValueStore = {
@@ -110,9 +122,14 @@ export default function App() {
     setUnlocked(storeAchievements(storage, earned));
   }, [game?.phase, game?.ending]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const start = (seed: string) => {
+  const start = (seed: string, endYear: EndYear) => {
     audio.play('turn');
-    setGame(newGame(seed || Date.now()));
+    try {
+      window.localStorage.setItem(END_YEAR_KEY, String(endYear));
+    } catch {
+      /* ignore */
+    }
+    setGame(newGame(seed || Date.now(), undefined, endYear));
     setStory(true);
     setAcked([]);
     setFlash(undefined);
@@ -252,12 +269,12 @@ export default function App() {
   );
   const dateBlock = game && (
     <div className="date">
-      <strong>{game.turn < 0 ? '2012' : dateLabel(turnToDate(Math.min(game.turn, FINAL_TURN)).year, turnToDate(Math.min(game.turn, FINAL_TURN)).quarter)}</strong>
+      <strong>{game.turn < 0 ? '2012' : dateLabel(turnToDate(Math.min(game.turn, finalTurn(game))).year, turnToDate(Math.min(game.turn, finalTurn(game))).quarter)}</strong>
       <div className="progress" aria-hidden>
-        <div style={{ width: `${Math.max(0, Math.min(100, (game.turn / FINAL_TURN) * 100))}%` }} />
+        <div style={{ width: `${Math.max(0, Math.min(100, (game.turn / finalTurn(game)) * 100))}%` }} />
       </div>
       <small>
-        {START_YEAR} → 2035
+        {START_YEAR} → {endYearOf(game)}
       </small>
     </div>
   );
@@ -297,6 +314,7 @@ export default function App() {
           canContinue={!!loadGame(storage, AUTOSAVE_KEY)}
           canLoad={!!loadGame(storage, SAVE_KEY)}
           unlocked={unlocked}
+          endYear={savedEndYear()}
           onNew={start}
           onContinue={() => resume(loadGame(storage, AUTOSAVE_KEY))}
           onLoad={doLoad}
@@ -349,6 +367,10 @@ export default function App() {
           onRestart={() => {
             setGame(null);
             setTicker([]);
+          }}
+          onContinue={() => {
+            setGame(continueTo2035(game));
+            setNewly([]);
           }}
         />
       ) : (

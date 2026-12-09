@@ -1,3 +1,4 @@
+import type { EndYear } from './calendar';
 // Core game types. Everything in src/engine is pure: no DOM, no React, no globals.
 import type { DiplomacyState } from './diplomacy';
 import type { EconomyState } from './economy';
@@ -283,6 +284,8 @@ export interface Chronicle {
 export interface GameState {
   version: 2;
   seed: number;
+  /** When the game ends: Q4 2022 (the short game) or Q4 2035 (the full game). Missing in old saves = 2035. */
+  endYear: EndYear;
   rng: number;
   turn: number;
   phase: Phase;

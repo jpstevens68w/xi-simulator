@@ -1,6 +1,7 @@
 // Pure game-state transitions. Each function takes a state and returns a new one.
 import { Rng, seedFrom } from './rng';
-import { CONTENT_END_TURN, FINAL_TURN, turnToDate } from './calendar';
+import { CONTENT_END_TURN, FINAL_TURN, finalTurn, turnToDate } from './calendar';
+import type { EndYear } from './calendar';
 import { AXES, BLOCS, METERS, ORGANS, REGIONS } from './types';
 import type {
   Axes, BlocKey, Choice, Effects, EventDef, GameState, Meters, NewsItem, OrganKey, Outcome, PendingVote, PromiseKind,
@@ -25,6 +26,7 @@ import {
   APPOINTMENTS_PER_TURN, AXIS_PUSH, BEIDAIHE_QUARTER, BLOC_DEFS, CALLS_PER_TURN, CAPITAL, COUP, PURGES_PER_TURN,
   START_AXES, START_BLOCS, START_ORGANS, START_REGIONS,
 } from '../content/politics';
+import { LATE_HAND } from '../content/policies';
 
 export const START_METERS: Meters = { mood: 55, economy: 65, military: 50, international: 55, power: 35 };
 
@@ -177,11 +179,12 @@ export function applyOutcome(s: GameState, o: Outcome) {
 
 // ------------------------------------------------------------------ creation
 
-export function newGame(seedInput: string | number = Date.now(), content: ContentPack = defaultContent): GameState {
+export function newGame(seedInput: string | number = Date.now(), content: ContentPack = defaultContent, endYear: EndYear = 2035): GameState {
   const seed = typeof seedInput === 'number' ? seedInput >>> 0 : seedFrom(seedInput);
   const base: GameState = {
     version: 2,
     seed,
+    endYear,
     rng: seed,
     turn: PROLOGUE_TURN,
     phase: 'prologue',
@@ -269,7 +272,7 @@ export function isEligible(ev: EventDef, state: GameState, turn = state.turn): b
   return true;
 }
 
-/** Deal 2–4 cards for the current turn. 'must' events in their window come first, most urgent first. */
+/** Deal 2–4 cards for the current turn (1–2 from 2023, see LATE_HAND). 'must' events in their window come first, most urgent first. */
 export function dealHand(state: GameState, content: ContentPack = defaultContent): GameState {
   const s = clone(state);
   const rng = new Rng(s.rng);
@@ -282,7 +285,10 @@ export function dealHand(state: GameState, content: ContentPack = defaultContent
   const must = pool.filter((e) => e.priority === 'must').sort((a, b) => due(a) - due(b));
   const optional = pool.filter((e) => e.priority !== 'must');
 
-  let target = 2 + (rng.chance(0.55) ? 1 : 0) + (rng.chance(0.15) ? 1 : 0);
+  const late = s.turn >= LATE_HAND.from;
+  let target = late
+    ? LATE_HAND.base + (rng.chance(LATE_HAND.second) ? 1 : 0) + (rng.chance(LATE_HAND.third) ? 1 : 0)
+    : 2 + (rng.chance(0.55) ? 1 : 0) + (rng.chance(0.15) ? 1 : 0);
   const urgent = must.filter((e) => e.to === s.turn).length;
   target = Math.min(4, Math.max(target, urgent));
 
@@ -697,7 +703,7 @@ export function endTurn(state: GameState, content: ContentPack = defaultContent)
   const lost = checkLoss(s, content);
   if (lost.phase === 'ended') return lost;
 
-  if (s.turn > FINAL_TURN) return finishGame(s, content);
+  if (s.turn > finalTurn(s)) return finishGame(s, content);
   return dealHand(s, content);
 }
 
@@ -745,6 +751,15 @@ export function checkLoss(state: GameState, content: ContentPack = defaultConten
   s.hand = s.hand.filter((id) => s.resolved[id]);
   s.ending = { id: ending?.id ?? 'sidelined', score: chineseDreamScore(s, content), turn: s.turn };
   return s;
+}
+
+/**
+ * After winning the short game at the 20th Party Congress, play on to 2035 with the same state.
+ * The win already counted; the game simply continues from Q1 2023.
+ */
+export function continueTo2035(state: GameState, content: ContentPack = defaultContent): GameState {
+  if (state.phase !== 'ended' || state.endYear !== 2022 || state.turn <= finalTurn(state)) return state;
+  return dealHand({ ...state, endYear: 2035, phase: 'turn', ending: null, report: null }, content);
 }
 
 function finishGame(state: GameState, content: ContentPack): GameState {
