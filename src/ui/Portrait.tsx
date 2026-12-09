@@ -182,6 +182,7 @@ export const PAINTED = new Set([
   'c01',
   'c09',
   'c19',
+  'c22',
   // batch 2: your network
   'c11',
   'c13',
@@ -190,6 +191,14 @@ export const PAINTED = new Set([
   'c35',
   'c36',
   'c37',
+  // batch 3
+  'c02',
+  'c03',
+  'c06',
+  'c07',
+  'c08',
+  'c10',
+  'c40',
 ]);
 
 /**
